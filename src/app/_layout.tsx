@@ -1,5 +1,6 @@
 import { useFonts } from 'expo-font';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import Head from 'expo-router/head';
 import { StatusBar } from 'expo-status-bar';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -38,6 +39,10 @@ function Screens() {
   return (
     <>
       <StatusBar style={palette.dark ? 'light' : 'dark'} />
+      {/* Only for the browser preview: a phone's browser may repaint light pages in dark brown. */}
+      <Head>
+        <meta name="color-scheme" content={palette.dark ? 'dark' : 'only light'} />
+      </Head>
       <Stack
         screenOptions={{
           headerShown: false,
