@@ -1,5 +1,5 @@
-import { useRef, useState, type ComponentRef } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Keyboard, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '@/design/Button';
 import { IconButton } from '@/design/IconButton';
@@ -25,6 +25,13 @@ export function TaskForm({ today, onSave, editing }: Props) {
   const [dueDate, setDueDate] = useState(editing?.task.dueDate ?? null);
   const [picking, setPicking] = useState(false);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
+
+  // Android's back button hides the keyboard but leaves the field focused, and React Native does
+  // not open the keyboard for a field that is focused already. So the field lets go too.
+  useEffect(() => {
+    const hidden = Keyboard.addListener('keyboardDidHide', () => input.current?.blur());
+    return () => hidden.remove();
+  }, []);
 
   const tomorrow = addDays(today, 1);
   const otherDay = dueDate !== null && dueDate !== today && dueDate !== tomorrow ? dueDate : null;

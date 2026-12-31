@@ -1,7 +1,7 @@
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { openDatabaseAsync } from 'expo-sqlite';
 import { renderRouter, screen } from 'expo-router/testing-library';
-import { BackHandler } from 'react-native';
+import { BackHandler, Keyboard, TextInput } from 'react-native';
 
 import { inTransaction } from '@/db/database';
 
@@ -67,6 +67,18 @@ it('does not add a task without words', async () => {
 
   expect(screen.queryByRole('checkbox')).toBeNull();
   expect(screen.queryByText('Task added')).toBeNull();
+});
+
+// React Native ignores `focus` on a field that never let go, so the + button seemed broken.
+it('lets go of the field when the phone hides the keyboard', async () => {
+  const listen = jest.spyOn(Keyboard, 'addListener');
+  const blur = jest.spyOn(TextInput.prototype as { blur: () => void }, 'blur');
+  await open();
+
+  const onHide = listen.mock.calls.findLast(([event]) => event === 'keyboardDidHide')?.[1];
+  expect(blur).not.toHaveBeenCalled();
+  (onHide as () => void)();
+  expect(blur).toHaveBeenCalledTimes(1);
 });
 
 it('finishes a task, keeps it as a history, and takes it back', async () => {
