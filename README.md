@@ -15,6 +15,14 @@ npm start
 
 Open Expo Go and scan the QR code shown in the terminal. The phone and the computer must be on the same Wi-Fi.
 
+## Preview it in a browser
+
+```sh
+npm run web
+```
+
+It opens http://localhost:8081. This is only a quick preview on the computer: the app is made for Android, so a feature counts as working once it is tested on a phone.
+
 ## Check it
 
 ```sh

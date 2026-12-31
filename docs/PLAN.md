@@ -165,6 +165,7 @@ Versions come from npm and from Expo's own compatibility table on 2026-12-31 [V]
 | Reanimated, Gesture Handler, SVG | 4.7, 3.3, 15.16 | The robot moves on the UI thread and stays smooth | **Lottie or Rive**: need another tool to draw, less control |
 | expo-notifications | 58.1 | Local notifications, no push server. Works in Expo Go [V] | **Push server**: useless while the data is on the phone |
 | expo-secure-store | 58.0 | Keychain on iOS, Keystore on Android [V] | **SQLite or AsyncStorage**: not made for secrets |
+| React Native Web, React DOM | 0.21, 19.3 | Shows the screens in a browser on the computer while building them. A preview, not a product: phone storage, reminders and Gmail sign-in need a phone or an emulator | **Android emulator**: closer to the truth, but a large installation. Useful from feature 2 |
 
 ### Server
 
