@@ -309,7 +309,7 @@ CREATE TABLE drafts (
 - Full email text is never saved. It is read, summarised and dropped.
 - There is no reminders table. A reminder is a task's date and time, and its notification is named after the task id, so nothing can disagree.
 - Migrations: numbered, only forward, run at start inside a transaction with SQLite's `user_version`. Each one is tested against a database from the previous version.
-- Light or dark choice and other settings go in one small `settings` table. Tokens and keys go in secure storage, never here.
+- The choice of look is saved with the small key and value storage that comes with `expo-sqlite`, in its own file. It must be known before the first image, and it is not personal data. Settings that act on tasks or reminders go in a `settings` table. Tokens and keys go in secure storage, never here.
 
 On the server, one table. It holds no message, email or task.
 
@@ -380,6 +380,8 @@ One feature at a time. Each one ends with something usable on the phone, a repor
 | 10 | **Morning summary.** | 3 | One notification a day at a chosen hour, correct without internet |
 | 11 | **Release.** Encryption check, export, delete, performance, final security review | all | MASVS review written. Tested on a slow phone with a release build |
 
+The home of feature 1 leaves out two parts of the Figma design, because a button that leads nowhere would be fake: the "Ask Eyrem anything" bar comes with feature 6, the bottom bar when its screens exist (activity in 5, chat in 6).
+
 Features 1, 2, 4 and 6 depend only on the foundation, so they can be done in any order or dropped alone. Recommended order: as listed, because the robot comes first in the vision and AI is easier to understand once the app has real data to act on.
 
 Expo Go is enough for features 0 to 7. Feature 8 needs a development build: free for Android, with Expo's cloud service or Android Studio.
@@ -407,6 +409,7 @@ A check that cannot run is reported with its reason. Commits are small, checked,
 ## 12. Where the rules needed a decision
 
 - **"Avoid unnecessary animations"**: the moving robot is the product's identity, so it is necessary. It still respects reduced motion and stops in the background.
+- **Vulnerable packages**: `react-native-svg` asks for an old `css-select` that has serious known flaws. The app does not use that part, and it is not in the production bundle. `package.json` still replaces it with the fixed version, so the check stays strict. Remove this `overrides` entry when the library updates by itself.
 - **Nine documents** against "no useless files": see section 9.
 - **"Critical rules on the backend"**: the server enforces access, cost and limits. Task rules live on the phone because the data does. If sync is added, they must also be enforced on the server.
 

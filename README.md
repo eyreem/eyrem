@@ -2,7 +2,7 @@
 
 A personal assistant for Android. The goal: a small golden robot that keeps tasks, notes and reminders, reads Gmail, and works by conversation, including in Darija written with Latin letters.
 
-**Status: early work.** Today the app opens on an empty first screen. The rest is built one feature at a time, in the order given by the [plan](docs/PLAN.md).
+**Status: early work.** Today the home works: the robot lives on it, and four cards lead to screens that are still empty. The rest is built one feature at a time, in the order given by the [plan](docs/PLAN.md).
 
 ## Run it on a phone
 
@@ -37,7 +37,11 @@ npm run check:release  # vulnerable packages, Expo diagnosis, production bundle
 | Path | What it holds |
 | --- | --- |
 | `src/app/` | Screens and navigation, nothing else |
-| `src/design/` | Colours of the two looks |
+| `src/features/` | One folder for each feature. Today: the home |
+| `src/robot/` | The robot: its drawing, moods and movement |
+| `src/design/` | Colours, words, icons and movement shared by all |
+| `assets/` | Pictures of the robot |
 | `tests/` | Tests |
+| [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | How to use the colours, words and movement |
 | [docs/PLAN.md](docs/PLAN.md) | Decisions, risks, architecture, features |
 | [AGENTS.md](AGENTS.md) | Engineering rules of the project |
