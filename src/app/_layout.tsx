@@ -10,6 +10,9 @@ import { FONTS } from '@/design/Text';
 import { RobotProvider } from '@/robot/RobotProvider';
 import { RobotStage } from '@/robot/RobotStage';
 
+/** The home screen is always under the others, even when a link opens the app somewhere else. */
+export const unstable_settings = { anchor: 'index' };
+
 export default function RootLayout() {
   const [fontsLoaded, fontsError] = useFonts(FONTS);
 
@@ -39,6 +42,8 @@ function Screens() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: palette.canvas },
+          // The home draws its own trip into a card.
+          animation: 'none',
         }}
       />
     </>

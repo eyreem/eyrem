@@ -1,5 +1,5 @@
-import { fireEvent } from '@testing-library/react-native';
-import { renderRouter, screen } from 'expo-router/testing-library';
+import { act, fireEvent } from '@testing-library/react-native';
+import { renderRouter, screen, testRouter } from 'expo-router/testing-library';
 import { Text, useColorScheme } from 'react-native';
 
 const APP = './src/app';
@@ -20,14 +20,22 @@ afterEach(() => {
   phoneLook.mockReturnValue('light');
 });
 
+async function wait(ms: number) {
+  await act(async () => jest.advanceTimersByTime(ms));
+}
+
 const greeting = (name = 'Hey, I’m Eyrem.') => screen.getByRole('heading', { name });
+const card = (name: RegExp) => screen.getByRole('button', { name });
 
 describe('home', () => {
-  it('shows the robot', async () => {
+  it('shows the robot and the four topics', async () => {
     await renderRouter(APP);
 
     expect(greeting()).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Eyrem, the robot' })).toBeOnTheScreen();
+    for (const topic of [/^Gmail/, /^Messages/, /^Notes/, /^Tasks/]) {
+      expect(card(topic)).toBeOnTheScreen();
+    }
   });
 
   it('answers when the robot is tapped', async () => {
@@ -48,6 +56,32 @@ describe('home', () => {
     await fireEvent.press(crazy);
     expect(crazy).not.toBeChecked();
     expect(greeting()).toBeOnTheScreen();
+  });
+});
+
+describe('topics', () => {
+  it('goes into a card and back', async () => {
+    await renderRouter(APP);
+    await fireEvent.press(card(/^Tasks/));
+    await wait(600);
+
+    expect(screen).toHavePathname('/tasks');
+    expect(screen.getByRole('heading', { name: 'Tasks' })).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    expect(screen).toHavePathname('/');
+  });
+
+  it('opens a card once when it is tapped twice', async () => {
+    await renderRouter(APP);
+    await fireEvent.press(card(/^Notes/));
+    await fireEvent.press(card(/^Tasks/));
+    await wait(600);
+    expect(screen).toHavePathname('/notes');
+
+    await testRouter.back();
+    expect(screen).toHavePathname('/');
+    expect(testRouter.canGoBack()).toBe(false);
   });
 });
 
@@ -106,6 +140,7 @@ it.each(['/no/such/screen?id=1', '/nothing', '/toString'])(
 
     expect(screen).toHavePathname('/');
     expect(greeting()).toBeOnTheScreen();
+    expect(testRouter.canGoBack()).toBe(false);
   },
 );
 
