@@ -14,7 +14,7 @@ The second goal is learning AI and mobile development, so each step must stay sm
 
 ### In version 1
 
-- Home with the living robot and four cards, in Midnight and Daylight.
+- Home with the living robot and four cards, in three looks: Daylight, Midnight and Mulberry.
 - Tasks, reminders, notes, activity log with undo. All of these work with no internet.
 - Chat with Eyrem, in the language the person writes in, including Darija in Latin letters.
 - Gmail, read only: short summaries, suggested tasks, reply drafts kept in the app.
@@ -52,7 +52,7 @@ What version 1 does about it now: no personal data in the code or in this reposi
 
 First launch, consent for AI, Gmail connection, permission refused, empty, loading, error and offline states, date and time picker for a task, export and delete my data. The empty states matter most: the prototype is full of sample data, a new user sees nothing.
 
-The inner screens are still green in Figma. The prototype recolours them in Mulberry & Linen, not confirmed yet.
+The inner screens are still green in Figma. They will use the colours of the app: after a test on the phone, night blue and a clear white replaced Mulberry & Linen, and the dark Mulberry stays as a choice.
 
 ---
 
@@ -368,7 +368,7 @@ One feature at a time. Each one ends with something usable on the phone, a repor
 | # | Feature | Needs | It is done when |
 |---|---|---|---|
 | 0 | **Foundation.** Empty app, Git, quality checks in one command | none | It opens on the real phone. `npm run check` passes, and fails when an error is added on purpose |
-| 1 | **Home and Eyrem.** Design system, robot, four cards, zoom, two looks | 0 | Matches Figma from 320 to 430 px. Smooth on the real phone. Calm with reduced motion. Readable with large text and a screen reader |
+| 1 | **Home and Eyrem.** Design system, robot, four cards, zoom, three looks | 0 | Matches Figma from 320 to 430 px. Smooth on the real phone. Calm with reduced motion. Readable with large text and a screen reader |
 | 2 | **Tasks.** Add, finish, move, edit, remove, undo | 0 | Works in airplane mode and after a restart. BR1 to BR4 tested. A double tap creates one task |
 | 3 | **Reminders.** | 2 | Fires with the app closed and after a phone restart. Moving or finishing cancels it. Refused permissions are explained. BR5 to BR8 tested |
 | 4 | **Notes.** Write, search, pin | 0 | Text survives the app being killed while writing |

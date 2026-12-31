@@ -2,9 +2,9 @@
 
 How Eyrem looks and moves. The values live in the code. This page says how to use them. The original design is a Figma file named Eyrem.
 
-## Two looks
+## Three looks
 
-Midnight is dark, Daylight is light. The app follows the phone until the person picks one in the header. Both palettes have the same names, in [look.tsx](../src/design/look.tsx), so a screen never asks which look is on.
+Daylight is light. Midnight is dark blue, Mulberry is dark plum, the colours of the first design. The app follows the phone, with Daylight or Midnight, until the person picks a look in the header. All palettes have the same names, in [look.tsx](../src/design/look.tsx), so a screen never asks which look is on.
 
 | Name | Use |
 | --- | --- |
@@ -16,9 +16,9 @@ Midnight is dark, Daylight is light. The app follows the phone until the person 
 | `icon`, `gold` | The square behind an icon, and the warm icon colour |
 | `glow` | The light behind the robot |
 
-Words have a contrast of at least 4.5 to 1 in both looks. The lowest measured pair is `gold` on `icon` in Daylight, at 4.9. A new pair must be measured before it is used.
+Words have a contrast of at least 4.5 to 1 in every look. The lowest measured pair is `gold` on `icon` in Daylight, at 4.9. A new pair must be measured before it is used.
 
-The light in the robot's eyes is the same in both looks. It is in [drawing.ts](../src/robot/drawing.ts).
+The light in the robot's eyes is the same in every look. It is in [drawing.ts](../src/robot/drawing.ts).
 
 ## Words
 

@@ -3,8 +3,9 @@ import { renderRouter, screen, testRouter } from 'expo-router/testing-library';
 import { Text, useColorScheme } from 'react-native';
 
 const APP = './src/app';
-const MIDNIGHT_TEXT = '#ece0d7';
-const DAYLIGHT_TEXT = '#3b2935';
+const MIDNIGHT_TEXT = '#eef0ff';
+const DAYLIGHT_TEXT = '#161c3d';
+const MULBERRY_TEXT = '#ece0d7';
 
 // React Native's test setup replaces this hook with a mock.
 const phoneLook = jest.mocked(useColorScheme);
@@ -96,17 +97,20 @@ describe('look', () => {
     expect(greeting()).toHaveStyle({ color });
   });
 
-  it('can be chosen, and is remembered', async () => {
+  it.each([
+    ['Midnight', MIDNIGHT_TEXT],
+    ['Mulberry', MULBERRY_TEXT],
+  ])('can be %s, and is remembered', async (name, color) => {
     const { unmount } = await renderRouter(APP);
     await fireEvent.press(screen.getByRole('button', { name: 'Change the colours' }));
-    await fireEvent.press(screen.getByText('Midnight'));
+    await fireEvent.press(screen.getByText(name));
 
-    expect(greeting()).toHaveStyle({ color: MIDNIGHT_TEXT });
-    expect(screen.queryByText('Midnight')).toBeNull();
+    expect(greeting()).toHaveStyle({ color });
+    expect(screen.queryByText(name)).toBeNull();
 
     await unmount();
     await renderRouter(APP);
-    expect(greeting()).toHaveStyle({ color: MIDNIGHT_TEXT });
+    expect(greeting()).toHaveStyle({ color });
   });
 
   it('ignores a saved value it does not know', async () => {

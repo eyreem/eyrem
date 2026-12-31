@@ -5,6 +5,25 @@ import { useColorScheme } from 'react-native';
 
 const midnight = {
   dark: true,
+  canvas: '#0d1230',
+  surface: '#18204a',
+  text: '#eef0ff',
+  soft: '#b4bbe0',
+  line: '#2f3a70',
+  edge: '#7f8bc9',
+  accent: '#a9b6ff',
+  onAccent: '#0d1230',
+  tint: '#26306a',
+  tintEdge: '#46529a',
+  icon: '#26306a',
+  gold: '#f0c674',
+  glow: '#5b6cff',
+};
+
+export type Palette = typeof midnight;
+
+const mulberry: Palette = {
+  dark: true,
   canvas: '#231b22',
   surface: '#302530',
   text: '#ece0d7',
@@ -20,29 +39,28 @@ const midnight = {
   glow: '#c98a3a',
 };
 
-export type Palette = typeof midnight;
-
 const daylight: Palette = {
   dark: false,
-  canvas: '#f2e9e4',
-  surface: '#faf1ec',
-  text: '#3b2935',
-  soft: '#67505d',
-  line: '#d2c2c2',
-  edge: '#8a6c7a',
-  accent: '#653a51',
-  onAccent: '#faf1ec',
-  tint: '#e4cad4',
-  tintEdge: '#d5b9c5',
-  icon: '#ebd8df',
-  gold: '#79542d',
-  glow: '#ffe9b8',
+  canvas: '#f5f7ff',
+  surface: '#ffffff',
+  text: '#161c3d',
+  soft: '#4d5680',
+  line: '#d3d9f2',
+  edge: '#7480b4',
+  accent: '#3b49c4',
+  onAccent: '#ffffff',
+  tint: '#dfe4ff',
+  tintEdge: '#bcc6f5',
+  icon: '#e6eaff',
+  gold: '#8a5a00',
+  glow: '#c9d4ff',
 };
 
 export const LOOKS = {
   auto: 'Follow the phone',
   daylight: 'Daylight',
   midnight: 'Midnight',
+  mulberry: 'Mulberry',
 } as const;
 
 export type Look = keyof typeof LOOKS;
@@ -84,7 +102,7 @@ const LookContext = createContext<LookContextValue | null>(null);
 export function LookProvider({ children }: { children: ReactNode }) {
   const [look, setLook] = useState(readSavedLook);
   const phonePalette = usePhonePalette();
-  const palettes = { auto: phonePalette, daylight, midnight };
+  const palettes = { auto: phonePalette, daylight, midnight, mulberry };
 
   function chooseLook(next: Look) {
     setLook(next);
