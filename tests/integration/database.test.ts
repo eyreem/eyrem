@@ -1,0 +1,35 @@
+import { openDatabaseAsync } from 'expo-sqlite';
+
+import { inTransaction } from '@/db/database';
+
+const titles = () =>
+  inTransaction((db) => db.getAllAsync<{ title: string }>('SELECT title FROM tasks ORDER BY id'));
+
+const insert = (id: string) =>
+  inTransaction((db) =>
+    db.runAsync(`INSERT INTO tasks (id, title, created_at) VALUES (?, ?, 'now')`, id, id),
+  );
+
+it('tries to open again after a failure', async () => {
+  jest.mocked(openDatabaseAsync).mockRejectedValueOnce(new Error('disk full'));
+
+  await expect(titles()).rejects.toThrow('disk full');
+  await expect(titles()).resolves.toEqual([]);
+});
+
+it('saves the whole work or nothing', async () => {
+  const work = inTransaction(async (db) => {
+    await db.runAsync(`INSERT INTO tasks (id, title, created_at) VALUES ('a', 'a', 'now')`);
+    throw new Error('the phone stopped');
+  });
+
+  await expect(work).rejects.toThrow('the phone stopped');
+  expect(await titles()).toEqual([]);
+});
+
+it('does one work at a time, even when they start together and one fails', async () => {
+  const results = await Promise.allSettled([insert('a'), insert('a'), insert('b')]);
+
+  expect(results.map(({ status }) => status)).toEqual(['fulfilled', 'rejected', 'fulfilled']);
+  expect(await titles()).toEqual([{ title: 'a' }, { title: 'b' }]);
+});

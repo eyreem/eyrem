@@ -1,0 +1,65 @@
+import type { Day } from './day';
+
+/** The longest title. The database refuses more. */
+const TITLE_MAX = 200;
+
+/** Moments are in UTC, such as '2026-12-31T22:10:00.000Z'. The due date is a day on the calendar. */
+export type Task = {
+  id: string;
+  title: string;
+  dueDate: Day | null;
+  createdAt: string;
+  completedAt: string | null;
+  deletedAt: string | null;
+};
+
+/** What the person writes. The rest is decided by the app. */
+export type TaskDraft = Pick<Task, 'title' | 'dueDate'>;
+
+/** The title as it is saved: one line, with no useless spaces. Null when it cannot be a title. */
+export function cleanTitle(text: string): string | null {
+  const title = text.trim().replace(/\s+/g, ' ');
+  return title.length > 0 && title.length <= TITLE_MAX ? title : null;
+}
+
+type Group = 'late' | 'today' | 'later' | 'someday' | 'done';
+
+export type Row =
+  { kind: 'heading'; group: Group; count: number } | { kind: 'task'; group: Group; task: Task };
+
+function groupOf({ completedAt, dueDate }: Task, today: Day): Group {
+  if (completedAt) return 'done';
+  if (!dueDate) return 'someday';
+  if (dueDate === today) return 'today';
+  return dueDate < today ? 'late' : 'later';
+}
+
+/**
+ * The list as it is shown: a heading, then its tasks, for each group that has some.
+ * The nearest day comes first. In the done group, the last one finished comes first.
+ */
+export function rowsOf(tasks: Task[], today: Day, showDone: boolean): Row[] {
+  const groups: Record<Group, Task[]> = { late: [], today: [], later: [], someday: [], done: [] };
+  for (const task of tasks) groups[groupOf(task, today)].push(task);
+
+  const byDay = (a: Task, b: Task) =>
+    compare(a.dueDate ?? '', b.dueDate ?? '') || compare(a.createdAt, b.createdAt);
+  groups.late.sort(byDay);
+  groups.today.sort(byDay);
+  groups.later.sort(byDay);
+  groups.someday.sort(byDay);
+  groups.done.sort((a, b) => compare(b.completedAt ?? '', a.completedAt ?? ''));
+
+  return (Object.keys(groups) as Group[]).flatMap((group): Row[] => {
+    const members = groups[group];
+    if (members.length === 0) return [];
+    const heading: Row = { kind: 'heading', group, count: members.length };
+    if (group === 'done' && !showDone) return [heading];
+    return [heading, ...members.map((task): Row => ({ kind: 'task', group, task }))];
+  });
+}
+
+function compare(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
