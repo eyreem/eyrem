@@ -2,10 +2,13 @@ import { useFonts } from 'expo-font';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Pressable, StyleSheet, Text } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LookProvider, useLook, usePhonePalette } from '@/design/look';
 import { FONTS } from '@/design/Text';
+import { RobotProvider } from '@/robot/RobotProvider';
+import { RobotStage } from '@/robot/RobotStage';
 
 export default function RootLayout() {
   const [fontsLoaded, fontsError] = useFonts(FONTS);
@@ -14,9 +17,15 @@ export default function RootLayout() {
   if (!fontsLoaded && !fontsError) return null;
 
   return (
-    <LookProvider>
-      <Screens />
-    </LookProvider>
+    <GestureHandlerRootView>
+      <LookProvider>
+        <RobotProvider>
+          <RobotStage>
+            <Screens />
+          </RobotStage>
+        </RobotProvider>
+      </LookProvider>
+    </GestureHandlerRootView>
   );
 }
 

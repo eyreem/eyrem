@@ -10,21 +10,45 @@ const DAYLIGHT_TEXT = '#3b2935';
 const phoneLook = jest.mocked(useColorScheme);
 
 beforeEach(() => {
+  jest.useFakeTimers();
   localStorage.clear();
 });
 
 afterEach(() => {
+  jest.useRealTimers();
   jest.restoreAllMocks();
   phoneLook.mockReturnValue('light');
 });
 
-const brand = () => screen.getByText('Eyrem');
+const greeting = (name = 'Hey, I’m Eyrem.') => screen.getByRole('heading', { name });
 
-it('opens on the home screen', async () => {
-  await renderRouter(APP);
+describe('home', () => {
+  it('shows the robot', async () => {
+    await renderRouter(APP);
 
-  expect(screen).toHavePathname('/');
-  expect(brand()).toBeOnTheScreen();
+    expect(greeting()).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Eyrem, the robot' })).toBeOnTheScreen();
+  });
+
+  it('answers when the robot is tapped', async () => {
+    await renderRouter(APP);
+    await fireEvent.press(screen.getByRole('button', { name: 'Eyrem, the robot' }));
+
+    expect(greeting('Hey! That tickles.')).toBeOnTheScreen();
+  });
+
+  it('turns the crazy mode on and off', async () => {
+    await renderRouter(APP);
+    const crazy = screen.getByRole('switch', { name: 'Crazy mode' });
+
+    await fireEvent.press(crazy);
+    expect(crazy).toBeChecked();
+    expect(greeting('Oh, it’s ON.')).toBeOnTheScreen();
+
+    await fireEvent.press(crazy);
+    expect(crazy).not.toBeChecked();
+    expect(greeting()).toBeOnTheScreen();
+  });
 });
 
 describe('look', () => {
@@ -35,7 +59,7 @@ describe('look', () => {
     phoneLook.mockReturnValue(scheme);
     await renderRouter(APP);
 
-    expect(brand()).toHaveStyle({ color });
+    expect(greeting()).toHaveStyle({ color });
   });
 
   it('can be chosen, and is remembered', async () => {
@@ -43,19 +67,19 @@ describe('look', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Change the colours' }));
     await fireEvent.press(screen.getByText('Midnight'));
 
-    expect(brand()).toHaveStyle({ color: MIDNIGHT_TEXT });
+    expect(greeting()).toHaveStyle({ color: MIDNIGHT_TEXT });
     expect(screen.queryByText('Midnight')).toBeNull();
 
     await unmount();
     await renderRouter(APP);
-    expect(brand()).toHaveStyle({ color: MIDNIGHT_TEXT });
+    expect(greeting()).toHaveStyle({ color: MIDNIGHT_TEXT });
   });
 
   it('ignores a saved value it does not know', async () => {
     localStorage.setItem('look', 'toString');
     await renderRouter(APP);
 
-    expect(brand()).toHaveStyle({ color: DAYLIGHT_TEXT });
+    expect(greeting()).toHaveStyle({ color: DAYLIGHT_TEXT });
   });
 
   it('still opens and changes when the storage of the phone fails', async () => {
@@ -70,7 +94,7 @@ describe('look', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Change the colours' }));
     await fireEvent.press(screen.getByText('Midnight'));
 
-    expect(brand()).toHaveStyle({ color: MIDNIGHT_TEXT });
+    expect(greeting()).toHaveStyle({ color: MIDNIGHT_TEXT });
     expect(warn).toHaveBeenCalledTimes(2);
   });
 });
@@ -81,7 +105,7 @@ it.each(['/no/such/screen?id=1', '/nothing', '/toString'])(
     await renderRouter(APP, { initialUrl });
 
     expect(screen).toHavePathname('/');
-    expect(brand()).toBeOnTheScreen();
+    expect(greeting()).toBeOnTheScreen();
   },
 );
 
