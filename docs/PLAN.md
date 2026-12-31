@@ -1,0 +1,423 @@
+# Eyrem: analysis and plan
+
+Status: **approved product decisions, version 1 in progress.** Written on 2026-12-31. The AI model (section 6) still needs approval before feature 6.
+
+How to read the labels: **[V]** was checked in an official source on that date (links in section 13). **[A]** is an assumption or a recommendation. **[?]** is still open.
+
+---
+
+## 1. The product
+
+A personal assistant on the phone. A golden robot, Eyrem, keeps tasks, notes and reminders, reads Gmail, and turns what it finds into suggestions. The person works by tapping cards or by talking to it.
+
+The second goal is learning AI and mobile development, so each step must stay small enough to understand.
+
+### In version 1
+
+- Home with the living robot and four cards, in Midnight and Daylight.
+- Tasks, reminders, notes, activity log with undo. All of these work with no internet.
+- Chat with Eyrem, in the language the person writes in, including Darija in Latin letters.
+- Gmail, read only: short summaries, suggested tasks, reply drafts kept in the app.
+
+### Not in version 1
+
+Sending email, WhatsApp or SMS, calendar, voice, several devices, several accounts, payments.
+
+---
+
+## 2. What is missing from the idea
+
+### Product decisions
+
+| # | Question | Decision | What follows |
+|---|---|---|---|
+| Q1 | Android or iPhone? | **Android first.** | iPhone can come later: the code is shared, but an installable iPhone build needs a paid Apple Developer account when working from Linux [V]. |
+| Q2 | Who is it for? | **One person in version 1, the public later.** | See "Going public" below. |
+| Q3 | Where does the data live? | **Only on one phone.** | No sync, no accounts. An export file protects against a lost phone. |
+| Q4 | What may it cost? | **Nothing, AI included.** | Rules out paid models. See section 6. |
+| Q5 | What is the Messages card? | **People waiting for an answer**, taken from Gmail. | No WhatsApp or SMS: on Android that needs a very intrusive permission. |
+| Q6 | Repeating tasks ("every Monday")? | **After version 1.** | They change the data model and reminders. |
+
+### Going public
+
+Version 1 must not close the door to a public version. Three things change on that day:
+
+- **Gmail stops being free if a server sees the emails.** Google asks for a security assessment every year when restricted Gmail data is read from or through a third-party server [V]. Independent laboratories do it and it is paid, the price was not confirmed. Two ways out: read and summarise emails on the phone only [?], or leave Gmail out of the public version.
+- **The free AI allowance is shared by all users.** Section 6 estimates about four active people a day. A public version needs an AI model on the phone, a key per user, or a paid plan.
+- **The Play Store asks for a one-time fee of $25** [V].
+
+What version 1 does about it now: no personal data in the code or in this repository, the AI and Gmail each behind one file, and no rule that assumes a single known person.
+
+### Screens the Figma file does not have yet
+
+First launch, consent for AI, Gmail connection, permission refused, empty, loading, error and offline states, date and time picker for a task, export and delete my data. The empty states matter most: the prototype is full of sample data, a new user sees nothing.
+
+The inner screens are still green in Figma. The prototype recolours them in Mulberry & Linen, not confirmed yet.
+
+---
+
+## 3. Business rules (proposed)
+
+**Tasks**
+
+- BR1. A task has a title of 1 to 200 characters. The date is optional. A time needs a date.
+- BR2. States: `open` to `done`, `done` back to `open`. Both can be removed. Nothing else is allowed.
+- BR3. An open task from an earlier day is shown as late. It is never moved or closed silently.
+- BR4. Every change can be undone until the same item changes again.
+
+**Reminders**
+
+- BR5. A task with a date and a time gets one notification at that time. A task without a time gets none, it appears in the morning summary.
+- BR6. A time that has already passed is refused, and Eyrem asks for another one.
+- BR7. "9:00" means 9:00 where the phone is. If the time zone changes, the reminder stays at 9:00 local time.
+- BR8. Finishing, moving or removing a task cancels its notification.
+
+**What Eyrem may do alone**
+
+- BR9. A clear request typed by the person is done at once, with Undo.
+- BR10. Eyrem's own idea, or anything that comes from an email, is only a suggestion. It needs a tap.
+- BR11. Eyrem never sends, deletes, archives or marks an email.
+- BR12. If a detail is missing, Eyrem asks one question. It does not guess.
+- BR13. Eyrem says something is done only after the app confirms it was saved.
+
+**Data**
+
+- BR14. The phone's database is the only source of truth for tasks, notes, reminders and chat.
+- BR15. What comes from Gmail is deleted after 30 days at most, and at once when Gmail is disconnected. Tasks the person accepted stay, without the email's sender, subject or text.
+- BR16. Removed items are erased for good after 30 days.
+- BR17. The person can export everything to a file, and delete everything.
+
+**AI use**
+
+- BR18. A daily limit of requests on the server, below the free allowance. The free plan refuses extra requests, it cannot send a bill [V].
+- BR19. Without internet or AI, the app says so and stays usable by hand. It never pretends to answer.
+
+---
+
+## 4. Technical risks
+
+| # | Risk | Checked fact | Answer |
+|---|---|---|---|
+| R1 | Google limits who may read Gmail | The Gmail read permission is "restricted". A public app needs verification and a security assessment (CASA). An app in **Personal mode**, usable only by its creator's account, needs no verification and shows no warning [V] | Version 1 uses Personal mode. This cannot be changed later: going public means a new Google project [V], and maybe a yearly paid assessment (section 2) |
+| R2 | New Google rules for AI, from **1 February 2027** | If an AI model drives the access, or data is fetched to be read by a model, the app must use Google's MCP servers, not the plain Gmail API [V] | Gmail goes through Google's Gmail MCP server from day one |
+| R3 | Calling that MCP server from a phone | Google lists Android and iOS clients for personal setups [V]. Nobody has tried it here | Feature 8 starts with a small test. If it fails, the server relays the call with a short-lived token |
+| R4 | Reminders late or missing | Android 14+ refuses exact alarms by default, then notifications arrive at an approximate time [V]. iOS reportedly keeps at most 64 pending notifications per app (Apple's forum, page could not be opened, to confirm in feature 3) | Explain and ask for the permission, show the real state in settings, schedule only the next 50 and refill when the app opens |
+| R5 | "Check Gmail every hour" is impossible to guarantee | The system decides when background work runs. On iOS, swiping the app away stops it [V] | Promise "when you open the app, and sometimes before". No fixed hour |
+| R6 | Expo is changing version | SDK 58 is the stable version. SDK 59 is expected in early January 2027, and the store version of Expo Go will follow it [V] | Started on SDK 58. Move to 59 when it is stable, in its own commit |
+| R7 | Long chats use up the free allowance | Each message sends the whole conversation again | History only grows, it is never edited. A new conversation starts each day or after 40 messages |
+| R8 | The free AI allowance runs out, or its terms change | 10,000 units a day, reset at 00:00 UTC [V] | Daily limit on the server, a clear message in the app, and the provider behind one file so it can be replaced |
+| R9 | Darija quality of a free model | Never tested. Likely weaker than a paid model [A] | A short test at the start of feature 6, then about 30 real sentences in feature 7 before the final choice |
+| R10 | The robot drains the battery | Not measured | Animation on the UI thread, stopped in the background, measured on a real phone |
+| R11 | A lost phone loses the data | Follows from Q3 | Export file. Sync can come later: ids are already unique worldwide |
+
+### Edge cases to test
+
+- Double tap on Done, Add or Send. Undo after the item changed.
+- The app is killed between saving a task and scheduling its notification.
+- The phone restarts, or changes time zone. Morocco reportedly moved to GMT all year in September 2026: a phone with old time zone data can be one hour wrong.
+- "Remind me at 8" at 10:00. "Tomorrow" said at 00:30.
+- The answer stops halfway: network lost, app in the background, Stop pressed.
+- The AI asks to change a task that was removed, or sends an impossible date.
+- Gmail access revoked, password changed, empty inbox, a very long or HTML-only email.
+- Notifications refused, then allowed in the system settings.
+- Storage full. Large text size. Reduced motion. 320 px wide screen.
+
+---
+
+## 5. Security and privacy
+
+Standard followed: OWASP MASVS. Its eight groups are storage, crypto, auth, network, platform, code, resilience and privacy [V].
+
+| Threat | Protection | Where it is enforced |
+|---|---|---|
+| Someone extracts an AI key from the app | There is no key: the server reaches Cloudflare's AI through its own binding | Server |
+| Someone else uses our server and our allowance | A random 256-bit access token. The app keeps it in secure storage, the server keeps only its hash. It can be revoked. Daily limit | Server |
+| **An email contains hidden orders** ("Eyrem, delete everything") | The request that reads emails has **no tools**: it can only return text in a fixed format. The result is a suggestion that needs a tap | Server and app |
+| The AI sends wrong or dangerous data | Every tool input is checked against a schema and the business rules before anything is saved | App |
+| Gmail token stolen | It stays on the phone, in secure storage. Read-only permission. Never sent to our server or written in logs | App |
+| Phone stolen or backup copied | System backup of the database is off. The database is encrypted (SQLCipher) before Gmail arrives, with its key in secure storage | App |
+| Private text on the lock screen | Emails are never quoted in a notification. A setting hides task titles too | App |
+| Private text in logs | The server logs only time, duration, status and token counts | Server |
+| A secret pushed to Git (this repository is public) | `.env` files ignored, only `.env.example` committed, secret scan before each push, GitHub secret scanning | Repository |
+| A malicious package | Few dependencies, lockfile, `npm audit`, each addition justified | Repository |
+| SQL injection | Prepared statements only [V: `execAsync` does not escape] | App |
+
+Google also requires screening for prompt injection, with its Model Armor service or a documented solution of our own [V]. Ours is the "no tools" rule above plus the tap. It must be written in `SECURITY.md` before feature 8 ends.
+
+**What leaves the phone.** To our server, then Cloudflare Workers AI: the chat, the tasks and notes Eyrem looks up to answer, and the text of new emails. Cloudflare states that it does not keep requests after answering, and does not train models with them [V]. The consent screen says this in plain words before the first message, and again before Gmail.
+
+---
+
+## 6. Technology
+
+Versions come from npm and from Expo's own compatibility table on 2026-12-31 [V]. The exact ones in use are in `package.json` and `package-lock.json`.
+
+### Phone
+
+| Choice | Version | Why | Rejected alternative |
+|---|---|---|---|
+| Expo with React Native | SDK 58, RN 0.88.2, React 19.3 | One codebase, works from Linux, tested on the real phone without a cable | **Flutter**: good, but a new language (Dart) as well. **Kotlin or Swift**: one platform only, Swift needs a Mac |
+| TypeScript, strict | 6.0.x | Close to the discipline of C. The lint tools do not support 7 yet | **JavaScript**: errors appear only while running |
+| Expo Router | 58.1 | Each file in `src/app` is a screen | **React Navigation alone**: more code to write |
+| expo-sqlite, plain SQL | 58.0 | A real database, offline, with built-in migrations. SQL is worth learning | **Drizzle ORM**: still before 1.0 and a layer to learn. **AsyncStorage**: no rules, no queries |
+| TanStack Query | 5.109 | Loading, error, retry and refresh handled the same way for the database and for Gmail | **Redux or Zustand**: would copy data that is already in SQLite, so two truths |
+| Zod | 4.6 | Checks data from the AI, the network and forms, and creates the types | **By hand**: easy to forget a case |
+| Reanimated, Gesture Handler, SVG | 4.7, 3.3, 15.16 | The robot moves on the UI thread and stays smooth | **Lottie or Rive**: need another tool to draw, less control |
+| expo-notifications | 58.1 | Local notifications, no push server. Works in Expo Go [V] | **Push server**: useless while the data is on the phone |
+| expo-secure-store | 58.0 | Keychain on iOS, Keystore on Android [V] | **SQLite or AsyncStorage**: not made for secrets |
+
+### Server
+
+| Choice | Why | Rejected alternative |
+|---|---|---|
+| Hono on Cloudflare Workers | Two routes only. Always on, HTTPS included, free plan of 100,000 requests a day with 10 ms of CPU each, waiting for the AI not counted [V] | **Own VPS**: updates and security to manage. **Supabase**: excellent if we add sync or accounts, too much for two routes. This is the option to take if Q3 changes |
+| D1 (Cloudflare's SQLite) | One table to count usage | **Postgres**: too much for one table |
+| Cloudflare Workers AI [A], needs approval | Free every day, same place as the server so no key to protect, private terms, tool calling. We still write the loop where the AI asks for a tool and the app answers: this is the part to learn | See the next table |
+
+To check in feature 6: that real requests stay under 10 ms of CPU, and whether Hono 5 (new) or Hono 4 (still maintained) is the safer choice.
+
+### Which AI, for free
+
+| Option | Free limit | Privacy | Verdict |
+|---|---|---|---|
+| **Cloudflare Workers AI** | 10,000 units ("neurons") a day [V] | Requests not kept, not used for training [V] | **Recommended** |
+| Groq | A daily limit per model, not checked in detail | Not kept by default, up to 30 days for errors or abuse, can be turned off [V] | Second choice: one more account and one more key |
+| Gemini API, free tier | Not checked | Google uses the text to improve its products and says not to send personal data [V] | Rejected: this app reads private emails |
+| A model on the phone | No limit | Nothing leaves the phone | Too weak for Darija today [A], but the best path to a free public version |
+| Claude API | None | Good | Best quality expected, but paid |
+
+Units used per day by one person, for 20 messages and 30 emails: about 205,000 tokens in and 20,500 out. **It is a calculation from the price list, not a measurement.**
+
+| Model on Workers AI | Units per day | Part of the free limit |
+|---|---|---|
+| GLM 4.7 Flash | about 1,900 | 19% |
+| **Gemma 4 26B**, first to try | about 2,400 | 24% |
+| gpt-oss 120B | about 7,900 | 79% |
+
+All three can call tools [V]. Several newer models on the platform need a paid plan, even inside the free limit [V]. Feature 7 runs the same 30 sentences on the three models, and the choice is made with real numbers.
+
+### Tests and quality
+
+Jest with `jest-expo` and React Native Testing Library for the app, Vitest 4.1 for the server (the Cloudflare plugin does not support 5 yet [V]), Maestro for full journeys on Android. Prettier, ESLint, `tsc`, Knip for unused code, `npm audit`, `expo-doctor`, Gitleaks for secrets.
+
+---
+
+## 7. Architecture
+
+```
+PHONE                                                  SERVER                 OUTSIDE
+Screen  ->  Feature hook  ->  Rules  ->  SQLite
+(shows)     (loads, saves)    (decide)   (the truth)
+                 |
+                 +-- chat client  -- HTTPS + token -->  check, count, ask -->  Workers AI
+                 |                <-- text, tool asks
+                 |
+                 +-- Gmail client -- read only ------------------------------> Google Gmail MCP
+                 |
+                 +-- reminders    --> system notifications
+```
+
+Four rules keep it clean:
+
+1. A screen shows and listens. It holds no business rule and no SQL.
+2. Rules are plain functions, without React, without network. They are the easiest part to test.
+3. Each outside service (AI, Gmail, notifications) sits behind one file.
+4. A folder is created when its first feature needs it, not before.
+
+**One chat message, from start to end**
+
+1. The person writes "fekkerni ghedda f 10 n3eyet l Omar". The app saves the message.
+2. The app sends the conversation and a unique request id. The server checks the token, the size and the daily limit, adds the instructions and tools, and asks the AI.
+3. The answer arrives piece by piece. If the AI asks for `add_task`, the app checks the input with Zod and the business rules.
+4. One database transaction saves the task and the activity line. The tool request id is unique, so a retry cannot create the task twice.
+5. The app schedules the notification, tells the AI it succeeded, and Eyrem confirms with an Undo button.
+
+If the app dies between 4 and 5, the next start compares tasks and scheduled notifications and repairs the difference. The database always wins.
+
+**Offline.** Works: home, tasks, reminders, notes, activity, reading old chats. Needs internet: new chat messages, Gmail. A message that could not be sent stays on screen with "Try again". Nothing is resent alone.
+
+---
+
+## 8. Data design
+
+On the phone. Dates are stored as local day and time because of BR7. Moments in the past (`created_at`) are stored in UTC.
+
+```sql
+CREATE TABLE tasks (
+  id           TEXT PRIMARY KEY,              -- UUID, so sync stays possible later
+  title        TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 200),
+  due_date     TEXT,                          -- '2027-01-04'
+  due_time     TEXT,                          -- '10:00'
+  status       TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'done')),
+  source       TEXT NOT NULL CHECK (source IN ('user', 'chat', 'note', 'email')),
+  created_at   TEXT NOT NULL,
+  updated_at   TEXT NOT NULL,
+  completed_at TEXT,
+  deleted_at   TEXT,
+  CHECK (due_time IS NULL OR due_date IS NOT NULL),
+  CHECK ((status = 'done') = (completed_at IS NOT NULL))
+) STRICT;
+CREATE INDEX tasks_open ON tasks (due_date, due_time) WHERE status = 'open' AND deleted_at IS NULL;
+
+CREATE TABLE notes (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 120),
+  body TEXT NOT NULL DEFAULT '',
+  pinned INTEGER NOT NULL DEFAULT 0 CHECK (pinned IN (0, 1)),
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT
+) STRICT;
+
+CREATE TABLE activity (                       -- the log, and what Undo needs
+  id          TEXT PRIMARY KEY,
+  at          TEXT NOT NULL,
+  actor       TEXT NOT NULL CHECK (actor IN ('user', 'eyrem')),
+  action      TEXT NOT NULL,                  -- 'task.added', 'task.moved', 'note.updated'...
+  item_id     TEXT NOT NULL,
+  before_json TEXT,                           -- NULL when the item was created
+  tool_use_id TEXT UNIQUE                     -- blocks the same AI action twice
+) STRICT;
+CREATE INDEX activity_at ON activity (at);
+
+CREATE TABLE conversations (id TEXT PRIMARY KEY, started_at TEXT NOT NULL) STRICT;
+CREATE TABLE messages (                       -- only added to, never edited (R7)
+  id              TEXT PRIMARY KEY,
+  conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+  position        INTEGER NOT NULL,
+  role            TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
+  content_json    TEXT NOT NULL,              -- exactly what the AI sent, passed back unchanged
+  status          TEXT NOT NULL CHECK (status IN ('sending', 'done', 'stopped', 'failed')),
+  created_at      TEXT NOT NULL,
+  UNIQUE (conversation_id, position)
+) STRICT;
+
+-- Added by features 8 and 9
+CREATE TABLE email_suggestions (
+  gmail_message_id TEXT PRIMARY KEY,          -- one suggestion per email
+  sender TEXT NOT NULL, subject TEXT NOT NULL, gist TEXT NOT NULL,
+  task_title TEXT, task_date TEXT,
+  status     TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'accepted', 'dismissed')),
+  expires_at TEXT NOT NULL                    -- 30 days at most (BR15)
+) STRICT;
+CREATE TABLE drafts (
+  id TEXT PRIMARY KEY, gmail_message_id TEXT,
+  recipient TEXT NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL,
+  updated_at TEXT NOT NULL, expires_at TEXT NOT NULL
+) STRICT;
+```
+
+- Full email text is never saved. It is read, summarised and dropped.
+- There is no reminders table. A reminder is a task's date and time, and its notification is named after the task id, so nothing can disagree.
+- Migrations: numbered, only forward, run at start inside a transaction with SQLite's `user_version`. Each one is tested against a database from the previous version.
+- Light or dark choice and other settings go in one small `settings` table. Tokens and keys go in secure storage, never here.
+
+On the server, one table. It holds no message, email or task.
+
+```sql
+CREATE TABLE ai_requests (
+  request_id    TEXT PRIMARY KEY,             -- a repeated request is refused, not counted twice
+  day           TEXT NOT NULL,
+  input_tokens  INTEGER, output_tokens INTEGER,
+  status        TEXT NOT NULL CHECK (status IN ('started', 'done', 'failed'))
+);
+CREATE INDEX ai_requests_day ON ai_requests (day);
+```
+
+---
+
+## 9. Folder structure
+
+The tree from the request, plus `server/`. Folders appear when a feature needs them.
+
+```
+mobile-app/
+├── AGENTS.md            the engineering rules
+├── README.md            how to run it (feature 0)
+├── docs/
+│   └── PLAN.md          this file
+├── src/
+│   ├── app/             screens and navigation only
+│   ├── features/
+│   │   ├── tasks/       rules, database access, hook, components
+│   │   ├── reminders/
+│   │   ├── notes/
+│   │   ├── activity/
+│   │   ├── chat/
+│   │   └── gmail/
+│   ├── robot/           drawing, moods, movement
+│   ├── design/          colours, fonts, spacing, shared buttons and cards
+│   ├── db/              opening the database, migrations
+│   └── contract/        shape of the messages between app and server
+├── server/              two routes: health, chat
+└── tests/
+    ├── unit/            rules
+    ├── integration/     database, screens, server
+    └── e2e/             full journeys on a phone
+```
+
+**Documents.** AGENTS.md section 18 lists nine. They are created when there is something true to write: `README` in feature 0, `DESIGN_SYSTEM` in 1, `DATA_MODEL` in 2, `API`, `SECURITY` and `.env.example` in 6. Until then this file covers them. This keeps the project free of empty files.
+
+**The prototype** that shows the design is a separate web page, outside this repository. Its code, sample data and keyword answers are not copied: they were made for a demo.
+
+---
+
+## 10. Development plan
+
+One feature at a time. Each one ends with something usable on the phone, a report, and an approval before the next.
+
+| # | Feature | Needs | It is done when |
+|---|---|---|---|
+| 0 | **Foundation.** Empty app, Git, quality checks in one command | none | It opens on the real phone. `npm run check` passes, and fails when an error is added on purpose |
+| 1 | **Home and Eyrem.** Design system, robot, four cards, zoom, two looks | 0 | Matches Figma from 320 to 430 px. Smooth on the real phone. Calm with reduced motion. Readable with large text and a screen reader |
+| 2 | **Tasks.** Add, finish, move, edit, remove, undo | 0 | Works in airplane mode and after a restart. BR1 to BR4 tested. A double tap creates one task |
+| 3 | **Reminders.** | 2 | Fires with the app closed and after a phone restart. Moving or finishing cancels it. Refused permissions are explained. BR5 to BR8 tested |
+| 4 | **Notes.** Write, search, pin | 0 | Text survives the app being killed while writing |
+| 5 | **Activity.** The log screen | 2 | Every change appears once, with its author. An undone change is handled |
+| 6 | **Safe chat.** Server, token, limits, text only | 0, AI choice | Starts with a short Darija test. Wrong token refused. Limit works. Stop, lost network and retry work. No secret in the app file, no message in the logs |
+| 7 | **Chat that acts.** Tasks and notes through conversation | 2, 4, 6 | BR9 to BR13 tested. The Darija test set is measured on three models and one is chosen |
+| 8 | **Gmail, connect and read.** | 6 | Starts with the R3 test. The first installable build asks only for the permissions it uses. Read only. Disconnect erases everything from Gmail. Revoked access is handled |
+| 9 | **Email suggestions and drafts.** | 2, 6, 8 | A set of hostile emails changes nothing without a tap. No email text in the database |
+| 10 | **Morning summary.** | 3 | One notification a day at a chosen hour, correct without internet |
+| 11 | **Release.** Encryption check, export, delete, performance, final security review | all | MASVS review written. Tested on a slow phone with a release build |
+
+Features 1, 2, 4 and 6 depend only on the foundation, so they can be done in any order or dropped alone. Recommended order: as listed, because the robot comes first in the vision and AI is easier to understand once the app has real data to act on.
+
+Expo Go is enough for features 0 to 7. Feature 8 needs a development build: free for Android, with Expo's cloud service or Android Studio.
+
+---
+
+## 11. Quality and security gate, for every feature
+
+| Check | Tool |
+|---|---|
+| Format, lint, types | Prettier, ESLint, `tsc --noEmit` |
+| Unused code | Knip |
+| Unit and integration tests | Jest, Vitest |
+| Full journey | Maestro on Android |
+| Vulnerable packages | `npm audit`, `expo-doctor` |
+| Secrets | Gitleaks |
+| Production build | `expo export` for each feature, full build for 8 and 11 |
+| Security review | The table in section 5, line by line for what changed |
+| Final diff | Read before each commit |
+
+A check that cannot run is reported with its reason. Commits are small, checked, and pushed one by one. Nothing is deployed or put in a store without approval.
+
+---
+
+## 12. Where the rules needed a decision
+
+- **"Avoid unnecessary animations"**: the moving robot is the product's identity, so it is necessary. It still respects reduced motion and stops in the background.
+- **Nine documents** against "no useless files": see section 9.
+- **"Critical rules on the backend"**: the server enforces access, cost and limits. Task rules live on the phone because the data does. If sync is added, they must also be enforced on the server.
+
+---
+
+## 13. Sources
+
+- Google: [Personal mode](https://support.google.com/cloud/answer/15549945?hl=en), [verification exceptions](https://support.google.com/cloud/answer/13464323?hl=en), [AI Tools Addendum](https://workspace.google.com/terms/ai-tools), [Gmail MCP server](https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server), [MCP security](https://developers.google.com/workspace/guides/configure-mcp-security), [data policy](https://developers.google.com/workspace/workspace-api-user-data-developer-policy)
+- Expo: [SDK 59 beta](https://expo.dev/changelog/sdk-59-beta), [notifications](https://docs.expo.dev/versions/latest/sdk/notifications/), [background tasks](https://docs.expo.dev/versions/latest/sdk/background-task/), [SQLite](https://docs.expo.dev/versions/latest/sdk/sqlite/), [SecureStore](https://docs.expo.dev/versions/latest/sdk/securestore/), [development builds](https://docs.expo.dev/develop/development-builds/create-a-build/), [pricing](https://expo.dev/pricing)
+- Apple: [limit of 64 notifications](https://developer.apple.com/forums/thread/811171)
+- Google, going public: [when an assessment is needed](https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification), [yearly renewal](https://support.google.com/cloud/answer/13465431?hl=en), [Play Store fee](https://support.google.com/googleplay/android-developer/answer/6112435?hl=en)
+- Cloudflare: [Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [AI prices and free limit](https://developers.cloudflare.com/workers-ai/platform/pricing/), [AI data usage](https://developers.cloudflare.com/workers-ai/platform/data-usage/), [Gemma 4](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/)
+- Other AI options: [Gemini API terms](https://ai.google.dev/gemini-api/terms), [Groq data policy](https://console.groq.com/docs/your-data)
+- OWASP: [MASVS](https://mas.owasp.org/MASVS/)
+- Morocco's clock comes from secondary sources only: [example](https://moroccoairport.com/en/morocco-time-zone/)
