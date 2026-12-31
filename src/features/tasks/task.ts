@@ -24,8 +24,7 @@ export function cleanTitle(text: string): string | null {
 
 export type Group = 'late' | 'today' | 'later' | 'someday' | 'done';
 
-export type Row =
-  { kind: 'heading'; group: Group; count: number } | { kind: 'task'; group: Group; task: Task };
+export type Row = { kind: 'heading'; group: Group } | { kind: 'task'; group: Group; task: Task };
 
 function groupOf({ completedAt, dueDate }: Task, today: Day): Group {
   if (completedAt) return 'done';
@@ -36,9 +35,9 @@ function groupOf({ completedAt, dueDate }: Task, today: Day): Group {
 
 /**
  * The list as it is shown: a heading, then its tasks, for each group that has some.
- * The nearest day comes first. In the done group, the last one finished comes first.
+ * The nearest day comes first. The done tasks stay at the end as a history, the last one first.
  */
-export function rowsOf(tasks: Task[], today: Day, showDone: boolean): Row[] {
+export function rowsOf(tasks: Task[], today: Day): Row[] {
   const groups: Record<Group, Task[]> = { late: [], today: [], later: [], someday: [], done: [] };
   for (const task of tasks) groups[groupOf(task, today)].push(task);
 
@@ -53,9 +52,10 @@ export function rowsOf(tasks: Task[], today: Day, showDone: boolean): Row[] {
   return (Object.keys(groups) as Group[]).flatMap((group): Row[] => {
     const members = groups[group];
     if (members.length === 0) return [];
-    const heading: Row = { kind: 'heading', group, count: members.length };
-    if (group === 'done' && !showDone) return [heading];
-    return [heading, ...members.map((task): Row => ({ kind: 'task', group, task }))];
+    return [
+      { kind: 'heading', group },
+      ...members.map((task): Row => ({ kind: 'task', group, task })),
+    ];
   });
 }
 

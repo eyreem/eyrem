@@ -14,10 +14,8 @@ function task(title: string, over: Partial<Task> = {}): Task {
   };
 }
 
-const shown = (tasks: Task[], showDone = false) =>
-  rowsOf(tasks, TODAY, showDone).map((row) =>
-    row.kind === 'task' ? row.task.title : `${row.group} ${row.count}`,
-  );
+const shown = (tasks: Task[]) =>
+  rowsOf(tasks, TODAY).map((row) => (row.kind === 'task' ? row.task.title : `# ${row.group}`));
 
 describe('a title', () => {
   it('is one line, without useless spaces', () => {
@@ -49,31 +47,31 @@ describe('the list', () => {
     ];
 
     expect(shown(tasks)).toEqual([
-      'late 2',
+      '# late',
       'last week',
       'yesterday',
-      'today 1',
+      '# today',
       'now',
-      'later 2',
+      '# later',
       'tomorrow',
       'next month',
-      'someday 1',
+      '# someday',
       'someday',
     ]);
   });
 
   it('keeps the order of writing for the same day', () => {
     const second = task('second', { createdAt: '2026-12-02T08:00:00.000Z' });
-    expect(shown([second, task('first')])).toEqual(['someday 2', 'first', 'second']);
+    expect(shown([second, task('first')])).toEqual(['# someday', 'first', 'second']);
   });
 
-  it('counts the done tasks, and shows them only when asked, the last one first', () => {
+  it('keeps the done tasks at the end as a history, the last one first', () => {
     const tasks = [
       task('old', { completedAt: '2026-12-30T10:00:00.000Z', dueDate: '2026-12-01' }),
       task('new', { completedAt: '2026-12-31T10:00:00.000Z' }),
+      task('to do'),
     ];
 
-    expect(shown(tasks)).toEqual(['done 2']);
-    expect(shown(tasks, true)).toEqual(['done 2', 'new', 'old']);
+    expect(shown(tasks)).toEqual(['# someday', 'to do', '# done', 'new', 'old']);
   });
 });

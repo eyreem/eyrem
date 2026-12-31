@@ -61,7 +61,7 @@ The inner screens are still green in Figma. They will use the colours of the app
 **Tasks**
 
 - BR1. A task has a title of 1 to 200 characters. The date is optional. The time comes with reminders, in feature 3, and needs a date.
-- BR2. States: `open` to `done`, `done` back to `open`. Both can be removed. Nothing else is allowed.
+- BR2. States: `open` to `done`, `done` back to `open`. Both can be removed. Nothing else is allowed. A done task stays in the list as a history, with the day it was finished, until the person removes it.
 - BR3. An open task from an earlier day is shown as late. It is never moved or closed silently.
 - BR4. Every change can be undone until the same item changes again.
 

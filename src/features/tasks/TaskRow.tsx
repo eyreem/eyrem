@@ -4,7 +4,7 @@ import { Icon } from '@/design/Icon';
 import { useLook } from '@/design/look';
 import { Text } from '@/design/Text';
 
-import { dayLabel, type Day } from './day';
+import { dayLabel, dayOf, type Day } from './day';
 import type { Task } from './task';
 
 type Props = {
@@ -20,7 +20,9 @@ export function TaskRow({ task, today, showDay, onToggle, onOpen }: Props) {
   const { palette } = useLook();
   const { title, dueDate, completedAt } = task;
   const done = completedAt !== null;
-  const day = showDay && dueDate ? dayLabel(dueDate, today) : null;
+  const day = completedAt
+    ? finishedLabel(completedAt, today)
+    : showDay && dueDate && dayLabel(dueDate, today);
 
   return (
     <View style={[styles.row, { backgroundColor: palette.surface, borderColor: palette.line }]}>
@@ -58,6 +60,12 @@ export function TaskRow({ task, today, showDay, onToggle, onOpen }: Props) {
       </Pressable>
     </View>
   );
+}
+
+/** "Finished today", "Finished 28 Dec": what a history needs to say. */
+function finishedLabel(completedAt: string, today: Day): string {
+  const day = dayLabel(dayOf(new Date(completedAt)), today);
+  return `Finished ${day.charAt(0).toLowerCase()}${day.slice(1)}`;
 }
 
 const styles = StyleSheet.create({

@@ -1,5 +1,5 @@
-import { useState, type ReactElement } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import type { ReactElement } from 'react';
+import { StyleSheet } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 
 import { Text } from '@/design/Text';
@@ -8,11 +8,12 @@ import type { Day } from './day';
 import { rowsOf, type Group, type Row, type Task } from './task';
 import { TaskRow } from './TaskRow';
 
-const NAMES: Record<Exclude<Group, 'done'>, string> = {
+const NAMES: Record<Group, string> = {
   late: 'Late',
   today: 'Today',
   later: 'Later',
   someday: 'No date',
+  done: 'Done',
 };
 
 type Props = {
@@ -23,10 +24,8 @@ type Props = {
   onOpen: (task: Task) => void;
 };
 
-/** All the tasks, by day. The done ones wait behind their heading. */
+/** All the tasks, by day, then the done ones as a history. */
 export function TaskList({ tasks, today, header, onToggle, onOpen }: Props) {
-  const [showDone, setShowDone] = useState(false);
-
   function renderRow({ item }: { item: Row }) {
     if (item.kind === 'task') {
       const { task, group } = item;
@@ -40,30 +39,16 @@ export function TaskList({ tasks, today, header, onToggle, onOpen }: Props) {
         />
       );
     }
-    if (item.group !== 'done') {
-      return (
-        <Text variant="label" color="soft" role="heading" style={styles.heading}>
-          {NAMES[item.group]}
-        </Text>
-      );
-    }
     return (
-      <Pressable
-        accessibilityRole="button"
-        aria-expanded={showDone}
-        onPress={() => setShowDone(!showDone)}
-        style={styles.doneHeading}
-      >
-        <Text variant="strong" color="soft">
-          {`${showDone ? 'Hide' : 'Show'} ${item.count} done`}
-        </Text>
-      </Pressable>
+      <Text variant="label" color="soft" role="heading" style={styles.heading}>
+        {NAMES[item.group]}
+      </Text>
     );
   }
 
   return (
     <Animated.FlatList
-      data={rowsOf(tasks, today, showDone)}
+      data={rowsOf(tasks, today)}
       keyExtractor={(row) => (row.kind === 'task' ? row.task.id : row.group)}
       renderItem={renderRow}
       itemLayoutAnimation={LinearTransition}
@@ -80,5 +65,4 @@ export function TaskList({ tasks, today, header, onToggle, onOpen }: Props) {
 const styles = StyleSheet.create({
   content: { gap: 8, paddingHorizontal: 20, paddingBottom: 16 },
   heading: { paddingTop: 8 },
-  doneHeading: { minHeight: 48, justifyContent: 'center' },
 });

@@ -69,13 +69,14 @@ it('does not add a task without words', async () => {
   expect(screen.queryByText('Task added')).toBeNull();
 });
 
-it('finishes a task, puts it behind the done ones, and takes it back', async () => {
+it('finishes a task, keeps it as a history, and takes it back', async () => {
   await open();
   await write('Call Omar', 'Today');
   await fireEvent.press(checkbox('Call Omar'));
 
-  await waitFor(() => expect(button('Show 1 done')).toBeOnTheScreen());
-  expect(screen.queryByRole('checkbox')).toBeNull();
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Done' })).toBeOnTheScreen());
+  expect(checkbox('Call Omar')).toBeChecked();
+  expect(screen.getByText('Finished today')).toBeOnTheScreen();
 
   await fireEvent.press(button('Undo'));
   await waitFor(() => expect(checkbox('Call Omar')).not.toBeChecked());
@@ -86,9 +87,7 @@ it('opens a done task again', async () => {
   await open();
   await write('Call Omar');
   await fireEvent.press(checkbox('Call Omar'));
-  await waitFor(() => expect(button('Show 1 done')).toBeOnTheScreen());
-  await fireEvent.press(button('Show 1 done'));
-  expect(checkbox('Call Omar')).toBeChecked();
+  await waitFor(() => expect(checkbox('Call Omar')).toBeChecked());
 
   await fireEvent.press(checkbox('Call Omar'));
   await waitFor(() => expect(screen.getByText('Task open again')).toBeOnTheScreen());
