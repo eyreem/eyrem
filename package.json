@@ -20,10 +20,15 @@
     "check:release": "npm audit --omit=dev --audit-level=high && npx --yes expo-doctor@1.21.9 && expo export --platform android"
   },
   "dependencies": {
+    "@expo-google-fonts/inter": "^0.4.3",
+    "@expo-google-fonts/space-grotesk": "^0.4.1",
+    "@expo-google-fonts/space-mono": "^0.4.2",
     "expo": "~58.1.5",
     "expo-constants": "~58.0.16",
+    "expo-font": "~58.0.12",
     "expo-linking": "~58.0.18",
     "expo-router": "~58.1.2",
+    "expo-sqlite": "~58.0.20",
     "expo-status-bar": "~58.0.6",
     "expo-system-ui": "~58.0.7",
     "react": "19.3.0",
@@ -31,6 +36,7 @@
     "react-native": "0.88.2",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
+    "react-native-svg": "15.16.0",
     "react-native-web": "^0.21.4"
   },
   "devDependencies": {
@@ -47,11 +53,20 @@
     "test-renderer": "^1.3.4",
     "typescript": "~6.0.3"
   },
+  "overrides": {
+    "react-native-svg": {
+      "css-select": "^7.0.0"
+    }
+  },
   "prettier": {
     "singleQuote": true,
     "printWidth": 100
   },
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "setupFilesAfterEnv": [
+      "./tests/setup.ts"
+    ],
+    "testTimeout": 60000
   }
 }

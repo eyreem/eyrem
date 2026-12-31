@@ -1,21 +1,20 @@
-import { StyleSheet, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
 
-import { usePalette } from '@/design/palette';
+import { useLook } from '@/design/look';
+import { columnOf, useScreenSize } from '@/design/screen';
+import { HomeHeader } from '@/features/home/HomeHeader';
 
 export default function HomeScreen() {
-  const { canvas, text } = usePalette();
+  const { palette } = useLook();
+  const { width } = useScreenSize();
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: canvas }]}>
-      <Text accessibilityRole="header" style={[styles.name, { color: text }]}>
-        Eyrem
-      </Text>
-    </SafeAreaView>
+    <View style={[styles.screen, { backgroundColor: palette.canvas }]}>
+      <HomeHeader column={columnOf(width)} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  name: { fontSize: 32, textAlign: 'center' },
+  screen: { flex: 1 },
 });
