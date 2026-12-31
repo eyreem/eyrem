@@ -60,7 +60,7 @@ The inner screens are still green in Figma. They will use the colours of the app
 
 **Tasks**
 
-- BR1. A task has a title of 1 to 200 characters. The date is optional. A time needs a date.
+- BR1. A task has a title of 1 to 200 characters. The date is optional. The time comes with reminders, in feature 3, and needs a date.
 - BR2. States: `open` to `done`, `done` back to `open`. Both can be removed. Nothing else is allowed.
 - BR3. An open task from an earlier day is shown as late. It is never moved or closed silently.
 - BR4. Every change can be undone until the same item changes again.
@@ -241,24 +241,14 @@ If the app dies between 4 and 5, the next start compares tasks and scheduled not
 
 ## 8. Data design
 
+What exists is described in [DATA_MODEL.md](DATA_MODEL.md). This section keeps what is still to come.
+
 On the phone. Dates are stored as local day and time because of BR7. Moments in the past (`created_at`) are stored in UTC.
 
 ```sql
-CREATE TABLE tasks (
-  id           TEXT PRIMARY KEY,              -- UUID, so sync stays possible later
-  title        TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 200),
-  due_date     TEXT,                          -- '2027-01-04'
-  due_time     TEXT,                          -- '10:00'
-  status       TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'done')),
-  source       TEXT NOT NULL CHECK (source IN ('user', 'chat', 'note', 'email')),
-  created_at   TEXT NOT NULL,
-  updated_at   TEXT NOT NULL,
-  completed_at TEXT,
-  deleted_at   TEXT,
-  CHECK (due_time IS NULL OR due_date IS NOT NULL),
-  CHECK ((status = 'done') = (completed_at IS NOT NULL))
-) STRICT;
-CREATE INDEX tasks_open ON tasks (due_date, due_time) WHERE status = 'open' AND deleted_at IS NULL;
+-- `tasks` and `activity` exist: see DATA_MODEL.md. Later features add columns to them:
+--   feature 3: tasks.due_time, which needs a date
+--   feature 7: tasks.source, activity.actor, and activity.tool_use_id, which blocks the same AI action twice
 
 CREATE TABLE notes (
   id TEXT PRIMARY KEY,
@@ -267,17 +257,6 @@ CREATE TABLE notes (
   pinned INTEGER NOT NULL DEFAULT 0 CHECK (pinned IN (0, 1)),
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT
 ) STRICT;
-
-CREATE TABLE activity (                       -- the log, and what Undo needs
-  id          TEXT PRIMARY KEY,
-  at          TEXT NOT NULL,
-  actor       TEXT NOT NULL CHECK (actor IN ('user', 'eyrem')),
-  action      TEXT NOT NULL,                  -- 'task.added', 'task.moved', 'note.updated'...
-  item_id     TEXT NOT NULL,
-  before_json TEXT,                           -- NULL when the item was created
-  tool_use_id TEXT UNIQUE                     -- blocks the same AI action twice
-) STRICT;
-CREATE INDEX activity_at ON activity (at);
 
 CREATE TABLE conversations (id TEXT PRIMARY KEY, started_at TEXT NOT NULL) STRICT;
 CREATE TABLE messages (                       -- only added to, never edited (R7)
@@ -409,6 +388,7 @@ A check that cannot run is reported with its reason. Commits are small, checked,
 ## 12. Where the rules needed a decision
 
 - **"Avoid unnecessary animations"**: the moving robot is the product's identity, so it is necessary. It still respects reduced motion and stops in the background.
+- **A calendar of our own**: the usual date picker does not exist in the browser preview and does not follow the three looks. A month of days is small, so the app draws its own.
 - **Vulnerable packages**: `react-native-svg` asks for an old `css-select` that has serious known flaws. The app does not use that part, and it is not in the production bundle. `package.json` still replaces it with the fixed version, so the check stays strict. Remove this `overrides` entry when the library updates by itself.
 - **Nine documents** against "no useless files": see section 9.
 - **"Critical rules on the backend"**: the server enforces access, cost and limits. Task rules live on the phone because the data does. If sync is added, they must also be enforced on the server.

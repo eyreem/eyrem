@@ -1,0 +1,38 @@
+# Data model
+
+Everything is in one SQLite file on the phone, `eyrem.db`. Nothing is sent anywhere, and Android's backup is off. The file is protected by the phone's own encryption and by the app's private folder. It has no password of its own.
+
+The tables are created in [migrations.ts](../src/db/migrations.ts). This page says why they look like that.
+
+## Tables
+
+**`tasks`**: one line for each task.
+
+| Column | Meaning |
+| --- | --- |
+| `id` | 128 random bits. Two phones could never choose the same one, so sharing stays possible later |
+| `title` | 1 to 200 characters |
+| `due_date` | A day on the calendar, `2027-01-04`, or nothing. It has no hour and no time zone, so it does not move when the phone travels |
+| `created_at`, `completed_at`, `deleted_at` | Moments, in UTC. A task is done when `completed_at` is set, and removed when `deleted_at` is set. There is no separate state, so nothing can disagree |
+
+**`activity`**: one line for each change, in order.
+
+| Column | Meaning |
+| --- | --- |
+| `at`, `action`, `item_id` | When, what (`task.added`, `task.changed`, `task.done`, `task.reopened`, `task.removed`), and on which item |
+| `before_json` | The item as it was. Empty when it was just added. This is what Undo puts back |
+| `undone_at` | Set when the change was undone |
+
+The database itself refuses an empty title, a title that is too long, and a day that does not exist, even if the app forgets to check.
+
+## Rules
+
+- **Saved together.** A change and its line in `activity` are one transaction. If the phone stops in the middle, neither is saved.
+- **One at a time.** All the code goes through `inTransaction` in [database.ts](../src/db/database.ts), which makes each work wait for the one before.
+- **Undo** works on the last change of an item. If the same item changed again since, it is refused.
+- **Erasing.** A removed task is kept 30 days, then erased for good with its lines in `activity`, because they hold its words too. This is done each time the tasks are opened.
+- **Migrations** only go forward. One that was published is never edited: a change is a new step at the end. An app older than its database refuses to open it, so it cannot damage it.
+
+## Not there yet
+
+The hour of a task comes with reminders, the author of a change with the chat, and the tables for notes, chat and Gmail with their features. The [plan](PLAN.md) describes them.

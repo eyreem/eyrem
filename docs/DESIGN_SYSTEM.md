@@ -40,6 +40,8 @@ Text grows with the phone's setting. Only the name in the header stops, at 1.4 t
 - The app stays in a column of at most 440 points, in the middle of a wide screen.
 - Whatever can be tapped is at least 48 points high and wide.
 - An icon alone always has a spoken label.
+- `Button` has words, `IconButton` a drawing. A screen has one `main` button at most, for what it is made for.
+- What was just saved is said in a bar with Undo. The bar stays until the next change: nobody has to be fast.
 
 ## Movement
 
@@ -58,5 +60,7 @@ One robot lives above all the screens. A screen says where it sits with `sitAt`,
 | Surprised | Just after a tap, and while a finger holds it |
 | Asleep | After 25 seconds without a touch |
 | Crazy | While the crazy mode is on |
+
+It also hops, still happy, when a task is finished: a screen asks for it with `playWith('cheer')`.
 
 It never covers words. [homeLayout](../src/features/home/layout.ts) sizes it to the space that the cards leave free, and the tests check it on six screen sizes.

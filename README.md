@@ -2,7 +2,7 @@
 
 A personal assistant for Android. The goal: a small golden robot that keeps tasks, notes and reminders, reads Gmail, and works by conversation, including in Darija written with Latin letters.
 
-**Status: early work.** Today the home works: the robot lives on it, and four cards lead to screens that are still empty. The rest is built one feature at a time, in the order given by the [plan](docs/PLAN.md).
+**Status: early work.** Today the home and the tasks work. The three other cards lead to screens that are still empty. The rest is built one feature at a time, in the order given by the [plan](docs/PLAN.md).
 
 ## Run it on a phone
 
@@ -21,7 +21,7 @@ Open Expo Go and scan the QR code shown in the terminal. The phone and the compu
 npm run web
 ```
 
-It opens http://localhost:8081. This is only a quick preview on the computer: the app is made for Android, so a feature counts as working once it is tested on a phone.
+It opens http://localhost:8081. This is only a quick preview on the computer: the app is made for Android, so a feature counts as working once it is tested on a phone. Open it on the computer itself: a phone's browser refuses the database, because the address is not `https`. On a phone, use Expo Go.
 
 ## Check it
 
@@ -37,11 +37,13 @@ npm run check:release  # vulnerable packages, Expo diagnosis, production bundle
 | Path | What it holds |
 | --- | --- |
 | `src/app/` | Screens and navigation, nothing else |
-| `src/features/` | One folder for each feature. Today: the home |
+| `src/features/` | One folder for each feature: its rules, its storage, its parts of the screen |
+| `src/db/` | Opening the database, and the steps that build it |
 | `src/robot/` | The robot: its drawing, moods and movement |
 | `src/design/` | Colours, words, icons and movement shared by all |
 | `assets/` | Pictures of the robot |
 | `tests/` | Tests |
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | How to use the colours, words and movement |
+| [docs/DATA_MODEL.md](docs/DATA_MODEL.md) | What is saved on the phone, and why |
 | [docs/PLAN.md](docs/PLAN.md) | Decisions, risks, architecture, features |
 | [AGENTS.md](AGENTS.md) | Engineering rules of the project |
