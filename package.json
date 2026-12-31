@@ -8,7 +8,13 @@
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android"
+    "android": "expo start --android",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,json}\"",
+    "lint": "eslint . --max-warnings 0",
+    "types": "tsc --noEmit",
+    "unused": "knip",
+    "check": "npm run format:check && npm run lint && npm run types && npm run unused"
   },
   "dependencies": {
     "expo": "~58.1.5",
@@ -24,9 +30,17 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
+    "knip": "^6.59.0",
+    "prettier": "^3.10.3",
     "typescript": "~6.0.3"
   },
   "overrides": {
     "react-dom": "19.3.0"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "printWidth": 100
   }
 }
