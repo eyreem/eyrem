@@ -6,9 +6,15 @@ import { useLook } from './look';
 /** The smallest size a finger can hit without effort, from Android's own guidelines. */
 const TOUCH_TARGET = 48;
 
-type Props = { icon: IconName; label: string; onPress: () => void };
+type Props = {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  /** The one action the screen is for. */
+  main?: boolean;
+};
 
-export function IconButton({ icon, label, onPress }: Props) {
+export function IconButton({ icon, label, onPress, main = false }: Props) {
   const { palette } = useLook();
 
   return (
@@ -18,10 +24,13 @@ export function IconButton({ icon, label, onPress }: Props) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: palette.surface, borderColor: pressed ? palette.edge : palette.line },
+        {
+          backgroundColor: main ? palette.accent : palette.surface,
+          borderColor: pressed ? palette.edge : main ? palette.accent : palette.line,
+        },
       ]}
     >
-      <Icon name={icon} color={palette.soft} />
+      <Icon name={icon} color={main ? palette.onAccent : palette.soft} />
     </Pressable>
   );
 }

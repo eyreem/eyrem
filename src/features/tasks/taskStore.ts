@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { cleanTitle, type Task, type TaskDraft } from './task';
 
-type Action = 'added' | 'changed' | 'done' | 'reopened' | 'removed';
+export type Action = 'added' | 'changed' | 'done' | 'reopened' | 'removed';
 
 /** A line of the activity log. Its id is what Undo needs. */
 export type Change = { id: number; action: Action };

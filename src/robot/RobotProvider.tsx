@@ -2,8 +2,13 @@ import { createContext, use, useCallback, useMemo, useState, type ReactNode } fr
 
 import type { Seat } from './seat';
 
-/** What the person last did with the robot, and how many times they have played so far. */
-export type Play = { last: 'none' | 'poke' | 'drop'; count: number };
+type Event = 'poke' | 'drop' | 'cheer';
+
+/**
+ * What last made the robot hop, and how many times it did so far. The person can poke or drop it.
+ * A screen makes it cheer, when something good is done.
+ */
+export type Play = { last: 'none' | Event; count: number };
 
 type RobotContextValue = {
   seat: Seat | null;
@@ -11,7 +16,7 @@ type RobotContextValue = {
   crazy: boolean;
   toggleCrazy: () => void;
   play: Play;
-  playWith: (how: 'poke' | 'drop') => void;
+  playWith: (how: Event) => void;
 };
 
 const RobotContext = createContext<RobotContextValue | null>(null);
@@ -24,7 +29,7 @@ export function RobotProvider({ children }: { children: ReactNode }) {
 
   const toggleCrazy = useCallback(() => setCrazy((on) => !on), []);
   const playWith = useCallback(
-    (how: 'poke' | 'drop') => setPlay(({ count }) => ({ last: how, count: count + 1 })),
+    (how: Event) => setPlay(({ count }) => ({ last: how, count: count + 1 })),
     [],
   );
 

@@ -27,7 +27,8 @@ type Props = { seat: Seat; gaze: Gaze; asleep: boolean };
 export function SeatedRobot({ seat, gaze, asleep }: Props) {
   const { crazy, play, playWith } = useRobot();
   const [held, setHeld] = useState(false);
-  const surprised = useSurprise(play.count) || held;
+  const shaken = useSurprise(play.count);
+  const surprised = held || (shaken && play.last !== 'cheer');
 
   const x = useSharedValue(seat.x);
   const y = useSharedValue(seat.y);

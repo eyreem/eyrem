@@ -27,7 +27,7 @@ export function addDays(day: Day, count: number): Day {
   return date.toISOString().slice(0, 10);
 }
 
-const monthOf = (day: Day): Month => day.slice(0, 7);
+export const monthOf = (day: Day): Month => day.slice(0, 7);
 
 export function addMonths(month: Month, count: number): Month {
   const date = toUtc(`${month}-01`);
@@ -56,6 +56,11 @@ function write(day: Day, format: Intl.DateTimeFormatOptions): string {
 
 export function monthLabel(month: Month): string {
   return write(`${month}-01`, { month: 'long', year: 'numeric' });
+}
+
+/** The whole date, for screen readers. */
+export function longLabel(day: Day): string {
+  return write(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 /** The way a person says a day: "Tomorrow", "Monday", "4 Jan". */

@@ -1,7 +1,7 @@
 import type { Day } from './day';
 
 /** The longest title. The database refuses more. */
-const TITLE_MAX = 200;
+export const TITLE_MAX = 200;
 
 /** Moments are in UTC, such as '2026-12-31T22:10:00.000Z'. The due date is a day on the calendar. */
 export type Task = {
@@ -22,7 +22,7 @@ export function cleanTitle(text: string): string | null {
   return title.length > 0 && title.length <= TITLE_MAX ? title : null;
 }
 
-type Group = 'late' | 'today' | 'later' | 'someday' | 'done';
+export type Group = 'late' | 'today' | 'later' | 'someday' | 'done';
 
 export type Row =
   { kind: 'heading'; group: Group; count: number } | { kind: 'task'; group: Group; task: Task };

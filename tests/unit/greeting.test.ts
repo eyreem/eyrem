@@ -14,6 +14,10 @@ it('enjoys being thrown', () => {
   expect(greeting({ last: 'drop', count: 5 }, false).title).toBe('Wheee!');
 });
 
+it('is proud after a finished task', () => {
+  expect(greeting({ last: 'cheer', count: 1 }, false).title).toBe('Nice work!');
+});
+
 it('speaks about the crazy mode as long as it is on', () => {
   expect(greeting({ last: 'poke', count: 2 }, true).title).toBe('Oh, it’s ON.');
 });

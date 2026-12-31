@@ -1,0 +1,178 @@
+import { act, fireEvent, waitFor } from '@testing-library/react-native';
+import { openDatabaseAsync } from 'expo-sqlite';
+import { renderRouter, screen } from 'expo-router/testing-library';
+import { BackHandler } from 'react-native';
+
+import { inTransaction } from '@/db/database';
+
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
+const checkbox = (name: string) => screen.getByRole('checkbox', { name });
+const input = () => screen.getByLabelText('Task');
+
+async function open() {
+  const app = await renderRouter('./src/app', { initialUrl: '/tasks' });
+  await waitFor(() => expect(input()).toBeOnTheScreen());
+  return app;
+}
+
+async function write(title: string, day?: string) {
+  await fireEvent.changeText(input(), title);
+  if (day) await fireEvent.press(button(day));
+  await fireEvent.press(button('Add the task'));
+  await waitFor(() => expect(checkbox(title)).toBeOnTheScreen());
+}
+
+beforeEach(async () => {
+  await inTransaction((db) => db.execAsync('DELETE FROM tasks; DELETE FROM activity'));
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+it('invites to write when there is nothing', async () => {
+  await open();
+  expect(screen.getByText(/Nothing to do yet/)).toBeOnTheScreen();
+});
+
+it('keeps a new task after a restart', async () => {
+  const { unmount } = await open();
+  await write('Call Omar', 'Tomorrow');
+  expect(screen.getByRole('heading', { name: 'Later' })).toBeOnTheScreen();
+  expect(input()).toHaveDisplayValue('');
+
+  await unmount();
+  await open();
+  await waitFor(() => expect(checkbox('Call Omar')).toBeOnTheScreen());
+});
+
+it('adds once when the button is tapped twice', async () => {
+  await open();
+  await fireEvent.changeText(input(), 'Call Omar');
+  const add = button('Add the task');
+  await act(async () => {
+    const tap = add.props.onClick as (event: object) => void;
+    tap({});
+    tap({});
+  });
+
+  await waitFor(() => expect(screen.getByText('Task added')).toBeOnTheScreen());
+  expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+});
+
+it('does not add a task without words', async () => {
+  await open();
+  await fireEvent.changeText(input(), '   ');
+  await fireEvent.press(button('Add the task'));
+
+  expect(screen.queryByRole('checkbox')).toBeNull();
+  expect(screen.queryByText('Task added')).toBeNull();
+});
+
+it('finishes a task, puts it behind the done ones, and takes it back', async () => {
+  await open();
+  await write('Call Omar', 'Today');
+  await fireEvent.press(checkbox('Call Omar'));
+
+  await waitFor(() => expect(button('Show 1 done')).toBeOnTheScreen());
+  expect(screen.queryByRole('checkbox')).toBeNull();
+
+  await fireEvent.press(button('Undo'));
+  await waitFor(() => expect(checkbox('Call Omar')).not.toBeChecked());
+  expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+});
+
+it('opens a done task again', async () => {
+  await open();
+  await write('Call Omar');
+  await fireEvent.press(checkbox('Call Omar'));
+  await waitFor(() => expect(button('Show 1 done')).toBeOnTheScreen());
+  await fireEvent.press(button('Show 1 done'));
+  expect(checkbox('Call Omar')).toBeChecked();
+
+  await fireEvent.press(checkbox('Call Omar'));
+  await waitFor(() => expect(screen.getByText('Task open again')).toBeOnTheScreen());
+  expect(checkbox('Call Omar')).not.toBeChecked();
+});
+
+it('changes the words and the day', async () => {
+  await open();
+  await write('Call Omar', 'Today');
+  await fireEvent.press(button('Change Call Omar'));
+  expect(input()).toHaveDisplayValue('Call Omar');
+
+  await fireEvent.changeText(input(), 'Call Sara');
+  await fireEvent.press(button('Today'));
+  await fireEvent.press(button('Save the task'));
+
+  await waitFor(() => expect(checkbox('Call Sara')).toBeOnTheScreen());
+  expect(screen.getByRole('heading', { name: 'No date' })).toBeOnTheScreen();
+  expect(button('Add the task')).toBeOnTheScreen();
+});
+
+it('removes a task, and brings it back', async () => {
+  await open();
+  await write('Call Omar');
+  await fireEvent.press(button('Change Call Omar'));
+  await fireEvent.press(button('Remove'));
+  await waitFor(() => expect(screen.getByText('Task removed')).toBeOnTheScreen());
+  expect(screen.queryByRole('checkbox')).toBeNull();
+
+  await fireEvent.press(button('Undo'));
+  await waitFor(() => expect(checkbox('Call Omar')).toBeOnTheScreen());
+});
+
+it('leaves a change with the back button of the phone, without saving', async () => {
+  const listen = jest.spyOn(BackHandler, 'addEventListener');
+  await open();
+  await write('Call Omar');
+  await fireEvent.press(button('Change Call Omar'));
+  await fireEvent.changeText(input(), 'Something else');
+
+  const pressBack = listen.mock.calls.at(-1)?.[1] as () => boolean;
+  await act(async () => expect(pressBack()).toBe(true));
+
+  await waitFor(() => expect(button('Add the task')).toBeOnTheScreen());
+  expect(checkbox('Call Omar')).toBeOnTheScreen();
+  expect(screen).toHavePathname('/tasks');
+});
+
+it('picks a day in another month', async () => {
+  await open();
+  await fireEvent.press(button('Pick a day'));
+  await fireEvent.press(button('Month after'));
+  await fireEvent.press(button('Month after'));
+  await fireEvent.press(button(/ 15 /));
+  await write('Pay the rent');
+
+  expect(button(/^Change Pay the rent, 15 /)).toBeOnTheScreen();
+});
+
+it('keeps what was written when saving fails', async () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  await open();
+  await inTransaction((db) => db.execAsync('ALTER TABLE activity RENAME TO lost'));
+  await fireEvent.changeText(input(), 'Call Omar');
+  await fireEvent.press(button('Add the task'));
+
+  await waitFor(() => expect(screen.getByText(/This was not saved/)).toBeOnTheScreen());
+  expect(input()).toHaveDisplayValue('Call Omar');
+  expect(screen.queryByRole('checkbox')).toBeNull();
+  expect(warn).toHaveBeenCalledTimes(1);
+
+  await inTransaction((db) => db.execAsync('ALTER TABLE lost RENAME TO activity'));
+  await fireEvent.press(button('Add the task'));
+  await waitFor(() => expect(checkbox('Call Omar')).toBeOnTheScreen());
+});
+
+it('offers to try again when the tasks cannot be opened', async () => {
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
+  await inTransaction((db) => db.execAsync('ALTER TABLE tasks RENAME TO lost'));
+  await renderRouter('./src/app', { initialUrl: '/tasks' });
+  await waitFor(() => expect(screen.getByText(/could not be opened/)).toBeOnTheScreen());
+
+  await inTransaction((db) => db.execAsync('ALTER TABLE lost RENAME TO tasks'));
+  await fireEvent.press(button('Try again'));
+  await waitFor(() => expect(input()).toBeOnTheScreen());
+  expect(openDatabaseAsync).toHaveBeenCalledTimes(1);
+});
