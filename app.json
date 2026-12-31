@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Eyrem",
+    "slug": "eyrem",
+    "version": "0.1.0",
+    "scheme": "eyrem",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "allowBackup": false
+    },
+    "plugins": [["expo-router", { "sitemap": false }], "expo-status-bar"]
+  }
+}
