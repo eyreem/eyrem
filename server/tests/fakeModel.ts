@@ -1,6 +1,6 @@
 /** Plays Cloudflare's AI, with the exact lines the real one sends. */
 
-type Ending = 'stop' | 'length' | null;
+type Ending = 'stop' | 'tool_calls' | 'length' | null;
 
 const line = (data: object) => `data: ${JSON.stringify(data)}\n\n`;
 
@@ -17,6 +17,21 @@ export function answerText(words: string[], end: Ending = 'stop'): string {
   if (!end) return text;
   const totals = { prompt_tokens: 21, completion_tokens: words.length * 2 };
   return `${text}${piece('', [0, 0], end)}${line({ response: '', usage: totals })}data: [DONE]\n\n`;
+}
+
+type Call = { id: string; name: string; input: string };
+
+/** The AI asks for tools: the id and the name first, then the input in pieces. */
+export function callsText(calls: Call[], end: Ending = 'tool_calls'): string {
+  const delta = (call: object) =>
+    line({ choices: [{ index: 0, delta: { tool_calls: [call] }, finish_reason: null }] });
+  const pieces = calls.flatMap(({ id, name, input }, index) => [
+    delta({ id, type: 'function', index, function: { name, arguments: input.slice(0, 11) } }),
+    ...(input.slice(11).match(/[^]{1,5}/g) ?? []).map((part) =>
+      delta({ index, function: { arguments: part } }),
+    ),
+  ]);
+  return piece('', [892, 0]) + pieces.join('') + (end ? piece('', [0, 0], end) : '');
 }
 
 /** Sends the text in parts of `size` bytes, so a part can end anywhere, even inside a letter. */
