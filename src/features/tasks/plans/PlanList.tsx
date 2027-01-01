@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { useLook } from '@/design/look';
 import { Text } from '@/design/Text';
 
-import { Rest } from '../Rest';
+import { Rest } from '@/features/home/Rest';
 import type { Task } from '../task';
 import { sortPlans, type Plan, type PlanProgress } from './plan';
 import { PlanRow } from './PlanRow';

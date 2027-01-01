@@ -7,7 +7,7 @@ import { Text } from '@/design/Text';
 
 import { shortLabel, type Day } from './day';
 import type { Plan } from './plans/plan';
-import { Rest } from './Rest';
+import { Rest } from '@/features/home/Rest';
 import { pageOf, type Row, type Section, type Task } from './task';
 import { TaskRow } from './TaskRow';
 

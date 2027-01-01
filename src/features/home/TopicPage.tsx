@@ -1,14 +1,13 @@
 import { useRouter, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { IconButton } from '@/design/IconButton';
 import { columnOf, useKeyboardOpen, useScreenSize } from '@/design/screen';
 import { Text } from '@/design/Text';
 import { PlayfulEyrem } from '@/robot/PlayfulEyrem';
 import type { PoseName } from '@/robot/poses';
+
+import { Page } from './Page';
 
 /** A longer title is written smaller, to keep its place next to Eyrem. */
 const SHORT_TITLE = 6;
@@ -30,56 +29,43 @@ type Props = {
   children: ReactNode;
 };
 
-/** What every topic has: the way back, its title, Eyrem at work, and room above the keyboard. */
+/** What every topic has: a page with its title, and Eyrem at work. */
 export function TopicPage({ title, subtitle, pose, action, backTo = '/', children }: Props) {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const { fontScale } = useWindowDimensions();
   const { width, height } = useScreenSize();
   const column = columnOf(width);
   const typing = useKeyboardOpen();
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={styles.fill}>
-      <Animated.View
-        entering={FadeIn.duration(220)}
-        style={[styles.fill, styles.column, { width: column.width, paddingTop: insets.top + 4 }]}
-      >
-        <View style={styles.header}>
-          <IconButton icon="back" label="Back" onPress={() => router.dismissTo(backTo)} />
-          {action}
-        </View>
-        {(height >= HIGH_SCREEN || !typing) && (
-          <View style={styles.hero}>
-            <View style={styles.words}>
-              <Text
-                variant="title"
-                role="heading"
-                numberOfLines={3}
-                style={[
-                  title.length > SHORT_TITLE && styles.longTitle,
-                  title.length > LONG_TITLE && styles.longestTitle,
-                ]}
-              >
-                {title}
-              </Text>
-              {subtitle && <Text variant="small">{subtitle}</Text>}
-            </View>
-            {fontScale <= LARGEST_TEXT_WITH_EYREM && (
-              <PlayfulEyrem pose={pose} width={Math.min(LARGEST_EYREM, column.width * 0.36)} />
-            )}
+    <Page onBack={() => router.dismissTo(backTo)} action={action}>
+      {(height >= HIGH_SCREEN || !typing) && (
+        <View style={styles.hero}>
+          <View style={styles.words}>
+            <Text
+              variant="title"
+              role="heading"
+              numberOfLines={3}
+              style={[
+                title.length > SHORT_TITLE && styles.longTitle,
+                title.length > LONG_TITLE && styles.longestTitle,
+              ]}
+            >
+              {title}
+            </Text>
+            {subtitle && <Text variant="small">{subtitle}</Text>}
           </View>
-        )}
-        {children}
-      </Animated.View>
-    </KeyboardAvoidingView>
+          {fontScale <= LARGEST_TEXT_WITH_EYREM && (
+            <PlayfulEyrem pose={pose} width={Math.min(LARGEST_EYREM, column.width * 0.36)} />
+          )}
+        </View>
+      )}
+      {children}
+    </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  column: { alignSelf: 'center' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 8 },
   // Eyrem's antenna rises between the two buttons of the header.
   hero: {
     flexDirection: 'row',

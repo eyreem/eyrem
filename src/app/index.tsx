@@ -26,15 +26,11 @@ import { useTasks } from '@/features/tasks/TasksProvider';
 import { useToday } from '@/features/tasks/useToday';
 import { PlayfulEyrem } from '@/robot/PlayfulEyrem';
 import { restingPose } from '@/robot/poses';
-import { useRobot } from '@/robot/RobotProvider';
 
-const SWING_MS = { gmail: 5_200, messages: 6_400, notes: 5_800, tasks: 7_000 };
-const CRAZY_SPEED = 7;
 const LIST_EYREM_WIDTH = 190;
 
 export default function HomeScreen() {
   const { palette } = useLook();
-  const { crazy } = useRobot();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width, height } = useScreenSize();
@@ -98,7 +94,6 @@ export default function HomeScreen() {
                     topic={topic}
                     width={layout.thingWidth}
                     thread={thread}
-                    swingMs={SWING_MS[topic] / (crazy ? CRAZY_SPEED : 1)}
                     onPress={() => open(topic, box)}
                   />
                 </View>

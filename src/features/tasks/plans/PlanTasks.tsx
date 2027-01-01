@@ -7,7 +7,7 @@ import { useLook } from '@/design/look';
 import { Text } from '@/design/Text';
 
 import { shortLabel, type Day } from '../day';
-import { Rest } from '../Rest';
+import { Rest } from '@/features/home/Rest';
 import type { Task } from '../task';
 import { TaskRow } from '../TaskRow';
 import { PartHeading } from './PartHeading';

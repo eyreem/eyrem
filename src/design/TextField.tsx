@@ -1,7 +1,8 @@
-import { useEffect, type ComponentRef, type ReactNode, type RefObject } from 'react';
-import { Keyboard, StyleSheet, TextInput, View } from 'react-native';
+import type { ComponentRef, ReactNode, RefObject } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
 
 import { useLook } from './look';
+import { useLetGoWithKeyboard } from './screen';
 import type { FONTS } from './Text';
 
 export type FieldRef = ComponentRef<typeof TextInput>;
@@ -24,13 +25,7 @@ type Props = {
 /** One line to write in. */
 export function TextField({ ref, label, value, onChange, max, onDone, children, ...rest }: Props) {
   const { palette } = useLook();
-
-  // Android's back button hides the keyboard but leaves the field focused, and React Native does
-  // not open the keyboard for a field that is focused already. So the field lets go too.
-  useEffect(() => {
-    const hidden = Keyboard.addListener('keyboardDidHide', () => ref.current?.blur());
-    return () => hidden.remove();
-  }, [ref]);
+  useLetGoWithKeyboard(ref);
 
   return (
     <View style={[styles.field, { backgroundColor: palette.surface }]}>

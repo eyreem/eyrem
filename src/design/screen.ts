@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Keyboard, useWindowDimensions } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState, type RefObject } from 'react';
+import { BackHandler, Keyboard, useWindowDimensions } from 'react-native';
 import { useSafeAreaFrame } from 'react-native-safe-area-context';
 
 const WIDEST_COLUMN = 440;
@@ -34,4 +35,29 @@ export function useKeyboardOpen(): boolean {
   }, []);
 
   return open;
+}
+
+/** Android's back button, while this screen is the one in front. Null leaves it to the phone. */
+export function useBackButton(onBack: (() => void) | null) {
+  useFocusEffect(
+    useCallback(() => {
+      if (!onBack) return;
+      const back = BackHandler.addEventListener('hardwareBackPress', () => {
+        onBack();
+        return true;
+      });
+      return () => back.remove();
+    }, [onBack]),
+  );
+}
+
+/**
+ * Android's back button hides the keyboard but leaves the field focused, and React Native does not
+ * open the keyboard for a field that is focused already. So the field lets go too.
+ */
+export function useLetGoWithKeyboard(field: RefObject<{ blur: () => void } | null>) {
+  useEffect(() => {
+    const hidden = Keyboard.addListener('keyboardDidHide', () => field.current?.blur());
+    return () => hidden.remove();
+  }, [field]);
 }
