@@ -10,7 +10,7 @@ import {
   type ChatRequest,
   type Message,
 } from '../../src/contract/chat';
-import { DAILY_REQUESTS } from '../src/dailyLimit';
+import { DAILY_UNITS } from '../src/dailyLimit';
 import server from '../src/index';
 import { answerText, inParts, silentAfter } from './fakeModel';
 
@@ -282,13 +282,17 @@ describe('no answer', () => {
 });
 
 describe('the limit of the day', () => {
-  const fill = (count: number) =>
-    env.DB.prepare(
-      `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?1)
-       INSERT INTO ai_requests SELECT 'old-' || i, ?2 FROM n`,
-    )
-      .bind(count, new Date().toISOString().slice(0, 10))
+  /** An earlier answer of the same day took this many units. */
+  const spend = (units: number) =>
+    env.DB.prepare('INSERT INTO ai_requests (request_id, day, units) VALUES (?1, ?2, ?3)')
+      .bind(crypto.randomUUID(), new Date().toISOString().slice(0, 10), units)
       .run();
+  const costs = async () => {
+    const { results } = await env.DB.prepare('SELECT units FROM ai_requests ORDER BY rowid').all<{
+      units: number;
+    }>();
+    return results.map(({ units }) => units);
+  };
 
   it('answers the same request once', async () => {
     const request = chat();
@@ -297,17 +301,37 @@ describe('the limit of the day', () => {
     expect(ai).toHaveBeenCalledTimes(1);
   });
 
-  it('lets one of two requests take the last place', async () => {
-    await fill(DAILY_REQUESTS - 1);
+  it('counts at least what the longest conversation really cost, and less for a short one', async () => {
+    await ask(chat({ messages: [person('a'.repeat(MAX_CHARACTERS))] }));
+    await ask();
+    const [longest, short] = await costs();
+    // 67 units were measured with the real AI, for the longest conversation and the longest answer.
+    expect(longest).toBeGreaterThanOrEqual(67);
+    expect(longest).toBeLessThan(100);
+    expect(short).toBeGreaterThan(16);
+    expect(short).toBeLessThan(40);
+  });
+
+  it('lets one of three requests take the last place', async () => {
+    await ask();
+    const [cost] = await costs();
+    await spend(DAILY_UNITS - cost! * 2);
     const answers = await Promise.all([ask(), ask(), ask()]);
     expect(answers.map(({ status }) => status).sort()).toEqual([200, 429, 429]);
-    expect(ai).toHaveBeenCalledTimes(1);
-    expect(await requestsToday()).toBe(DAILY_REQUESTS);
+    expect(ai).toHaveBeenCalledTimes(2);
+    expect((await costs()).reduce((sum, units) => sum + units)).toBe(DAILY_UNITS);
+  });
+
+  it('refuses what does not fit in the units left, and still answers what fits', async () => {
+    await spend(DAILY_UNITS - 50);
+    const long = chat({ messages: [person('a'.repeat(MAX_CHARACTERS))] });
+    expect(await refusal(await ask(long))).toEqual([429, 'used_up']);
+    expect((await ask()).status).toBe(200);
   });
 
   it('starts again at midnight, UTC', async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-03-01T23:59:59Z') });
-    await fill(DAILY_REQUESTS);
+    await spend(DAILY_UNITS);
     expect(await refusal(await ask())).toEqual([429, 'used_up']);
     vi.setSystemTime(new Date('2027-03-02T00:00:00Z'));
     expect((await ask()).status).toBe(200);

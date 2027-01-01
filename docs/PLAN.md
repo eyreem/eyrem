@@ -118,7 +118,7 @@ The inner screens are still green in Figma. They will use the colours of the app
 
 **AI use**
 
-- BR18. A daily limit of requests on the server, below the free allowance. The free plan refuses extra requests, it cannot send a bill [V].
+- BR18. A daily limit of units on the server, inside the free allowance. Cloudflare says that the free plan refuses what goes over, and that only the paid plan sends a bill [V]. The refusal did not come on the day it was needed (section 6), so the server counts by itself.
 - BR19. Without internet or AI, the app says so and stays usable by hand. It never pretends to answer.
 
 ---
@@ -134,7 +134,7 @@ The inner screens are still green in Figma. They will use the colours of the app
 | R5 | "Check Gmail every hour" is impossible to guarantee | The system decides when background work runs. On iOS, swiping the app away stops it [V] | Promise "when you open the app, and sometimes before". No fixed hour |
 | R6 | Expo is changing version | SDK 58 is the stable version. SDK 59 is expected in early January 2027, and the store version of Expo Go will follow it [V] | Started on SDK 58. Move to 59 when it is stable, in its own commit |
 | R7 | Long chats use up the free allowance | Each message sends the whole conversation again | A new conversation starts each day, and only its last 40 messages are sent |
-| R8 | The free AI allowance runs out, or its terms change | 10,000 units a day, reset at 00:00 UTC [V] | Daily limit on the server, a clear message in the app, and the provider behind one file so it can be replaced |
+| R8 | The free AI allowance runs out, or its terms change | 10,000 units a day, reset at 00:00 UTC [V] | Daily limit on the server, in units, a clear message in the app, and the provider behind one file so it can be replaced |
 | R9 | Darija quality of a free model | Tested with 10 sentences on six models (section 6). The chosen one is understandable and quick, but it can miscount, invent a detail or use an odd word | The instructions name what really exists in the app. About 30 real sentences are measured in feature 7, before it may change anything |
 | R10 | The robot drains the battery | Not measured | Animation on the UI thread, stopped in the background, measured on a real phone |
 | R11 | A lost phone loses the data | Follows from Q3 | Export file. Sync can come later: ids are already unique worldwide |
@@ -236,7 +236,7 @@ Tested on 2027-01-01 with the same 10 sentences in Darija, the same instructions
 
 When Gemma thinks before it answers, it takes 11 to 25 seconds and can use its whole length before the first word. So thinking is off.
 
-The longest conversation allowed, with the longest answer, costs about 67 units. So 120 requests a day always stay inside the free 10,000, with some room.
+The longest conversation allowed, with the longest answer, costs about 67 units. The server adds up the most each answer can cost and stops at 10,000 a day. It must do it by itself: on 2027-01-01, a day of tests, Cloudflare's own count reached 13,925 and the AI still answered [V].
 
 ### Tests and quality
 
@@ -314,7 +314,8 @@ On the server, one table. It holds no message, email or task.
 ```sql
 CREATE TABLE ai_requests (
   request_id TEXT PRIMARY KEY,                -- a repeated request is refused, not counted twice
-  day        TEXT NOT NULL                    -- in UTC, because the free units come back at 00:00 UTC
+  day        TEXT NOT NULL,                   -- in UTC, because the free units come back at 00:00 UTC
+  units      INTEGER NOT NULL DEFAULT 0       -- the most this answer can cost
 ) STRICT;
 ```
 

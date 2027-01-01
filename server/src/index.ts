@@ -8,7 +8,7 @@ import { chatRequest, type Refusal } from '../../src/contract/chat';
 import { isAccessToken } from './access';
 import { takeRequest } from './dailyLimit';
 import { log } from './log';
-import { askModel, errorKind, isUsedUp } from './model';
+import { askModel, errorKind, isUsedUp, mostUnits, toRead } from './model';
 
 /** Room for the longest conversation, whatever its letters. */
 const MAX_BYTES = 64 * 1024;
@@ -61,13 +61,14 @@ app.post(
     const { success, data } = chatRequest.safeParse(await c.req.json().catch(() => null));
     if (!success) return refuse(c, 'invalid');
 
-    const place = await takeRequest(c.env.DB, data.id, new Date());
+    const read = toRead(data);
+    const place = await takeRequest(c.env.DB, data.id, mostUnits(read), new Date());
     if (place !== 'taken') return refuse(c, place);
 
     // The AI stops when the phone leaves, or when it is too slow.
     const stop = AbortSignal.any([c.req.raw.signal, AbortSignal.timeout(MAX_ANSWER_MS)]);
     try {
-      const answer = await askModel(c.env.AI, data, stop);
+      const answer = await askModel(c.env.AI, read, stop);
       log({ outcome: 'started', ms: Date.now() - startedAt });
       // Sent untouched. Reading it here took up to 88 ms of work, and the free plan gives 10.
       return new Response(answer, {

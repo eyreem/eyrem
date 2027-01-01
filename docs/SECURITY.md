@@ -31,7 +31,7 @@ The app holds no other secret. The address of the server is public and opens not
 | Threat | Protection | Where |
 | --- | --- | --- |
 | A stranger uses the server | The code, before anything else, for every address | Server |
-| Somebody with the code uses up the free allowance | 120 requests a day | Server |
+| Somebody with the code uses more than the free allowance | The most each answer can cost is added up, and stops at 10,000 units a day | Server |
 | A request with another shape, or too large | Zod, and a limit of 64 KB | Server |
 | A web page in a browser calls the server | Only the preview at `http://localhost:8081` may read its answers. It still needs the code | Server |
 | The answer has another shape | Read with Zod. What does not fit is an answer that was lost | App |

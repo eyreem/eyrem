@@ -57,12 +57,12 @@ The body is `{ "error": "..." }`.
 | `invalid` | 400 | The request does not have the shape above, or is over 64 KB |
 | `unauthorized` | 401 | The token is missing or wrong |
 | `repeated` | 409 | This `id` was already used |
-| `used_up` | 429 | 120 requests were made today, or the free units are finished. Both start again at 00:00 UTC |
+| `used_up` | 429 | This answer does not fit in the free units left today, 10,000 in all. They start again at 00:00 UTC |
 | `unavailable` | 503 | The AI or the database does not answer. It can be tried again, with a new `id` |
 
-A request counts for the day as soon as it is accepted, even when the AI then fails.
+A request counts for the day as soon as it is accepted, even when the AI then fails. It counts for the most it can cost, from its length and the longest answer: about 26 units for a short conversation, 74 for the longest. The real cost is known only at the end of the answer, and reading it there takes more work than the free plan gives.
 
 ## What is kept
 
-- In the database: the `id` of each request and its day.
+- In the database: the `id` of each request, its day and the units it counted for.
 - In the log: whether the answer started or why it did not, how long the AI took to start, and the kind of error. Never a word, the token, or the full message of an error, which could repeat the conversation. Cloudflare's own log of addresses and headers is off.
