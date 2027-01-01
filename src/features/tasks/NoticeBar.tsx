@@ -18,6 +18,7 @@ const WORDS: Record<Action, string> = {
 const PROBLEMS = {
   'not saved': 'This was not saved. Your phone may be full. Try again.',
   'hour passed': 'That hour is already over. Pick a later one.',
+  'not set to ring': 'Saved, but I could not set the reminders. Open the app again to retry.',
 };
 
 type Props = { notice: Notice; onUndo: (change: Change) => void };

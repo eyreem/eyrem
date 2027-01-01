@@ -1,4 +1,4 @@
-// The phone's storage is native code. In tests, two others in memory take its place.
+// The phone's storage and notifications are native code. In tests, others in memory take their place.
 jest.mock('expo-sqlite', () => ({
   openDatabaseAsync: jest.fn(async () => {
     const { openTestDatabase } =
@@ -7,6 +7,10 @@ jest.mock('expo-sqlite', () => ({
   }),
 }));
 jest.mock('expo-sqlite/localStorage/install', () => ({}));
+jest.mock(
+  'expo-notifications',
+  () => jest.requireActual<typeof import('./testNotifications')>('./testNotifications').service,
+);
 
 const saved = new Map<string, string>();
 

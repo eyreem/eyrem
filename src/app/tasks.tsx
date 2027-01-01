@@ -6,9 +6,11 @@ import { Button } from '@/design/Button';
 import { Text } from '@/design/Text';
 import { TopicPage, TopicTitle } from '@/features/home/TopicPage';
 import { NoticeBar } from '@/features/tasks/NoticeBar';
+import { RingingNote } from '@/features/tasks/RingingNote';
 import type { Task, TaskDraft } from '@/features/tasks/task';
 import { TaskForm } from '@/features/tasks/TaskForm';
 import { TaskList } from '@/features/tasks/TaskList';
+import { useRinging } from '@/features/tasks/useReminders';
 import { useTasks } from '@/features/tasks/useTasks';
 import { useToday } from '@/features/tasks/useToday';
 import { useRobot } from '@/robot/RobotProvider';
@@ -18,6 +20,7 @@ export default function TasksScreen() {
   const insets = useSafeAreaInsets();
   const today = useToday();
   const { tasks, notice, retry, add, edit, finish, reopen, remove, undo } = useTasks();
+  const { ringing, ask, repair } = useRinging();
   const [editing, setEditing] = useState<Task | null>(null);
 
   // While a task is being changed, Android's back button leaves the change, not the screen.
@@ -37,8 +40,11 @@ export default function TasksScreen() {
 
   async function save(draft: TaskDraft) {
     const saved = await (editing ? edit(editing, draft) : add(draft));
-    if (saved) setEditing(null);
-    return saved;
+    if (!saved) return false;
+    setEditing(null);
+    // The first hour is the moment to ask for permission: now the person knows what it is for.
+    if (draft.dueTime) void ask();
+    return true;
   }
 
   async function removeEdited(task: Task) {
@@ -68,7 +74,14 @@ export default function TasksScreen() {
       <TaskList
         tasks={tasks}
         today={today}
-        header={<TopicTitle topic="tasks" />}
+        header={
+          <>
+            <TopicTitle topic="tasks" />
+            {ringing && tasks.some((task) => task.dueTime && !task.completedAt) && (
+              <RingingNote ringing={ringing} onRepair={repair} />
+            )}
+          </>
+        }
         onToggle={toggle}
         onOpen={setEditing}
       />

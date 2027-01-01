@@ -3,6 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { inTransaction } from '@/db/database';
 
+import { refreshReminders } from './notifications';
 import type { Task, TaskDraft } from './task';
 import {
   addTask,
@@ -18,7 +19,7 @@ import {
 import { hourHasPassed } from './time';
 
 /** What just happened: a change, which can be undone, or what went wrong. */
-export type Notice = Change | 'not saved' | 'hour passed' | null;
+export type Notice = Change | 'not saved' | 'hour passed' | 'not set to ring' | null;
 
 type Work = (db: SQLiteDatabase, now: Date) => Promise<Change | null>;
 
@@ -55,6 +56,10 @@ export function useTasks() {
       ]);
       setTasks(saved);
       setNotice(change);
+      // The task is safe either way. Only its ringing can be missing.
+      void refreshReminders().then((set) => {
+        if (!set) setNotice('not set to ring');
+      });
       return true;
     } catch (error) {
       console.warn('A change to the tasks was not saved', error);
