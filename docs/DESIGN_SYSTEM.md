@@ -110,6 +110,8 @@ A mood is how it feels, whatever the pose.
 | Asleep | Until the first touch, and after 25 seconds without one |
 | Crazy | While the crazy mode is on |
 
+In a conversation it also does something, whatever the pose. Thinking, its eyes are open and look around above, and bubbles come out of its head. Talking, it has a mouth. It does not fall asleep before the end.
+
 It also hops, still happy, when a task is finished: a screen asks for it with `playWith('cheer')`.
 
 ## The home

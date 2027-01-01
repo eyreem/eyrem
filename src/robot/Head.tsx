@@ -3,7 +3,7 @@ import { Circle, Ellipse, Path } from 'react-native-svg';
 import { Line, Shape } from '@/design/ink';
 import { useLook } from '@/design/look';
 
-export type Mood = 'happy' | 'surprised' | 'asleep' | 'crazy';
+export type Mood = 'happy' | 'surprised' | 'asleep' | 'crazy' | 'thinking';
 
 /** The part of the drawing that a head fills, with the middle of the face at 0, 0. */
 export const HEAD_BOX = { left: -100, top: -106, width: 200, height: 176 };
@@ -70,6 +70,13 @@ export function Eyes({ mood }: { mood: Mood }) {
           <Ellipse cx={25} cy={6} rx={8} ry={13} fill={palette.eye} />
         </>
       );
+    case 'thinking':
+      return (
+        <>
+          <Ellipse cx={-27} cy={2} rx={7.5} ry={9} fill={palette.eye} />
+          <Ellipse cx={25} cy={5} rx={7.5} ry={9} fill={palette.eye} />
+        </>
+      );
     case 'crazy':
       return (
         <Path
@@ -78,4 +85,13 @@ export function Eyes({ mood }: { mood: Mood }) {
         />
       );
   }
+}
+
+/** The height of the mouth in the head, where it opens and closes. */
+export const MOUTH_Y = 27;
+
+/** Only there while it talks. */
+export function Mouth() {
+  const { palette } = useLook();
+  return <Ellipse cx={-1} cy={MOUTH_Y} rx={10} ry={7} fill={palette.eye} />;
 }

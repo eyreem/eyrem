@@ -31,6 +31,8 @@ type Finger = {
 
 type RobotContextValue = {
   asleep: boolean;
+  /** Wakes it, and starts again the time before it sleeps. */
+  stayAwake: () => void;
   crazy: boolean;
   toggleCrazy: () => void;
   play: Play;
@@ -72,8 +74,8 @@ export function RobotProvider({ children }: { children: ReactNode }) {
   }
 
   const value = useMemo(
-    () => ({ asleep, crazy, toggleCrazy, play, playWith, finger: { x, y, interest } }),
-    [asleep, crazy, toggleCrazy, play, playWith, x, y, interest],
+    () => ({ asleep, stayAwake, crazy, toggleCrazy, play, playWith, finger: { x, y, interest } }),
+    [asleep, stayAwake, crazy, toggleCrazy, play, playWith, x, y, interest],
   );
 
   return (
@@ -105,11 +107,11 @@ function useSleep() {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  function stayAwake() {
+  const stayAwake = useCallback(() => {
     setAsleep(false);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setAsleep(true), SLEEP_AFTER_MS);
-  }
+  }, []);
 
   return { asleep, stayAwake };
 }

@@ -5,14 +5,16 @@ import { GestureDetector, Pressable, usePanGesture } from 'react-native-gesture-
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { Eyrem } from './Eyrem';
+import { Eyrem, type Doing } from './Eyrem';
 import type { PoseName } from './poses';
 import { useRobot } from './RobotProvider';
 
 const THROW_BACK = { mass: 1, damping: 11, stiffness: 140 };
 
+type Props = { pose: PoseName; width: number; doing?: Doing | null };
+
 /** Eyrem, to be poked, dragged and thrown. It always comes back to its place. */
-export function PlayfulEyrem({ pose, width }: { pose: PoseName; width: number }) {
+export function PlayfulEyrem({ pose, width, doing }: Props) {
   const { playWith } = useRobot();
   const [held, setHeld] = useState(false);
   const x = useSharedValue(0);
@@ -46,7 +48,7 @@ export function PlayfulEyrem({ pose, width }: { pose: PoseName; width: number })
 
   return (
     <Animated.View style={[{ width }, style]}>
-      <Eyrem pose={pose} width={width} held={held} />
+      <Eyrem pose={pose} width={width} held={held} doing={doing} />
       <GestureDetector gesture={pan}>
         <Pressable
           accessibilityRole="button"

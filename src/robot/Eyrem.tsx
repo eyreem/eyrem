@@ -12,7 +12,7 @@ import Svg from 'react-native-svg';
 
 import { blink, BLINK_MS, useLoop, useMomentAfter } from '@/design/motion';
 
-import { Eyes, Head, HEAD_BOX, type Mood } from './Head';
+import { Eyes, Head, HEAD_BOX, Mouth, MOUTH_Y, type Mood } from './Head';
 import { POSES, type PoseName } from './poses';
 import { useRobot } from './RobotProvider';
 
@@ -22,29 +22,38 @@ const LANDING = { mass: 1, damping: 12, stiffness: 180 };
 /** Closer than this, it turns its head only a little. */
 const FULL_TURN_DISTANCE = 140;
 const HEAD_TURN = 5;
+/** How long the mouth takes for a few syllables. */
+const SYLLABLES_MS = 1100;
 
-/** The middle of the face inside the box of the head, where it turns and where the eyes close. */
-const FACE = {
+/** What turns or closes around a height of the face, inside the box of the head. */
+const around = (y: number) => ({
   transformOrigin: [
     `${(-HEAD_BOX.left / HEAD_BOX.width) * 100}%`,
-    `${(-HEAD_BOX.top / HEAD_BOX.height) * 100}%`,
+    `${((y - HEAD_BOX.top) / HEAD_BOX.height) * 100}%`,
     0,
   ],
-};
+});
+/** The middle of the face, where the head turns and where the eyes close. */
+const FACE = around(0);
+const MOUTH = around(MOUTH_Y);
+
+/** What it does in a conversation. */
+export type Doing = 'thinking' | 'talking';
 
 type Props = {
   pose: PoseName;
   width: number;
   /** True while a finger holds it. */
   held?: boolean;
+  doing?: Doing | null;
 };
 
 /** Eyrem, drawn in ink and alive: it breathes, blinks, hops, and turns to the finger. */
-export function Eyrem({ pose, width, held = false }: Props) {
+export function Eyrem({ pose, width, held = false, doing = null }: Props) {
   const { width: gridWidth, height: gridHeight, head, ...drawing } = POSES[pose];
-  const { asleep, crazy, play, finger } = useRobot();
+  const { asleep, stayAwake, crazy, play, finger } = useRobot();
   const shaken = useMomentAfter(play.count) && play.last !== 'cheer';
-  const mood = moodOf({ surprised: held || shaken, crazy, asleep });
+  const mood = moodOf({ surprised: held || shaken, crazy, asleep, doing });
 
   const unit = width / gridWidth;
   const size = { width, height: gridHeight * unit };
@@ -66,15 +75,30 @@ export function Eyrem({ pose, width, held = false }: Props) {
     });
   }
 
-  // From -1, far left or up, to 1, far right or down.
+  // A conversation keeps it awake. Once it is over, the time before sleep starts again.
+  useEffect(() => {
+    if (doing) return stayAwake;
+  }, [doing, stayAwake]);
+
+  const breath = useLoop(crazy ? BREATH_MS.crazy : BREATH_MS.calm);
+  const thought = useSharedValue(0);
+  useEffect(() => {
+    thought.set(withTiming(doing === 'thinking' ? 1 : 0, { duration: 250 }));
+  }, [doing, thought]);
+
+  // From -1, far left or up, to 1, far right or down. Lost in thought, it looks up and around.
   const gaze = useDerivedValue(() => {
     const x = finger.x.get() - faceX.get();
     const y = finger.y.get() - faceY.get();
-    const reach = finger.interest.get() / Math.max(FULL_TURN_DISTANCE, Math.hypot(x, y));
-    return { x: x * reach, y: y * reach };
+    const lost = thought.get();
+    const reach =
+      ((1 - lost) * finger.interest.get()) / Math.max(FULL_TURN_DISTANCE, Math.hypot(x, y));
+    return {
+      x: x * reach + lost * Math.cos(breath.get() * 2 * Math.PI),
+      y: y * reach - lost,
+    };
   });
 
-  const breath = useLoop(crazy ? BREATH_MS.crazy : BREATH_MS.calm);
   const lids = useLoop(BLINK_MS);
   const hop = useHop(play.count);
 
@@ -96,7 +120,7 @@ export function Eyrem({ pose, width, held = false }: Props) {
     transform: [
       { translateX: gaze.get().x * 10 * head.scale * unit },
       { translateY: gaze.get().y * 8 * head.scale * unit },
-      { scaleY: mood === 'happy' ? blink(lids.get()) : 1 },
+      { scaleY: mood === 'happy' || mood === 'thinking' ? blink(lids.get()) : 1 },
     ],
   }));
 
@@ -126,6 +150,7 @@ export function Eyrem({ pose, width, held = false }: Props) {
                 <Eyes mood={mood} />
               </Svg>
             </Animated.View>
+            {doing === 'talking' && <TalkingMouth size={headSize} viewBox={headViewBox} />}
           </Animated.View>
           {layer(drawing.before)}
         </Animated.View>
@@ -134,9 +159,41 @@ export function Eyrem({ pose, width, held = false }: Props) {
   );
 }
 
-function moodOf(state: { surprised: boolean; crazy: boolean; asleep: boolean }): Mood {
+/** On its own, so that it costs nothing while Eyrem is quiet. */
+function TalkingMouth({
+  size,
+  viewBox,
+}: {
+  size: { width: number; height: number };
+  viewBox: string;
+}) {
+  const syllables = useLoop(SYLLABLES_MS);
+  const style = useAnimatedStyle(() => {
+    const turn = syllables.get() * 2 * Math.PI;
+    // Two rhythms together, so that no two syllables are the same.
+    return {
+      transform: [{ scaleY: 0.2 + 0.8 * Math.abs(Math.sin(2 * turn) * Math.cos(1.5 * turn)) }],
+    };
+  });
+
+  return (
+    <Animated.View style={[styles.layer, size, MOUTH, style]}>
+      <Svg {...size} viewBox={viewBox}>
+        <Mouth />
+      </Svg>
+    </Animated.View>
+  );
+}
+
+function moodOf(state: {
+  surprised: boolean;
+  crazy: boolean;
+  asleep: boolean;
+  doing: Doing | null;
+}): Mood {
   if (state.surprised) return 'surprised';
   if (state.crazy) return 'crazy';
+  if (state.doing) return state.doing === 'thinking' ? 'thinking' : 'happy';
   return state.asleep ? 'asleep' : 'happy';
 }
 
