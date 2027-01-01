@@ -9,6 +9,8 @@ function task(id: string, dueTime: string | null, over: Partial<Task> = {}): Tas
     title: `Do ${id}`,
     dueDate: '2026-12-31',
     dueTime,
+    planId: null,
+    part: null,
     createdAt: '2026-12-01T08:00:00.000Z',
     completedAt: null,
     deletedAt: null,

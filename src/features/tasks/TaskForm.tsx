@@ -51,7 +51,7 @@ export function TaskForm({ day, today, onSave, editing }: Props) {
       input.current?.focus();
       return;
     }
-    if (await onSave({ title, dueDate, dueTime })) {
+    if (await onSave({ title, dueDate, dueTime, planId: null, part: null })) {
       // The task is written: leave the room to the list, where it now is.
       Keyboard.dismiss();
       setText('');

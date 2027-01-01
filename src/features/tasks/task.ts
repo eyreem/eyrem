@@ -11,18 +11,22 @@ export type Task = {
   dueDate: Day | null;
   /** The hour to ring. Only with a date. */
   dueTime: Time | null;
+  /** The plan it belongs to. */
+  planId: string | null;
+  /** The name of its part in the plan. Only with a plan. */
+  part: string | null;
   createdAt: string;
   completedAt: string | null;
   deletedAt: string | null;
 };
 
 /** What the person writes. The rest is decided by the app. */
-export type TaskDraft = Pick<Task, 'title' | 'dueDate' | 'dueTime'>;
+export type TaskDraft = Pick<Task, 'title' | 'dueDate' | 'dueTime' | 'planId' | 'part'>;
 
 /** The title as it is saved: one line, with no useless spaces. Null when it cannot be a title. */
-export function cleanTitle(text: string): string | null {
+export function cleanTitle(text: string, max = TITLE_MAX): string | null {
   const title = text.trim().replace(/\s+/g, ' ');
-  return title.length > 0 && title.length <= TITLE_MAX ? title : null;
+  return title.length > 0 && title.length <= max ? title : null;
 }
 
 const AFTER_ANY_HOUR = '24:00';
@@ -37,11 +41,14 @@ export type Row =
 
 /**
  * The page of one day. The page of today also has the late tasks, first, and the ones without a
- * day. A finished task stays on its day, and on the day it was finished, as a history.
+ * day, unless they wait in a plan. A finished task stays on its day, and on the day it was
+ * finished, as a history.
  */
 export function pageOf(tasks: Task[], day: Day, today: Day): Row[] {
   const todo = openOn(tasks, day, today);
-  const someday = tasks.filter((task) => !task.completedAt && !task.dueDate && day === today);
+  const someday = tasks.filter(
+    (task) => !task.completedAt && !task.dueDate && !task.planId && day === today,
+  );
   const completed = tasks.filter(
     ({ completedAt, dueDate }) =>
       completedAt && (dueDate === day || dayOf(new Date(completedAt)) === day),

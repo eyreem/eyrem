@@ -27,6 +27,15 @@ it('saves the whole work or nothing', async () => {
   expect(await titles()).toEqual([]);
 });
 
+it('refuses a task in a plan that does not exist', async () => {
+  const work = inTransaction((db) =>
+    db.execAsync(
+      `INSERT INTO tasks (id, title, plan_id, created_at) VALUES ('a', 'a', 'x', 'now')`,
+    ),
+  );
+  await expect(work).rejects.toThrow('FOREIGN KEY');
+});
+
 it('does one work at a time, even when they start together and one fails', async () => {
   const results = await Promise.allSettled([insert('a'), insert('a'), insert('b')]);
 

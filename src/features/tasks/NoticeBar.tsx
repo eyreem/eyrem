@@ -3,15 +3,18 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '@/design/Button';
 import { Text } from '@/design/Text';
 
-import type { Action, Change } from './taskStore';
+import type { Action, Change } from './activity';
 import type { Notice } from './useTasks';
 
 const WORDS: Record<Action, string> = {
-  added: 'Task added',
-  changed: 'Task changed',
-  done: 'Task done',
-  reopened: 'Task open again',
-  removed: 'Task removed',
+  'task.added': 'Task added',
+  'task.changed': 'Task changed',
+  'task.done': 'Task done',
+  'task.reopened': 'Task open again',
+  'task.removed': 'Task removed',
+  'plan.added': 'Plan added',
+  'plan.renamed': 'Plan renamed',
+  'plan.removed': 'Plan removed. Its tasks are in Tasks.',
 };
 
 const PROBLEMS = {

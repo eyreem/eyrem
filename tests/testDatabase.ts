@@ -3,9 +3,12 @@ import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-/** A real SQLite in memory, behind the same functions as the phone's one. */
+/**
+ * A real SQLite in memory, behind the same functions as the phone's one. Like there, nothing checks
+ * the links between tables until the app asks for it.
+ */
 export function openTestDatabase(): SQLiteDatabase {
-  const sqlite = new DatabaseSync(':memory:');
+  const sqlite = new DatabaseSync(':memory:', { enableForeignKeyConstraints: false });
 
   const db = {
     execAsync: async (sql: string) => sqlite.exec(sql),

@@ -8,6 +8,8 @@ function task(title: string, over: Partial<Task> = {}): Task {
     title,
     dueDate: null,
     dueTime: null,
+    planId: null,
+    part: null,
     createdAt: '2026-12-01T08:00:00.000Z',
     completedAt: null,
     deletedAt: null,
@@ -86,6 +88,12 @@ describe('the page of a day', () => {
 
     expect(shown(tasks, '2026-12-30')).toEqual(['(finished)', '# completed', 'late', 'early']);
     expect(shown(tasks, '2026-12-29')).toEqual(['(finished)', '# completed', 'late', 'early']);
+  });
+
+  it('leaves a task without a day in its plan, until it has one', () => {
+    const inPlan = { planId: 'plan', part: 'Backend' };
+    const tasks = [task('someday', inPlan), task('now', { ...inPlan, dueDate: TODAY })];
+    expect(shown(tasks)).toEqual(['# todo', 'now']);
   });
 
   it('says why nothing is left', () => {

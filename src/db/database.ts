@@ -8,7 +8,8 @@ let lastWork: Promise<unknown> = Promise.resolve();
 async function openDatabase(): Promise<SQLiteDatabase> {
   const db = await openDatabaseAsync('eyrem.db');
   try {
-    await db.execAsync('PRAGMA journal_mode = WAL');
+    // SQLite checks that a task's plan exists only when asked, at each opening.
+    await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON');
     await migrate(db);
     return db;
   } catch (error) {

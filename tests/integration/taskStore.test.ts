@@ -9,8 +9,8 @@ import {
   listTasks,
   removeTask,
   reopenTask,
-  undoChange,
 } from '@/features/tasks/taskStore';
+import { undoChange } from '@/features/tasks/undo';
 
 import { openTestDatabase } from '../testDatabase';
 
@@ -28,6 +28,8 @@ const draft = (title: string, dueDate: string | null = null, dueTime: string | n
   title,
   dueDate,
   dueTime,
+  planId: null,
+  part: null,
 });
 
 async function add(...words: Parameters<typeof draft>) {
@@ -53,15 +55,17 @@ describe('the database', () => {
     await old.execAsync(`${MIGRATIONS[0]}; PRAGMA user_version = 1`);
     await old.execAsync(`
       INSERT INTO tasks (id, title, due_date, created_at) VALUES ('x', 'Call Sara', NULL, 'now');
-      INSERT INTO activity (at, action, item_id, before_json) VALUES ('now', 'changed', 'x',
+      INSERT INTO activity (at, action, item_id, before_json) VALUES ('now', 'task.changed', 'x',
         '{"id":"x","title":"Call Omar","dueDate":"2027-01-04","createdAt":"now","completedAt":null,"deletedAt":null}')
     `);
 
     await migrate(old);
-    expect(await listTasks(old)).toMatchObject([{ title: 'Call Sara', dueTime: null }]);
+    expect(await listTasks(old)).toMatchObject([
+      { title: 'Call Sara', dueTime: null, planId: null, part: null },
+    ]);
     expect(await undoChange(old, 1, NOW)).toBe(true);
     expect(await listTasks(old)).toMatchObject([
-      { title: 'Call Omar', dueDate: '2027-01-04', dueTime: null },
+      { title: 'Call Omar', dueDate: '2027-01-04', dueTime: null, planId: null, part: null },
     ]);
   });
 
@@ -108,7 +112,7 @@ describe('a task', () => {
   it('is finished once, even when asked twice', async () => {
     const { id } = await add('Call Omar');
 
-    expect(await finishTask(db, id, NOW)).toMatchObject({ action: 'done' });
+    expect(await finishTask(db, id, NOW)).toMatchObject({ action: 'task.done' });
     expect(await finishTask(db, id, daysLater(1))).toBeNull();
     expect((await listTasks(db))[0]?.completedAt).toBe(NOW.toISOString());
   });
@@ -118,7 +122,7 @@ describe('a task', () => {
 
     expect(await reopenTask(db, id, NOW)).toBeNull();
     await finishTask(db, id, NOW);
-    expect(await reopenTask(db, id, NOW)).toMatchObject({ action: 'reopened' });
+    expect(await reopenTask(db, id, NOW)).toMatchObject({ action: 'task.reopened' });
     expect((await listTasks(db))[0]?.completedAt).toBeNull();
   });
 
@@ -134,7 +138,7 @@ describe('a task', () => {
     const { id } = await add('Call Omar', '2027-01-04', '09:05');
 
     const later = draft('Call Omar', '2027-01-04', '10:00');
-    expect(await editTask(db, id, later, NOW)).toMatchObject({ action: 'changed' });
+    expect(await editTask(db, id, later, NOW)).toMatchObject({ action: 'task.changed' });
     expect((await listTasks(db))[0]?.dueTime).toBe('10:00');
   });
 

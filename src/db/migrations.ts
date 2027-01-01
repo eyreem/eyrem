@@ -34,6 +34,22 @@ export const MIGRATIONS = [
   UPDATE activity SET before_json = json_set(before_json, '$.dueTime', NULL)
     WHERE before_json IS NOT NULL;
   `,
+  // Plans. A task can belong to one, and there to a part, which is only a name.
+  `
+  CREATE TABLE plans (
+    id         TEXT PRIMARY KEY,
+    title      TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 60),
+    created_at TEXT NOT NULL,
+    deleted_at TEXT
+  ) STRICT;
+
+  ALTER TABLE tasks ADD COLUMN plan_id TEXT REFERENCES plans (id);
+  ALTER TABLE tasks ADD COLUMN part TEXT
+    CHECK (part IS NULL OR (plan_id IS NOT NULL AND length(part) BETWEEN 1 AND 60));
+
+  UPDATE activity SET before_json = json_set(before_json, '$.planId', NULL, '$.part', NULL)
+    WHERE before_json IS NOT NULL;
+  `,
 ];
 
 /** Brings the database to the last step. Each step is saved whole, or not at all. */

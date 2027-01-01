@@ -1,22 +1,22 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { erasedBefore, log, type Action, type Change } from './activity';
+import { NAME_MAX } from './plans/plan';
 import { cleanTitle, type Task, type TaskDraft } from './task';
-
-export type Action = 'added' | 'changed' | 'done' | 'reopened' | 'removed';
-
-/** A line of the activity log. Its id is what Undo needs. */
-export type Change = { id: number; action: Action };
-
-/** Removed tasks can be found again during this time. Then they are erased for good. */
-const KEPT_DAYS = 30;
 
 const COLUMNS = `id, title, due_date AS dueDate, due_time AS dueTime, created_at AS createdAt,
   completed_at AS completedAt, deleted_at AS deletedAt`;
 
 // Every function here runs inside `inTransaction`, so a task and its log line are saved together.
 
+/** The tasks that were not removed. One whose plan was removed is a task without a plan. */
 export function listTasks(db: SQLiteDatabase): Promise<Task[]> {
-  return db.getAllAsync<Task>(`SELECT ${COLUMNS} FROM tasks WHERE deleted_at IS NULL`);
+  return db.getAllAsync<Task>(
+    `WITH kept AS (SELECT id FROM plans WHERE deleted_at IS NULL)
+     SELECT ${COLUMNS}, iif(plan_id IN kept, plan_id, NULL) AS planId,
+       iif(plan_id IN kept, part, NULL) AS part
+     FROM tasks WHERE deleted_at IS NULL`,
+  );
 }
 
 /** Null when the title cannot be used. */
@@ -25,81 +25,91 @@ export async function addTask(
   draft: TaskDraft,
   now: Date,
 ): Promise<Change | null> {
-  const title = cleanTitle(draft.title);
-  if (!title) return null;
+  const words = clean(draft);
+  if (!words) return null;
 
   // 128 random bits: unique everywhere, so two phones could share their tasks one day.
   const task = await db.getFirstAsync<{ id: string }>(
-    `INSERT INTO tasks (id, title, due_date, due_time, created_at)
-     VALUES (lower(hex(randomblob(16))), ?, ?, ?, ?) RETURNING id`,
-    title,
-    draft.dueDate,
-    draft.dueTime,
+    `INSERT INTO tasks (id, title, due_date, due_time, plan_id, part, created_at)
+     VALUES (lower(hex(randomblob(16))), ?, ?, ?, ?, ?, ?) RETURNING id`,
+    words.title,
+    words.dueDate,
+    words.dueTime,
+    words.planId,
+    words.part,
     now.toISOString(),
   );
   if (!task) throw new Error('The new task was not saved');
-  return log(db, 'added', task.id, null, now);
+  return log(db, 'task.added', task.id, null, now);
 }
 
 export function editTask(db: SQLiteDatabase, id: string, draft: TaskDraft, now: Date) {
-  const title = cleanTitle(draft.title);
-  const { dueDate, dueTime } = draft;
+  const words = clean(draft);
 
-  return change(db, 'changed', id, now, (task) => {
-    const same = title === task.title && dueDate === task.dueDate && dueTime === task.dueTime;
-    return !title || same ? null : { ...task, title, dueDate, dueTime };
+  return change(db, 'task.changed', id, now, (task) => {
+    if (!words) return null;
+    const keys = Object.keys(words) as (keyof TaskDraft)[];
+    return keys.every((key) => words[key] === task[key]) ? null : { ...task, ...words };
   });
 }
 
 export function finishTask(db: SQLiteDatabase, id: string, now: Date) {
-  return change(db, 'done', id, now, (task) =>
+  return change(db, 'task.done', id, now, (task) =>
     task.completedAt ? null : { ...task, completedAt: now.toISOString() },
   );
 }
 
 export function reopenTask(db: SQLiteDatabase, id: string, now: Date) {
-  return change(db, 'reopened', id, now, (task) =>
+  return change(db, 'task.reopened', id, now, (task) =>
     task.completedAt ? { ...task, completedAt: null } : null,
   );
 }
 
 export function removeTask(db: SQLiteDatabase, id: string, now: Date) {
-  return change(db, 'removed', id, now, (task) => ({ ...task, deletedAt: now.toISOString() }));
-}
-
-/** Puts the task back as it was. False when it changed again since, or was already undone. */
-export async function undoChange(
-  db: SQLiteDatabase,
-  changeId: number,
-  now: Date,
-): Promise<boolean> {
-  const line = await db.getFirstAsync<{ itemId: string; before: string | null }>(
-    `SELECT item_id AS itemId, before_json AS before FROM activity AS line
-     WHERE id = ? AND undone_at IS NULL AND NOT EXISTS (
-       SELECT 1 FROM activity WHERE item_id = line.item_id AND id > line.id AND undone_at IS NULL
-     )`,
-    changeId,
-  );
-  if (!line) return false;
-
-  const moment = now.toISOString();
-  if (line.before) await save(db, JSON.parse(line.before) as Task);
-  else await db.runAsync('UPDATE tasks SET deleted_at = ? WHERE id = ?', moment, line.itemId);
-  await db.runAsync('UPDATE activity SET undone_at = ? WHERE id = ?', moment, changeId);
-  return true;
+  return change(db, 'task.removed', id, now, (task) => ({
+    ...task,
+    deletedAt: now.toISOString(),
+  }));
 }
 
 /** Erases what was removed long ago, and its log, which also holds the words of the task. */
 export async function eraseOldTasks(db: SQLiteDatabase, now: Date) {
-  const limit = new Date(now);
-  limit.setUTCDate(limit.getUTCDate() - KEPT_DAYS);
-  const moment = limit.toISOString();
-
+  const moment = erasedBefore(now);
   await db.runAsync(
     'DELETE FROM activity WHERE item_id IN (SELECT id FROM tasks WHERE deleted_at < ?)',
     moment,
   );
   await db.runAsync('DELETE FROM tasks WHERE deleted_at < ?', moment);
+}
+
+/** Writes a task over the one that has its id. */
+export async function saveTask(db: SQLiteDatabase, task: Task) {
+  await db.runAsync(
+    `UPDATE tasks SET title = ?, due_date = ?, due_time = ?, plan_id = ?, part = ?,
+       completed_at = ?, deleted_at = ?
+     WHERE id = ?`,
+    task.title,
+    task.dueDate,
+    task.dueTime,
+    task.planId,
+    task.part,
+    task.completedAt,
+    task.deletedAt,
+    task.id,
+  );
+}
+
+/** What the person wrote, as it is saved. Null when the title cannot be used. */
+function clean({ title, dueDate, dueTime, planId, part }: TaskDraft): TaskDraft | null {
+  const words = cleanTitle(title);
+  if (!words) return null;
+  return {
+    title: words,
+    dueDate,
+    dueTime,
+    planId,
+    part: planId && part && cleanTitle(part, NAME_MAX),
+  };
 }
 
 /** Reads the task again before changing it. Null when it is gone or when nothing would change. */
@@ -111,42 +121,12 @@ async function change(
   next: (task: Task) => Task | null,
 ): Promise<Change | null> {
   const before = await db.getFirstAsync<Task>(
-    `SELECT ${COLUMNS} FROM tasks WHERE id = ? AND deleted_at IS NULL`,
+    `SELECT ${COLUMNS}, plan_id AS planId, part FROM tasks WHERE id = ? AND deleted_at IS NULL`,
     id,
   );
   const after = before && next(before);
   if (!after) return null;
 
-  await save(db, after);
+  await saveTask(db, after);
   return log(db, action, id, before, now);
-}
-
-async function save(db: SQLiteDatabase, task: Task) {
-  await db.runAsync(
-    `UPDATE tasks SET title = ?, due_date = ?, due_time = ?, completed_at = ?, deleted_at = ?
-     WHERE id = ?`,
-    task.title,
-    task.dueDate,
-    task.dueTime,
-    task.completedAt,
-    task.deletedAt,
-    task.id,
-  );
-}
-
-async function log(
-  db: SQLiteDatabase,
-  action: Action,
-  itemId: string,
-  before: Task | null,
-  now: Date,
-): Promise<Change> {
-  const { lastInsertRowId } = await db.runAsync(
-    'INSERT INTO activity (at, action, item_id, before_json) VALUES (?, ?, ?, ?)',
-    now.toISOString(),
-    `task.${action}`,
-    itemId,
-    before && JSON.stringify(before),
-  );
-  return { id: lastInsertRowId, action };
 }

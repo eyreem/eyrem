@@ -3,6 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { inTransaction } from '@/db/database';
 
+import type { Change } from './activity';
 import { refreshReminders } from './notifications';
 import type { Task, TaskDraft } from './task';
 import {
@@ -13,10 +14,9 @@ import {
   listTasks,
   removeTask,
   reopenTask,
-  undoChange,
-  type Change,
 } from './taskStore';
 import { hourHasPassed } from './time';
+import { undoChange } from './undo';
 
 /** What just happened: a change, which can be undone, or what went wrong. */
 export type Notice = Change | 'not saved' | 'hour passed' | 'not set to ring' | null;
