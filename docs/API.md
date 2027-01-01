@@ -1,0 +1,67 @@
+# The server
+
+Two addresses, for one phone. It keeps no word of the conversations. The shapes are written once, in [chat.ts](../src/contract/chat.ts), and both the app and the server read that file.
+
+Every request needs the access token, even to an address that does not exist:
+
+```
+Authorization: Bearer <64 letters and digits>
+```
+
+## `GET /health`
+
+Answers `{ "ok": true }`. The app uses it to check a token without spending anything.
+
+## `POST /chat`
+
+```json
+{
+  "id": "0b0f6f0e-2f0c-4d3e-9a51-0c5a7f4a9d10",
+  "day": "2027-01-04",
+  "messages": [
+    { "role": "user", "text": "sbah lkhir" },
+    { "role": "assistant", "text": "Sbah nnour!" },
+    { "role": "user", "text": "chno hiya API?" }
+  ]
+}
+```
+
+- `id` is new for each request. The same one sent twice is answered once.
+- `day` is today where the phone is. The server is in another time zone.
+- `messages` is the whole conversation, because the AI has no memory. It ends with the person. At most 40 messages and 12,000 characters together.
+
+The answer comes as lines of JSON, while the AI writes them:
+
+```
+{"text":"L'API"}
+{"text":" b7al serveur"}
+{"end":"done"}
+```
+
+| Last line | Meaning |
+| --- | --- |
+| `done` | The answer is whole |
+| `cut` | It reached the longest length, 600 tokens, about 1,500 letters |
+| `failed` | The AI broke, or took more than 30 seconds |
+| none | The connection was lost |
+
+Closing the connection stops the AI.
+
+## When there is no answer
+
+The body is `{ "error": "..." }`.
+
+| Error | Status | Meaning |
+| --- | --- | --- |
+| `invalid` | 400 | The request does not have the shape above, or is over 64 KB |
+| `unauthorized` | 401 | The token is missing or wrong |
+| `repeated` | 409 | This `id` was already used |
+| `used_up` | 429 | 120 requests were made today, or the free units are finished. Both start again at 00:00 UTC |
+| `unavailable` | 503 | The AI or the database does not answer. It can be tried again, with a new `id` |
+
+A request counts for the day as soon as it is accepted, even when the AI then fails.
+
+## What is kept
+
+- In the database: the `id` of each request and its day.
+- In the log: how each request ended, how long it took, how many tokens, and the kind of error. Never a word, the token, or the full message of an error, which could repeat the conversation. Cloudflare's own log of addresses and headers is off.

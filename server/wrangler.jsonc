@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-17",
+  // One public address only: no extra one for each version.
+  "preview_urls": false,
+  // There is no key: Cloudflare lets this server use the AI of its own account.
+  "ai": { "binding": "AI", "remote": true },
+  "d1_databases": [{ "binding": "DB", "database_name": "eyrem" }],
+  "secrets": { "required": ["ACCESS_TOKEN_HASH"] },
+  "observability": {
+    "enabled": true,
+    // Off because they keep the address and the headers of every request.
+    "logs": { "invocation_logs": false },
+  },
+}

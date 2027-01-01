@@ -32,7 +32,12 @@ yarn-error.*
 
 # secrets
 .env*
+.dev.vars*
 !.env.example
+
+# server
+.wrangler/
+worker-configuration.d.ts
 
 # typescript
 *.tsbuildinfo

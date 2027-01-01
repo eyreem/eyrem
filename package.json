@@ -10,14 +10,14 @@
     "start": "expo start",
     "android": "expo start --android",
     "web": "expo start --web",
-    "format": "prettier --write \"**/*.{ts,tsx,js,json}\"",
-    "format:check": "prettier --check \"**/*.{ts,tsx,js,json}\"",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,jsonc}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,json,jsonc}\"",
     "lint": "eslint . --max-warnings 0",
     "types": "tsc --noEmit",
     "unused": "knip",
-    "check": "npm run format:check && npm run lint && npm run types && npm run unused && npm test",
+    "check": "npm run format:check && npm run lint && npm run types && npm run unused && npm test && npm --prefix server run check",
     "test": "jest",
-    "check:release": "npm audit --omit=dev --audit-level=high && npx --yes expo-doctor@1.21.9 && expo export --platform android"
+    "check:release": "npm audit --omit=dev --audit-level=high && npm --prefix server audit --audit-level=high && npx --yes expo-doctor@1.21.9 && expo export --platform android"
   },
   "dependencies": {
     "@expo-google-fonts/hanken-grotesk": "^0.4.3",
@@ -40,7 +40,8 @@
     "react-native-screens": "~4.31.0",
     "react-native-svg": "15.16.0",
     "react-native-web": "^0.21.4",
-    "react-native-worklets": "0.13.3"
+    "react-native-worklets": "0.13.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@react-native/jest-preset": "0.88.2",
@@ -66,12 +67,22 @@
     "singleQuote": true,
     "printWidth": 100
   },
+  "knip": {
+    "workspaces": {
+      ".": {},
+      "server": {}
+    }
+  },
   "jest": {
     "preset": "jest-expo",
     "resolver": "react-native-reanimated/jest/resolver",
     "globalSetup": "./tests/timeZone.ts",
     "setupFilesAfterEnv": [
       "./tests/setup.ts"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "<rootDir>/server/"
     ],
     "testTimeout": 60000
   }

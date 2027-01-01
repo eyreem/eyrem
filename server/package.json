@@ -1,0 +1,29 @@
+{
+  "name": "eyrem-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "types": "wrangler types && tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run types && npm test"
+  },
+  "dependencies": {
+    "hono": "5.0.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "typescript": "~6.0.3",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "^8.23.4"
+    }
+  }
+}

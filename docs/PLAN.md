@@ -196,7 +196,9 @@ Versions come from npm and from Expo's own compatibility table on 2026-12-31 [V]
 | D1 (Cloudflare's SQLite) | One table to count the requests of the day | **Postgres**: too much for one table |
 | Cloudflare Workers AI, with Gemma 4 26B | Free every day, same place as the server so no key to protect, private terms, tool calling. We still write the loop where the AI asks for a tool and the app answers: this is the part to learn | See the next table |
 
-To check in feature 6: that real requests stay under 10 ms of CPU, and whether Hono 5 (new) or Hono 4 (still maintained) is the safer choice.
+Hono is version 5: version 4 gets only security fixes, and only until the end of April 2027 [V].
+
+**The 10 ms of CPU are the tightest limit.** Measured on a computer, inside Cloudflare's own runtime, and counting only what our code adds: about 1 ms for an ordinary answer, about 11 ms for the longest one allowed. The server does almost nothing for each word for that reason. Cloudflare tolerates a request that goes over from time to time [V], and its own numbers must be read once the server is online. If they are too high, the next step is to send the AI's answer to the phone untouched, which costs no CPU.
 
 ### Which AI, for free
 
@@ -219,9 +221,11 @@ Tested on 2027-01-01 with the same 10 sentences in Darija, the same instructions
 
 When Gemma thinks before it answers, it takes 11 to 25 seconds and can use its whole length before the first word. So thinking is off.
 
+The longest conversation allowed, with the longest answer, costs about 67 units. So 120 requests a day always stay inside the free 10,000, with some room.
+
 ### Tests and quality
 
-Jest with `jest-expo` and React Native Testing Library for the app, Vitest 4.1 for the server (the Cloudflare plugin does not support 5 yet [V]), Maestro for full journeys on Android. Prettier, ESLint, `tsc`, Knip for unused code, `npm audit`, `expo-doctor`, Gitleaks for secrets.
+Jest with `jest-expo` and React Native Testing Library for the app, Vitest 5 for the server, inside Cloudflare's own runtime, Maestro for full journeys on Android. Prettier, ESLint, `tsc`, Knip for unused code, `npm audit`, `expo-doctor`, Gitleaks for secrets.
 
 ---
 
@@ -306,13 +310,12 @@ On the server, one table. It holds no message, email or task.
 
 ```sql
 CREATE TABLE ai_requests (
-  request_id    TEXT PRIMARY KEY,             -- a repeated request is refused, not counted twice
-  day           TEXT NOT NULL,
-  input_tokens  INTEGER, output_tokens INTEGER,
-  status        TEXT NOT NULL CHECK (status IN ('started', 'done', 'failed'))
-);
-CREATE INDEX ai_requests_day ON ai_requests (day);
+  request_id TEXT PRIMARY KEY,                -- a repeated request is refused, not counted twice
+  day        TEXT NOT NULL                    -- in UTC, because the free units come back at 00:00 UTC
+) STRICT;
 ```
+
+The time, the result and the token counts of a request are in the log. Nothing would read them here.
 
 ---
 
@@ -339,10 +342,10 @@ mobile-app/
 │   ├── design/          colours, fonts, spacing, shared buttons
 │   ├── db/              opening the database, migrations
 │   └── contract/        shape of the messages between app and server
-├── server/              two routes: health, chat
+├── server/              two routes: health, chat. Its own packages and tests
 └── tests/
     ├── unit/            rules
-    ├── integration/     database, screens, server
+    ├── integration/     database, screens
     └── e2e/             full journeys on a phone
 ```
 
