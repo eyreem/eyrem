@@ -1,6 +1,6 @@
 # Eyrem: analysis and plan
 
-Status: **approved product decisions, version 1 in progress.** Written on 2026-12-31. The AI model (section 6) still needs approval before feature 6.
+Status: **approved product decisions, version 1 in progress.** Written on 2026-12-31. The AI model (section 6) was chosen on 2027-01-01, after a test.
 
 How to read the labels: **[V]** was checked in an official source on that date (links in section 13). **[A]** is an assumption or a recommendation. **[?]** is still open.
 
@@ -127,7 +127,7 @@ The inner screens are still green in Figma. They will use the colours of the app
 | R6 | Expo is changing version | SDK 58 is the stable version. SDK 59 is expected in early January 2027, and the store version of Expo Go will follow it [V] | Started on SDK 58. Move to 59 when it is stable, in its own commit |
 | R7 | Long chats use up the free allowance | Each message sends the whole conversation again | History only grows, it is never edited. A new conversation starts each day or after 40 messages |
 | R8 | The free AI allowance runs out, or its terms change | 10,000 units a day, reset at 00:00 UTC [V] | Daily limit on the server, a clear message in the app, and the provider behind one file so it can be replaced |
-| R9 | Darija quality of a free model | Never tested. Likely weaker than a paid model [A] | A short test at the start of feature 6, then about 30 real sentences in feature 7 before the final choice |
+| R9 | Darija quality of a free model | Tested with 10 sentences on six models (section 6). The chosen one is understandable and quick, but it can miscount, invent a detail or use an odd word | The instructions name what really exists in the app. About 30 real sentences are measured in feature 7, before it may change anything |
 | R10 | The robot drains the battery | Not measured | Animation on the UI thread, stopped in the background, measured on a real phone |
 | R11 | A lost phone loses the data | Follows from Q3 | Export file. Sync can come later: ids are already unique worldwide |
 
@@ -193,8 +193,8 @@ Versions come from npm and from Expo's own compatibility table on 2026-12-31 [V]
 | Choice | Why | Rejected alternative |
 |---|---|---|
 | Hono on Cloudflare Workers | Two routes only. Always on, HTTPS included, free plan of 100,000 requests a day with 10 ms of CPU each, waiting for the AI not counted [V] | **Own VPS**: updates and security to manage. **Supabase**: excellent if we add sync or accounts, too much for two routes. This is the option to take if Q3 changes |
-| D1 (Cloudflare's SQLite) | One table to count usage | **Postgres**: too much for one table |
-| Cloudflare Workers AI [A], needs approval | Free every day, same place as the server so no key to protect, private terms, tool calling. We still write the loop where the AI asks for a tool and the app answers: this is the part to learn | See the next table |
+| D1 (Cloudflare's SQLite) | One table to count the requests of the day | **Postgres**: too much for one table |
+| Cloudflare Workers AI, with Gemma 4 26B | Free every day, same place as the server so no key to protect, private terms, tool calling. We still write the loop where the AI asks for a tool and the app answers: this is the part to learn | See the next table |
 
 To check in feature 6: that real requests stay under 10 ms of CPU, and whether Hono 5 (new) or Hono 4 (still maintained) is the safer choice.
 
@@ -208,15 +208,16 @@ To check in feature 6: that real requests stay under 10 ms of CPU, and whether H
 | A model on the phone | No limit | Nothing leaves the phone | Too weak for Darija today [A], but the best path to a free public version |
 | Claude API | None | Good | Best quality expected, but paid |
 
-Units used per day by one person, for 20 messages and 30 emails: about 205,000 tokens in and 20,500 out. **It is a calculation from the price list, not a measurement.**
+Tested on 2027-01-01 with the same 10 sentences in Darija, the same instructions, and no thinking before the answer where the model allows it. Measured, not calculated:
 
-| Model on Workers AI | Units per day | Part of the free limit |
-|---|---|---|
-| GLM 4.7 Flash | about 1,900 | 19% |
-| **Gemma 4 26B**, first to try | about 2,400 | 24% |
-| gpt-oss 120B | about 7,900 | 79% |
+| Model on Workers AI | Units for the 10 answers | Time for a whole answer, middle one | Result |
+|---|---|---|---|
+| **Gemma 4 26B** | 66 | 1.8 s | **Chosen.** Darija in Latin letters only, no word that assumes a man or a woman |
+| gpt-oss 120B | 266 | 1.8 s | Arabic letters inside two answers |
+| Qwen 3.8 27B | 419 | 1.7 s | Good Darija, one word that assumes a man or a woman, six times the cost |
+| GLM 4.7 Flash, Mistral Small 3.1, Llama 3.3 70B | not counted | not counted | Out after a first try: words without meaning, endless repeats, or answers to another question |
 
-All three can call tools [V]. Several newer models on the platform need a paid plan, even inside the free limit [V]. Feature 7 runs the same 30 sentences on the three models, and the choice is made with real numbers.
+When Gemma thinks before it answers, it takes 11 to 25 seconds and can use its whole length before the first word. So thinking is off.
 
 ### Tests and quality
 
@@ -364,8 +365,8 @@ One feature at a time. Each one ends with something usable on the phone, a repor
 | 3b | **Plans.** Something big, cut into tasks and parts, with its progress | 2 | Works without internet and after a restart. BR20 to BR23 tested. Undo brings a removed plan back with its tasks |
 | 4 | **Notes.** Write, search, hang | 0 | Words survive the app being killed while writing, except those of the last half second. BR24 to BR28 tested |
 | 5 | **Activity.** The history of changes, with Undo | 2 | BR29 to BR31 tested. The author of a change comes with feature 7, when there is more than one |
-| 6 | **Safe chat.** Server, token, limits, text only | 0, AI choice | Starts with a short Darija test. Wrong token refused. Limit works. Stop, lost network and retry work. No secret in the app file, no message in the logs |
-| 7 | **Chat that acts.** Tasks and notes through conversation | 2, 4, 6 | BR9 to BR13 tested. The Darija test set is measured on three models and one is chosen |
+| 6 | **Safe chat.** Server, token, limits, text only | 0 | Starts with a short Darija test. Wrong token refused. Limit works. Stop, lost network and retry work. No secret in the app file, no message in the logs |
+| 7 | **Chat that acts.** Tasks and notes through conversation | 2, 4, 6 | BR9 to BR13 tested. A set of 30 Darija sentences is measured on the chosen model and on one rival |
 | 8 | **Gmail, connect and read.** | 6 | Starts with the R3 test. The first installable build asks only for the permissions it uses. Read only. Disconnect erases everything from Gmail. Revoked access is handled |
 | 9 | **Email suggestions and drafts.** | 2, 6, 8 | A set of hostile emails changes nothing without a tap. No email text in the database |
 | 10 | **Morning summary.** | 3 | One notification a day at a chosen hour, correct without internet |
