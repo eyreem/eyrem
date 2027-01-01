@@ -2,10 +2,10 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { IconButton } from '@/design/IconButton';
+import { NotOpen } from '@/features/activity/NotOpen';
 import { GoBack } from '@/features/home/GoBack';
 import { TopicPage } from '@/features/home/TopicPage';
 import { Foot } from '@/features/tasks/Foot';
-import { NotOpen } from '@/features/tasks/NotOpen';
 import { joinPart, tasksOf, type Plan } from '@/features/tasks/plans/plan';
 import { PlanForm } from '@/features/tasks/plans/PlanForm';
 import { PlanTasks } from '@/features/tasks/plans/PlanTasks';
@@ -20,12 +20,12 @@ import { useToggle } from '@/features/tasks/useToggle';
 
 export default function PlanScreen() {
   const { plan: id } = useLocalSearchParams();
-  const { saved } = useTasks();
+  const { saved, retry } = useTasks();
 
   if (typeof saved === 'string') {
     return (
       <TopicPage title="Plan" pose="notebook" backTo="/plans">
-        <NotOpen />
+        <NotOpen what="tasks" state={saved} onRetry={retry} />
       </TopicPage>
     );
   }

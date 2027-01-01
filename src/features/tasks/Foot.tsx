@@ -8,7 +8,7 @@ import { useLook } from '@/design/look';
 import { useKeyboardOpen } from '@/design/screen';
 import { Text } from '@/design/Text';
 
-import { NoticeBar } from './NoticeBar';
+import { NoticeBar } from '../activity/NoticeBar';
 import { useTasks } from './TasksProvider';
 
 const PLACES = [

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 
 import { IconButton } from '@/design/IconButton';
+import { NotOpen } from '@/features/activity/NotOpen';
 import { TopicPage } from '@/features/home/TopicPage';
 import { TOPICS } from '@/features/home/topics';
 import { dateLine, dayName, shortLabel, type Day } from '@/features/tasks/day';
 import { DayPicker } from '@/features/tasks/DayPicker';
 import { Foot } from '@/features/tasks/Foot';
-import { NotOpen } from '@/features/tasks/NotOpen';
 import { RingingNote } from '@/features/tasks/RingingNote';
 import type { Task, TaskDraft } from '@/features/tasks/task';
 import { TaskForm } from '@/features/tasks/TaskForm';
@@ -20,7 +20,7 @@ import { WeekStrip } from '@/features/tasks/WeekStrip';
 
 export default function TasksScreen() {
   const today = useToday();
-  const { saved, add, edit, remove } = useTasks();
+  const { saved, retry, add, edit, remove } = useTasks();
   const toggle = useToggle();
   const { ringing, ask, repair } = useRinging();
   const [editing, setEditing] = useEditing<Task>();
@@ -62,7 +62,7 @@ export default function TasksScreen() {
   if (typeof saved === 'string') {
     return (
       <TopicPage {...page}>
-        <NotOpen />
+        <NotOpen what="tasks" state={saved} onRetry={retry} />
       </TopicPage>
     );
   }

@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { erasedBefore, log, type Change } from '../activity';
+import { erasedBefore, eraseOld, log, type Change } from '../../activity/activity';
 import { cleanTitle } from '../task';
 import { NAME_MAX, type Plan } from './plan';
 
@@ -69,8 +69,7 @@ export async function eraseOldPlans(db: SQLiteDatabase, now: Date) {
      WHERE json_extract(before_json, '$.planId') IN (${old})`,
     moment,
   );
-  await db.runAsync(`DELETE FROM activity WHERE item_id IN (${old})`, moment);
-  await db.runAsync('DELETE FROM plans WHERE deleted_at < ?', moment);
+  await eraseOld(db, 'plans', now);
 }
 
 /** Writes a plan over the one that has its id. */

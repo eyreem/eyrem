@@ -1,15 +1,15 @@
 import { useRouter } from 'expo-router';
 
+import { NotOpen } from '@/features/activity/NotOpen';
 import { TopicPage } from '@/features/home/TopicPage';
 import { Foot } from '@/features/tasks/Foot';
-import { NotOpen } from '@/features/tasks/NotOpen';
 import { PlanForm } from '@/features/tasks/plans/PlanForm';
 import { PlanList } from '@/features/tasks/plans/PlanList';
 import { useTasks } from '@/features/tasks/TasksProvider';
 
 export default function PlansScreen() {
   const router = useRouter();
-  const { saved, addPlan } = useTasks();
+  const { saved, retry, addPlan } = useTasks();
 
   // `navigate` opens a plan once, even when it is tapped twice.
   const open = (id: string) => router.navigate(`/plans/${id}`);
@@ -25,7 +25,7 @@ export default function PlansScreen() {
   return (
     <TopicPage title="Plans" subtitle="Something big, in small tasks" pose="notebook">
       {typeof saved === 'string' ? (
-        <NotOpen />
+        <NotOpen what="tasks" state={saved} onRetry={retry} />
       ) : (
         <>
           <PlanList {...saved} onOpen={(plan) => open(plan.id)} />

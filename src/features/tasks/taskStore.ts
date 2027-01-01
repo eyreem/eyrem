@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { erasedBefore, log, type Action, type Change } from './activity';
+import { log, type Action, type Change } from '../activity/activity';
 import { NAME_MAX } from './plans/plan';
 import { cleanTitle, type Task, type TaskDraft } from './task';
 
@@ -70,16 +70,6 @@ export function removeTask(db: SQLiteDatabase, id: string, now: Date) {
     ...task,
     deletedAt: now.toISOString(),
   }));
-}
-
-/** Erases what was removed long ago, and its log, which also holds the words of the task. */
-export async function eraseOldTasks(db: SQLiteDatabase, now: Date) {
-  const moment = erasedBefore(now);
-  await db.runAsync(
-    'DELETE FROM activity WHERE item_id IN (SELECT id FROM tasks WHERE deleted_at < ?)',
-    moment,
-  );
-  await db.runAsync('DELETE FROM tasks WHERE deleted_at < ?', moment);
 }
 
 /** Writes a task over the one that has its id. */

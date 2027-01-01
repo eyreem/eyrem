@@ -1,16 +1,16 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { MIGRATIONS, migrate } from '@/db/migrations';
+import { eraseOld } from '@/features/activity/activity';
 import {
   addTask,
   editTask,
-  eraseOldTasks,
   finishTask,
   listTasks,
   removeTask,
   reopenTask,
 } from '@/features/tasks/taskStore';
-import { undoChange } from '@/features/tasks/undo';
+import { undoChange } from '@/features/activity/undo';
 
 import { openTestDatabase } from '../testDatabase';
 
@@ -197,10 +197,10 @@ it('erases removed tasks and their words after 30 days, never the others', async
   await add('Call Omar');
   await removeTask(db, id, NOW);
 
-  await eraseOldTasks(db, daysLater(30));
+  await eraseOld(db, 'tasks', daysLater(30));
   expect(await count('tasks')).toBe(2);
 
-  await eraseOldTasks(db, daysLater(31));
+  await eraseOld(db, 'tasks', daysLater(31));
   expect(await count('tasks')).toBe(1);
   expect(await count('activity')).toBe(1);
   expect((await listTasks(db))[0]?.title).toBe('Call Omar');

@@ -10,7 +10,7 @@ import {
 } from '@/features/tasks/plans/planStore';
 import type { TaskDraft } from '@/features/tasks/task';
 import { addTask, editTask, finishTask, listTasks } from '@/features/tasks/taskStore';
-import { undoChange } from '@/features/tasks/undo';
+import { undoChange } from '@/features/activity/undo';
 
 import { openTestDatabase } from '../testDatabase';
 

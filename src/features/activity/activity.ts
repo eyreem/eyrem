@@ -24,6 +24,16 @@ export function erasedBefore(now: Date): string {
   return limit.toISOString();
 }
 
+/** Erases what was removed long ago, and its lines in the log, which also hold its words. */
+export async function eraseOld(db: SQLiteDatabase, table: 'tasks' | 'plans', now: Date) {
+  const moment = erasedBefore(now);
+  await db.runAsync(
+    `DELETE FROM activity WHERE item_id IN (SELECT id FROM ${table} WHERE deleted_at < ?)`,
+    moment,
+  );
+  await db.runAsync(`DELETE FROM ${table} WHERE deleted_at < ?`, moment);
+}
+
 /** Writes a change in the log, with the item as it was, or null when it is new. */
 export async function log(
   db: SQLiteDatabase,
