@@ -34,7 +34,7 @@ export const CAN_UNDO = `line.undone_at IS NULL AND ${IS_LAST}`;
  * How long a change can be found again. Then it is erased for good: the log holds old words, and the
  * person believes they are gone.
  */
-const KEPT_DAYS = 30;
+export const KEPT_DAYS = 30;
 
 /** What was changed or removed before this moment must be erased. */
 export function erasedBefore(now: Date): string {

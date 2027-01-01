@@ -7,6 +7,7 @@ import { Text } from '@/design/Text';
 import { PlayfulEyrem } from '@/robot/PlayfulEyrem';
 import type { PoseName } from '@/robot/poses';
 
+import { EYREM_BOTTOM, EYREM_RIGHT, eyremByTitle } from './layout';
 import { Page } from './Page';
 
 /** A longer title is written smaller, to keep its place next to Eyrem. */
@@ -16,7 +17,6 @@ const LONG_TITLE = 11;
 const HIGH_SCREEN = 700;
 /** Above this text size the words need the whole width, so Eyrem leaves it to them. */
 const LARGEST_TEXT_WITH_EYREM = 1.3;
-const LARGEST_EYREM = 142;
 
 type Props = {
   title: string;
@@ -56,7 +56,7 @@ export function TopicPage({ title, subtitle, pose, action, backTo = '/', childre
             {subtitle && <Text variant="small">{subtitle}</Text>}
           </View>
           {fontScale <= LARGEST_TEXT_WITH_EYREM && (
-            <PlayfulEyrem pose={pose} width={Math.min(LARGEST_EYREM, column.width * 0.36)} />
+            <PlayfulEyrem pose={pose} width={eyremByTitle(column.width).width} />
           )}
         </View>
       )}
@@ -73,8 +73,8 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: -14,
     paddingLeft: 20,
-    paddingRight: 36,
-    paddingBottom: 12,
+    paddingRight: EYREM_RIGHT,
+    paddingBottom: EYREM_BOTTOM,
   },
   words: { flex: 1, paddingBottom: 6 },
   longTitle: { fontSize: 31, lineHeight: 38 },

@@ -137,6 +137,37 @@ const notebook: Pose = {
   ),
 };
 
+/** Holds a ball of thread. The end of the thread leaves the drawing on the left, at `THREAD_END`. */
+const thread: Pose = {
+  width: 230,
+  height: 200,
+  scenery: (
+    <>
+      <Line d="M44 184Q136 182 226 184.500" color="stem" width={3.5} />
+      <Shape d="M90 184C90 152 106 138 136 138 170 138 186 154 186 184Z" />
+    </>
+  ),
+  sparkle: <Line d="M58 62L43 56M67 50L57 36M82 44L79 28" color="spark" width={5} />,
+  head: { x: 138, y: 90, scale: 0.86, turn: -6 },
+  before: (
+    <>
+      <Line d="M70 168Q36 166 0 180" color="stem" width={3.5} />
+      <Shape d="M52 154a32 32 0 1 0 64 0 32 32 0 1 0-64 0Z" fill="accent" />
+      <Line
+        d="M58 138Q82 142 104 132M53 152Q84 160 114 146M58 170Q86 176 112 162M70 126Q62 150 76 182"
+        color="onAccent"
+        width={3.2}
+      />
+      <Paw x={62} y={172} width={19} turn={24} />
+      <Limb d="M178 158Q160 180 126 172" width={22} />
+      <Paw x={118} y={166} width={19} turn={-14} />
+    </>
+  ),
+};
+
+/** Where the thread of that pose leaves it, from the bottom, for a width of 1. */
+export const THREAD_END = 20 / 230;
+
 const moon: Pose = {
   width: 320,
   height: 300,
@@ -205,7 +236,7 @@ const books: Pose = {
   ),
 };
 
-export const POSES = { waiting, clipboard, notebook, moon, books };
+export const POSES = { waiting, clipboard, notebook, thread, moon, books };
 
 export type PoseName = keyof typeof POSES;
 

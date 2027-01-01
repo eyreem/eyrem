@@ -10,6 +10,10 @@ export const DRAWING_WIDTH = 60;
 /** Room between the last line of words and the edge of the screen. */
 export const WORDS_BOTTOM = 20;
 
+/** Room around Eyrem next to a title: to the side of the screen, and below. */
+export const EYREM_RIGHT = 36;
+export const EYREM_BOTTOM = 12;
+
 const GAP = 12;
 /** "Messages", the longest name, at the normal text size. */
 const LONGEST_NAME = 66;
@@ -87,6 +91,12 @@ export function homeLayout({ width, height, fontScale }: Screen, insets: Insets)
   };
 
   return { kind: 'hanging', column, railTop, thingWidth, things, scene };
+}
+
+/** Where Eyrem is next to the title of a screen, in its column. */
+export function eyremByTitle(columnWidth: number): { left: number; width: number } {
+  const width = Math.min(142, columnWidth * 0.36);
+  return { left: columnWidth - EYREM_RIGHT - width, width };
 }
 
 /** A drawing and one line under it. */

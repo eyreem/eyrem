@@ -3,7 +3,11 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '@/design/Button';
 import { Text } from '@/design/Text';
 
-type Props = { what: 'tasks' | 'notes'; state: 'loading' | 'failed'; onRetry: () => void };
+type Props = {
+  what: 'tasks' | 'notes' | 'changes';
+  state: 'loading' | 'failed';
+  onRetry: () => void;
+};
 
 /** In place of what the phone holds, while it is being read or when it cannot be. */
 export function NotOpen({ what, state, onRetry }: Props) {
