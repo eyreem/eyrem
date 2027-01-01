@@ -3,55 +3,83 @@ import 'expo-sqlite/localStorage/install';
 import { createContext, use, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 
+/** Night speaks in round letters, day in the letters of a book. */
+type TitleFont = 'HankenGrotesk_800ExtraBold' | 'SourceSerif4_600SemiBold';
+
+/** One look: the colours of the screen, then the ones of the ink drawings. */
 const midnight = {
   dark: true,
-  canvas: '#0d1230',
-  surface: '#18204a',
-  text: '#eef0ff',
-  soft: '#b4bbe0',
-  line: '#2f3a70',
-  edge: '#7f8bc9',
-  accent: '#a9b6ff',
-  tint: '#26306a',
-  tintEdge: '#46529a',
-  icon: '#26306a',
-  gold: '#f0c674',
-  glow: '#5b6cff',
+  titleFont: 'HankenGrotesk_800ExtraBold' as TitleFont,
+  canvas: '#15161b',
+  surface: '#2e2f36',
+  text: '#fdf7ea',
+  soft: '#aeaba6',
+  line: '#4a4a50',
+  accent: '#ffe27a',
+  onAccent: '#15161b',
+  warm: '#ff9f8a',
+  body: '#fdf3e4',
+  outline: '#15161b',
+  stem: '#fdf3e4',
+  ball: '#15161b',
+  visor: '#15161b',
+  eye: '#ffe27a',
+  ear: '#15161b',
+  spark: '#ffe27a',
+  page: '#fdf3e4',
+  metal: '#a19d97',
 };
 
 export type Palette = typeof midnight;
 
 const mulberry: Palette = {
   dark: true,
+  titleFont: 'HankenGrotesk_800ExtraBold',
   canvas: '#231b22',
-  surface: '#302530',
-  text: '#ece0d7',
+  surface: '#3a2c37',
+  text: '#f7e9e2',
   soft: '#c6b3bd',
-  line: '#58454e',
-  edge: '#9d8391',
-  accent: '#d4a7b7',
-  tint: '#44313d',
-  tintEdge: '#705264',
-  icon: '#47333f',
-  gold: '#d9bb8c',
-  glow: '#c98a3a',
+  line: '#5d4a54',
+  accent: '#f6b3c4',
+  onAccent: '#2b1621',
+  warm: '#ffab8a',
+  body: '#f9ebe3',
+  outline: '#231b22',
+  stem: '#f9ebe3',
+  ball: '#231b22',
+  visor: '#231b22',
+  eye: '#f6b3c4',
+  ear: '#231b22',
+  spark: '#f6b3c4',
+  page: '#f9ebe3',
+  metal: '#ab9aa2',
 };
 
 const daylight: Palette = {
   dark: false,
-  canvas: '#f5f7ff',
-  surface: '#ffffff',
-  text: '#161c3d',
-  soft: '#4d5680',
-  line: '#d3d9f2',
-  edge: '#7480b4',
-  accent: '#3b49c4',
-  tint: '#dfe4ff',
-  tintEdge: '#bcc6f5',
-  icon: '#e6eaff',
-  gold: '#8a5a00',
-  glow: '#c9d4ff',
+  titleFont: 'SourceSerif4_600SemiBold',
+  canvas: '#fbf7f4',
+  surface: '#efe9e8',
+  text: '#14163a',
+  soft: '#5c5d76',
+  line: '#cfcacb',
+  accent: '#0d2eaf',
+  onAccent: '#ffffff',
+  warm: '#b8321c',
+  body: '#ffffff',
+  outline: '#0c1f86',
+  stem: '#0c1f86',
+  ball: '#ffd03b',
+  visor: '#17174a',
+  eye: '#ffd95a',
+  ear: '#ffd03b',
+  spark: '#ffd03b',
+  page: '#fbf7f4',
+  metal: '#c9cbe0',
 };
+
+/** Any colour of a look, by its name. */
+export type Colour = Exclude<keyof Palette, 'dark' | 'titleFont'>;
 
 export const LOOKS = {
   auto: 'Follow the phone',

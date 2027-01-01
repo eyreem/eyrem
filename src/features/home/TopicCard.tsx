@@ -15,7 +15,7 @@ type Props = { topic: TopicId; wide?: boolean; onPress: () => void };
 /** A door to one topic. Wide: a full line of a list. Otherwise: a small card for the orbit. */
 export function TopicCard({ topic, wide = false, onPress }: Props) {
   const { palette } = useLook();
-  const { name, blurb, icon, tone } = TOPICS[topic];
+  const { name, blurb, icon } = TOPICS[topic];
 
   return (
     <Pressable
@@ -25,13 +25,11 @@ export function TopicCard({ topic, wide = false, onPress }: Props) {
       style={({ pressed }) => [
         styles.card,
         !wide && styles.small,
-        { backgroundColor: palette.surface, borderColor: pressed ? palette.edge : palette.line },
+        { backgroundColor: palette.surface, borderColor: pressed ? palette.text : palette.line },
       ]}
     >
       <View style={styles.top}>
-        <View style={[styles.badge, { backgroundColor: palette.icon }]}>
-          <Icon name={icon} color={palette[tone]} />
-        </View>
+        <Icon name={icon} color={palette.accent} />
         <Icon name="open" color={palette.soft} size={14} />
       </View>
       <Text variant="strong">{name}</Text>
@@ -67,12 +65,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 2,
-  },
-  badge: {
-    width: 28,
-    height: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 9,
   },
 });

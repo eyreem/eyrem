@@ -1,8 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Eyes } from '@/design/Eyes';
+import { Icon } from '@/design/Icon';
 import { useLook } from '@/design/look';
-import { FACE } from '@/design/material';
 import { Text } from '@/design/Text';
 
 import { dayLabel, dayOf, type Day } from './day';
@@ -34,8 +33,14 @@ export function TaskRow({ task, today, showDay, onToggle, onOpen }: Props) {
         onPress={onToggle}
         style={styles.check}
       >
-        <View style={[styles.circle, { borderColor: palette.edge }, done && FACE]}>
-          {done && <Eyes open width={18} />}
+        <View
+          style={[
+            styles.circle,
+            { borderColor: palette.text },
+            done && { backgroundColor: palette.accent, borderColor: palette.accent },
+          ]}
+        >
+          {done && <Icon name="tick" color={palette.onAccent} />}
         </View>
       </Pressable>
       <Pressable

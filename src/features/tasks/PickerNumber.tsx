@@ -1,7 +1,6 @@
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useLook } from '@/design/look';
-import { FACE, LIGHT } from '@/design/material';
 import { Text } from '@/design/Text';
 
 type Props = {
@@ -17,7 +16,7 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** A day or an hour to pick. It lights up under the finger, and when it is the chosen one. */
+/** A day or an hour to pick. It fills under the finger, and when it is the chosen one. */
 export function PickerNumber(props: Props) {
   const { label, spoken, onPress, disabled, chosen = false, marked = false, style } = props;
   const { palette } = useLook();
@@ -31,8 +30,8 @@ export function PickerNumber(props: Props) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.number,
-        marked && { borderColor: palette.edge },
-        (chosen || pressed) && FACE,
+        marked && { borderColor: palette.text },
+        (chosen || pressed) && { backgroundColor: palette.accent },
         disabled && styles.over,
         style,
       ]}
@@ -41,7 +40,7 @@ export function PickerNumber(props: Props) {
         <Text
           variant="strong"
           maxFontSizeMultiplier={1.4}
-          style={(chosen || pressed) && { color: LIGHT }}
+          color={chosen || pressed ? 'onAccent' : 'text'}
         >
           {label}
         </Text>

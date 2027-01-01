@@ -13,13 +13,8 @@ export function IconButton({ icon, label, onPress }: Props) {
   const { palette } = useLook();
 
   return (
-    <SoftPressable
-      role="button"
-      aria-label={label}
-      onPress={onPress}
-      style={[styles.button, { backgroundColor: palette.tint }]}
-    >
-      <Icon name={icon} color={palette.text} />
+    <SoftPressable role="button" aria-label={label} onPress={onPress} style={styles.button}>
+      <Icon name={icon} color={palette.text} size={26} />
     </SoftPressable>
   );
 }
@@ -30,6 +25,5 @@ const styles = StyleSheet.create({
     height: TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: TOUCH_TARGET / 2,
   },
 });

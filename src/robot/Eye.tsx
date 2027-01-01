@@ -2,11 +2,9 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { HAPPY_EYE } from '@/design/Eyes';
-import { GLOW, LIGHT } from '@/design/material';
 import { blink, BLINK_MS, useLoop } from '@/design/motion';
 
-import type { Mood } from './drawing';
+import { GLOW, HAPPY_EYE, LIGHT, type Mood } from './drawing';
 
 const CENTER = { left: 314, right: 566, y: 350 };
 const SIZE = 180;

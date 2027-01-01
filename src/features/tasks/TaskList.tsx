@@ -40,7 +40,7 @@ export function TaskList({ tasks, today, header, onToggle, onOpen }: Props) {
       );
     }
     return (
-      <Text variant="label" color="soft" role="heading" style={styles.heading}>
+      <Text variant="heading" role="heading" style={styles.heading}>
         {NAMES[item.group]}
       </Text>
     );

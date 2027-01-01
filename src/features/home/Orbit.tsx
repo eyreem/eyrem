@@ -42,8 +42,8 @@ export function Orbit({ center, size, crazy }: Props) {
         <Svg width={size} height={size} viewBox="0 0 100 100">
           <Defs>
             <RadialGradient id="light">
-              <Stop offset="0" stopColor={palette.glow} stopOpacity={palette.dark ? 0.32 : 0.75} />
-              <Stop offset="1" stopColor={palette.glow} stopOpacity={0} />
+              <Stop offset="0" stopColor={palette.accent} stopOpacity={0.14} />
+              <Stop offset="1" stopColor={palette.accent} stopOpacity={0} />
             </RadialGradient>
           </Defs>
           <Rect width={100} height={100} fill="url(#light)" />
@@ -74,7 +74,7 @@ export function Orbit({ center, size, crazy }: Props) {
             strokeDasharray="1 7"
             strokeLinecap="round"
           />
-          <Circle cx={195} cy={37} r={3} fill={palette.gold} />
+          <Circle cx={195} cy={37} r={3} fill={palette.accent} />
           <Circle cx={354} cy={250} r={3} fill={palette.accent} />
         </Svg>
       </Animated.View>

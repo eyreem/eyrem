@@ -3,9 +3,9 @@ import { renderRouter, screen, testRouter } from 'expo-router/testing-library';
 import { Text, useColorScheme } from 'react-native';
 
 const APP = './src/app';
-const MIDNIGHT_TEXT = '#eef0ff';
-const DAYLIGHT_TEXT = '#161c3d';
-const MULBERRY_TEXT = '#ece0d7';
+const MIDNIGHT_TEXT = '#fdf7ea';
+const DAYLIGHT_TEXT = '#14163a';
+const MULBERRY_TEXT = '#f7e9e2';
 
 // React Native's test setup replaces this hook with a mock.
 const phoneLook = jest.mocked(useColorScheme);

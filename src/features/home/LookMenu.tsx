@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 14,
     borderWidth: 1,
-    borderRadius: 34,
+    borderRadius: 20,
     elevation: 8,
   },
 });

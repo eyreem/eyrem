@@ -77,13 +77,7 @@ export function TaskForm({ today, onSave, editing }: Props) {
         </View>
       )}
       <View style={styles.line}>
-        <View
-          style={[
-            styles.fill,
-            styles.field,
-            { backgroundColor: palette.surface, borderColor: palette.edge },
-          ]}
-        >
+        <View style={[styles.fill, styles.field, { backgroundColor: palette.surface }]}>
           <TextInput
             ref={input}
             accessibilityLabel="Task"
@@ -156,16 +150,16 @@ const styles = StyleSheet.create({
   form: { gap: 8, paddingHorizontal: 20 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   fill: { flex: 1 },
-  field: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 26 },
+  field: { flexDirection: 'row', alignItems: 'center', borderRadius: 14 },
   input: {
     // Browsers give an input a width of its own, too wide for a small screen.
     minWidth: 0,
-    minHeight: 50,
+    minHeight: 54,
     paddingLeft: 16,
     paddingVertical: 8,
-    fontFamily: 'Inter_400Regular' satisfies keyof typeof FONTS,
+    fontFamily: 'HankenGrotesk_400Regular' satisfies keyof typeof FONTS,
     fontSize: 16,
   },
-  // Two equal halves, so a longer date moves nothing. The gap leaves room for the ears of both.
-  days: { flexDirection: 'row', gap: 16 },
+  // Two equal halves, so a longer date moves nothing.
+  days: { flexDirection: 'row', gap: 12 },
 });

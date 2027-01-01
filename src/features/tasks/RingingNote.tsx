@@ -20,7 +20,7 @@ export function RingingNote({ ringing, onRepair }: { ringing: Ringing; onRepair:
   const { words, repair } = NOTES[ringing];
 
   return (
-    <View style={[styles.note, { borderColor: palette.tintEdge }]}>
+    <View style={[styles.note, { borderColor: palette.line }]}>
       <Text color="soft" style={styles.words}>
         {words}
       </Text>
@@ -37,10 +37,10 @@ const styles = StyleSheet.create({
     gap: 12,
     marginBottom: 8,
     paddingVertical: 6,
-    paddingLeft: 20,
+    paddingLeft: 16,
     paddingRight: 6,
     borderWidth: 1,
-    borderRadius: 30,
+    borderRadius: 20,
   },
   words: { flex: 1 },
 });

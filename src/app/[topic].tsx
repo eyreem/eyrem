@@ -20,9 +20,7 @@ export default function TopicScreen() {
     <TopicPage>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 20 }]}>
         <TopicTitle topic={topic} />
-        <View
-          style={[styles.note, { backgroundColor: palette.tint, borderColor: palette.tintEdge }]}
-        >
+        <View style={[styles.note, { backgroundColor: palette.surface }]}>
           <Text variant="strong">I’m still learning this one.</Text>
           <Text color="soft">There is nothing to use here yet. It comes in a next version.</Text>
         </View>
@@ -33,5 +31,5 @@ export default function TopicScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 20 },
-  note: { gap: 4, padding: 16, borderWidth: 1, borderRadius: 18 },
+  note: { gap: 4, padding: 16, borderRadius: 14 },
 });

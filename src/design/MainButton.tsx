@@ -1,33 +1,33 @@
 import { StyleSheet } from 'react-native';
 
-import { Eyes } from './Eyes';
 import { Icon, type IconName } from './Icon';
-import { BRASS, FACE, INK } from './material';
+import { useLook } from './look';
 import { useMomentAfter } from './motion';
 import { SoftPressable } from './SoftPressable';
 
-const SIZE = 52;
+const SIZE = 54;
 
 type Props = {
   icon: IconName;
   label: string;
   onPress: () => void;
-  /** How many times it did its work. Its eyes show for a moment each time the number grows. */
+  /** How many times it did its work. A tick shows for a moment each time the number grows. */
   successes: number;
 };
 
-/** The one action the screen is for, in brass like the robot. */
+/** The one action the screen is for. */
 export function MainButton({ icon, label, onPress, successes }: Props) {
-  const happy = useMomentAfter(successes);
+  const { palette } = useLook();
+  const justDone = useMomentAfter(successes);
 
   return (
     <SoftPressable
       role="button"
       aria-label={label}
       onPress={onPress}
-      style={[styles.button, happy ? [styles.rim, FACE] : BRASS]}
+      style={[styles.button, { backgroundColor: palette.accent }]}
     >
-      {happy ? <Eyes open /> : <Icon name={icon} color={INK} size={26} />}
+      <Icon name={justDone ? 'tick' : icon} color={palette.onAccent} size={28} />
     </SoftPressable>
   );
 }
@@ -40,5 +40,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: SIZE / 2,
   },
-  rim: { borderWidth: 3 },
 });

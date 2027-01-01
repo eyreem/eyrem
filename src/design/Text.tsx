@@ -1,50 +1,48 @@
-import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
-import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
-import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk/700Bold';
-import { SpaceMono_700Bold } from '@expo-google-fonts/space-mono/700Bold';
+import { HankenGrotesk_400Regular } from '@expo-google-fonts/hanken-grotesk/400Regular';
+import { HankenGrotesk_600SemiBold } from '@expo-google-fonts/hanken-grotesk/600SemiBold';
+import { HankenGrotesk_800ExtraBold } from '@expo-google-fonts/hanken-grotesk/800ExtraBold';
+import { SourceSerif4_600SemiBold } from '@expo-google-fonts/source-serif-4/600SemiBold';
 import { Text as NativeText, StyleSheet, type TextProps } from 'react-native';
 
-import { useLook } from './look';
+import { useLook, type Colour } from './look';
 
 export const FONTS = {
-  Inter_400Regular,
-  Inter_600SemiBold,
-  SpaceGrotesk_700Bold,
-  SpaceMono_700Bold,
+  HankenGrotesk_400Regular,
+  HankenGrotesk_600SemiBold,
+  HankenGrotesk_800ExtraBold,
+  SourceSerif4_600SemiBold,
 };
 
-type Props = TextProps & {
-  variant?: keyof typeof variants;
-  color?: 'text' | 'soft' | 'accent';
-};
+type Props = TextProps & { variant?: keyof typeof variants; color?: Colour };
 
+/** The title and the brand take the title font of the look. */
 export function Text({ variant = 'body', color = 'text', style, ...rest }: Props) {
   const { palette } = useLook();
+  const isTitle = variant === 'title' || variant === 'brand';
 
-  return <NativeText {...rest} style={[variants[variant], { color: palette[color] }, style]} />;
+  return (
+    <NativeText
+      {...rest}
+      style={[
+        variants[variant],
+        isTitle && { fontFamily: palette.titleFont },
+        { color: palette[color] },
+        style,
+      ]}
+    />
+  );
 }
 
 const variants = StyleSheet.create({
-  title: {
-    fontFamily: 'SpaceGrotesk_700Bold',
-    fontSize: 33,
-    lineHeight: 40,
-    letterSpacing: -1,
+  title: { fontSize: 38, lineHeight: 44, letterSpacing: -1.1 },
+  brand: { fontSize: 25, lineHeight: 30, letterSpacing: -0.7 },
+  heading: {
+    fontFamily: 'HankenGrotesk_600SemiBold',
+    fontSize: 20,
+    lineHeight: 26,
+    letterSpacing: -0.2,
   },
-  brand: {
-    fontFamily: 'SpaceGrotesk_700Bold',
-    fontSize: 23,
-    lineHeight: 28,
-    letterSpacing: -0.5,
-  },
-  body: { fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 20 },
-  strong: { fontFamily: 'Inter_600SemiBold', fontSize: 15, lineHeight: 20 },
-  small: { fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 16 },
-  label: {
-    fontFamily: 'SpaceMono_700Bold',
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-  },
+  body: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 16, lineHeight: 22 },
+  strong: { fontFamily: 'HankenGrotesk_600SemiBold', fontSize: 16, lineHeight: 22 },
+  small: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 14, lineHeight: 19 },
 });
