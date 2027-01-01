@@ -7,8 +7,9 @@ import { useLook } from '@/design/look';
 import { MainButton } from '@/design/MainButton';
 import { FONTS, Text } from '@/design/Text';
 
-import { addDays, dayLabel, type Day } from './day';
+import { dayLabel, type Day } from './day';
 import { DayPicker } from './DayPicker';
+import { HourButton } from './HourButton';
 import { cleanTitle, TITLE_MAX, type Task, type TaskDraft } from './task';
 import { hourHasPassed } from './time';
 import { TimePicker } from './TimePicker';
@@ -21,7 +22,7 @@ type Props = {
   editing?: { task: Task; onRemove: () => void; onCancel: () => void };
 };
 
-/** Writes a task: its words and, if wanted, its day. */
+/** Writes a task: its words and, if wanted, its day and the hour it rings. */
 export function TaskForm({ today, onSave, editing }: Props) {
   const { palette } = useLook();
   const [text, setText] = useState(editing?.task.title ?? '');
@@ -38,8 +39,7 @@ export function TaskForm({ today, onSave, editing }: Props) {
     return () => hidden.remove();
   }, []);
 
-  const tomorrow = addDays(today, 1);
-  const otherDay = dueDate !== null && dueDate !== today && dueDate !== tomorrow ? dueDate : null;
+  const otherDay = dueDate !== today ? dueDate : null;
 
   async function save() {
     const title = cleanTitle(text);
@@ -77,27 +77,35 @@ export function TaskForm({ today, onSave, editing }: Props) {
         </View>
       )}
       <View style={styles.line}>
-        <TextInput
-          ref={input}
-          accessibilityLabel="Task"
-          placeholder="Add a task…"
-          placeholderTextColor={palette.soft}
-          value={text}
-          onChangeText={setText}
-          maxLength={TITLE_MAX}
-          autoFocus={Boolean(editing)}
-          returnKeyType="done"
-          onSubmitEditing={() => {
-            // "Done" always closes the keyboard. With nothing written, `save` would open it again.
-            if (cleanTitle(text)) void save();
-          }}
-          selectionColor={palette.accent}
+        <View
           style={[
             styles.fill,
-            styles.input,
-            { backgroundColor: palette.surface, borderColor: palette.edge, color: palette.text },
+            styles.field,
+            { backgroundColor: palette.surface, borderColor: palette.edge },
           ]}
-        />
+        >
+          <TextInput
+            ref={input}
+            accessibilityLabel="Task"
+            placeholder="Add a task…"
+            placeholderTextColor={palette.soft}
+            value={text}
+            onChangeText={setText}
+            maxLength={TITLE_MAX}
+            autoFocus={Boolean(editing)}
+            returnKeyType="done"
+            onSubmitEditing={() => {
+              // "Done" always closes the keyboard. With nothing written, `save` would open it again.
+              if (cleanTitle(text)) void save();
+            }}
+            selectionColor={palette.accent}
+            style={[styles.fill, styles.input, { color: palette.text }]}
+          />
+          <HourButton
+            time={dueTime}
+            onPress={() => (dueTime ? setDueTime(null) : setPicking('hour'))}
+          />
+        </View>
         <MainButton
           icon={editing ? 'tick' : 'plus'}
           label={editing ? 'Save the task' : 'Add the task'}
@@ -106,25 +114,23 @@ export function TaskForm({ today, onSave, editing }: Props) {
         />
       </View>
       <View style={styles.days}>
-        <Button label="Today" selected={dueDate === today} onPress={() => toggle(today)} />
-        <Button label="Tomorrow" selected={dueDate === tomorrow} onPress={() => toggle(tomorrow)} />
-        <Button
-          label={otherDay ? dayLabel(otherDay, today) : 'Pick a day'}
-          selected={otherDay !== null}
-          onPress={() => (otherDay ? chooseDay(null) : setPicking('day'))}
-        />
-        {dueDate && (
+        <View style={styles.fill}>
+          <Button label="Today" selected={dueDate === today} onPress={() => toggle(today)} />
+        </View>
+        <View style={styles.fill}>
           <Button
-            label={dueTime ?? 'Ring at…'}
-            selected={dueTime !== null}
-            onPress={() => (dueTime ? setDueTime(null) : setPicking('hour'))}
+            label={otherDay ? dayLabel(otherDay, today) : 'Pick a day'}
+            selected={otherDay !== null}
+            onPress={() => setPicking('day')}
           />
-        )}
+        </View>
       </View>
       {picking === 'hour' && (
         <TimePicker
-          isPossible={(time) => !hourHasPassed(dueDate, time, new Date())}
+          // An hour without a day is an hour of today.
+          isPossible={(time) => !hourHasPassed(dueDate ?? today, time, new Date())}
           onChoose={(time) => {
+            setDueDate(dueDate ?? today);
             setDueTime(time);
             setPicking(null);
           }}
@@ -136,7 +142,7 @@ export function TaskForm({ today, onSave, editing }: Props) {
           chosen={dueDate}
           today={today}
           onChoose={(day) => {
-            chooseDay(day);
+            toggle(day);
             setPicking(null);
           }}
           onClose={() => setPicking(null)}
@@ -150,17 +156,16 @@ const styles = StyleSheet.create({
   form: { gap: 8, paddingHorizontal: 20 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   fill: { flex: 1 },
+  field: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 26 },
   input: {
     // Browsers give an input a width of its own, too wide for a small screen.
     minWidth: 0,
-    minHeight: 48,
-    paddingHorizontal: 16,
+    minHeight: 50,
+    paddingLeft: 16,
     paddingVertical: 8,
-    borderWidth: 1,
-    borderRadius: 24,
     fontFamily: 'Inter_400Regular' satisfies keyof typeof FONTS,
     fontSize: 16,
   },
-  // Wide enough for the ears of two neighbours.
-  days: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 8 },
+  // Two equal halves, so a longer date moves nothing. The gap leaves room for the ears of both.
+  days: { flexDirection: 'row', gap: 16 },
 });

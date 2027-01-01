@@ -2,6 +2,7 @@ import { fireEvent, waitFor } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 
 import { inTransaction } from '@/db/database';
+import { addDays, dayOf, longLabel } from '@/features/tasks/day';
 
 export const button = (name: string | RegExp) => screen.getByRole('button', { name });
 export const checkbox = (name: string) => screen.getByRole('checkbox', { name });
@@ -13,9 +14,22 @@ export async function open() {
   return app;
 }
 
-export async function write(title: string, day?: string) {
+/** Finds tomorrow in the calendar, which is open. On the last day of a month it is a page further. */
+export async function tapTomorrow() {
+  const tomorrow = longLabel(addDays(dayOf(new Date()), 1));
+  if (!screen.queryByRole('button', { name: tomorrow })) {
+    await fireEvent.press(button('Month after'));
+  }
+  await fireEvent.press(button(tomorrow));
+}
+
+export async function chooseTomorrow() {
+  await fireEvent.press(button('Pick a day'));
+  await tapTomorrow();
+}
+
+export async function write(title: string) {
   await fireEvent.changeText(input(), title);
-  if (day) await fireEvent.press(button(day));
   await fireEvent.press(button('Add the task'));
   await waitFor(() => expect(checkbox(title)).toBeOnTheScreen());
 }

@@ -5,7 +5,16 @@ import { BackHandler, Keyboard, TextInput } from 'react-native';
 
 import { inTransaction } from '@/db/database';
 
-import { button, checkbox, emptyTasks, input, open, write } from '../taskScreen';
+import {
+  button,
+  checkbox,
+  chooseTomorrow,
+  emptyTasks,
+  input,
+  open,
+  tapTomorrow,
+  write,
+} from '../taskScreen';
 
 beforeEach(emptyTasks);
 
@@ -20,7 +29,8 @@ it('invites to write when there is nothing', async () => {
 
 it('keeps a new task after a restart', async () => {
   const { unmount } = await open();
-  await write('Call Omar', 'Tomorrow');
+  await chooseTomorrow();
+  await write('Call Omar');
   expect(screen.getByRole('heading', { name: 'Later' })).toBeOnTheScreen();
   expect(input()).toHaveDisplayValue('');
 
@@ -34,12 +44,14 @@ it('shows which day is chosen, one at most', async () => {
   await fireEvent.press(button('Today'));
   expect(button('Today')).toBeSelected();
 
-  await fireEvent.press(button('Tomorrow'));
+  await chooseTomorrow();
   expect(button('Today')).not.toBeSelected();
   expect(button('Tomorrow')).toBeSelected();
 
   await fireEvent.press(button('Tomorrow'));
-  expect(button('Tomorrow')).not.toBeSelected();
+  await tapTomorrow();
+  expect(button('Pick a day')).not.toBeSelected();
+  expect(button('Today')).not.toBeSelected();
 });
 
 it('adds once when the button is tapped twice', async () => {
@@ -115,7 +127,8 @@ describe('the keyboard', () => {
 
 it('finishes a task, keeps it as a history, and takes it back', async () => {
   await open();
-  await write('Call Omar', 'Today');
+  await fireEvent.press(button('Today'));
+  await write('Call Omar');
   await fireEvent.press(checkbox('Call Omar'));
 
   await waitFor(() => expect(screen.getByRole('heading', { name: 'Done' })).toBeOnTheScreen());
@@ -140,7 +153,8 @@ it('opens a done task again', async () => {
 
 it('changes the words and the day', async () => {
   await open();
-  await write('Call Omar', 'Today');
+  await fireEvent.press(button('Today'));
+  await write('Call Omar');
   await fireEvent.press(button('Change Call Omar'));
   expect(input()).toHaveDisplayValue('Call Omar');
 
