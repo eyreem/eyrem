@@ -4,7 +4,7 @@ import { Button } from '@/design/Button';
 import { Text } from '@/design/Text';
 
 import type { Action, Change } from './activity';
-import type { Notice } from './useTasks';
+import type { Notice } from './TasksProvider';
 
 const WORDS: Record<Action, string> = {
   'task.added': 'Task added',

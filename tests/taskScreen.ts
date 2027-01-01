@@ -34,7 +34,7 @@ export async function write(title: string) {
 }
 
 export const emptyTasks = () =>
-  inTransaction((db) => db.execAsync('DELETE FROM tasks; DELETE FROM activity'));
+  inTransaction((db) => db.execAsync('DELETE FROM tasks; DELETE FROM plans; DELETE FROM activity'));
 
 export async function chooseHour(hour: string, minutes: string) {
   await fireEvent.press(button('Ring at…'));

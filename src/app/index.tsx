@@ -21,7 +21,9 @@ import { Rail } from '@/features/home/Rail';
 import { TopicRow } from '@/features/home/TopicRow';
 import { TOPIC_IDS, type TopicId } from '@/features/home/topics';
 import { useZoom, type Box } from '@/features/home/useZoom';
-import { useLeftToday } from '@/features/tasks/useLeftToday';
+import { leftToday } from '@/features/tasks/task';
+import { useTasks } from '@/features/tasks/TasksProvider';
+import { useToday } from '@/features/tasks/useToday';
 import { PlayfulEyrem } from '@/robot/PlayfulEyrem';
 import { restingPose } from '@/robot/poses';
 import { useRobot } from '@/robot/RobotProvider';
@@ -38,7 +40,8 @@ export default function HomeScreen() {
   const { width, height } = useScreenSize();
   const { fontScale } = useWindowDimensions();
   const { zoomInto, zoomOut, scene, door } = useZoom();
-  const left = useLeftToday();
+  const { saved, forgetNotice } = useTasks();
+  const today = useToday();
   const leaving = useRef(false);
 
   const layout = useMemo(
@@ -47,6 +50,8 @@ export default function HomeScreen() {
   );
   const { column } = layout;
   const pose = restingPose(palette.dark);
+  // The home works without the tasks. Their own screen tells when they could not be opened.
+  const left = typeof saved === 'string' ? null : leftToday(saved.tasks, today);
 
   // The things can be tapped again only once the home is back.
   useFocusEffect(
@@ -56,6 +61,7 @@ export default function HomeScreen() {
   );
 
   useFocusEffect(zoomOut);
+  useFocusEffect(forgetNotice);
 
   function open(topic: TopicId, from: Box) {
     if (leaving.current) return;

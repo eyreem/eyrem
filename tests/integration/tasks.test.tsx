@@ -1,4 +1,5 @@
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { openDatabaseAsync } from 'expo-sqlite';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { BackHandler, Keyboard, TextInput } from 'react-native';
@@ -124,6 +125,18 @@ it('finishes a task, keeps it as a history, and takes it back', async () => {
 
   await fireEvent.press(button('Undo'));
   await waitFor(() => expect(checkbox('Call Omar')).not.toBeChecked());
+  expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+});
+
+it('tells the home what is left, and forgets Undo there', async () => {
+  await open();
+  await write('Call Omar');
+  await fireEvent.press(button('Back'));
+  expect(screen).toHavePathname('/');
+  expect(screen.getByText('One thing left today. Next: Call Omar.')).toBeOnTheScreen();
+
+  await act(async () => router.push('/tasks'));
+  expect(checkbox('Call Omar')).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
 });
 

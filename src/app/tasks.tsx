@@ -15,7 +15,7 @@ import type { Task, TaskDraft } from '@/features/tasks/task';
 import { TaskForm } from '@/features/tasks/TaskForm';
 import { TaskList } from '@/features/tasks/TaskList';
 import { useRinging } from '@/features/tasks/useReminders';
-import { useTasks } from '@/features/tasks/useTasks';
+import { useTasks } from '@/features/tasks/TasksProvider';
 import { useToday } from '@/features/tasks/useToday';
 import { WeekStrip } from '@/features/tasks/WeekStrip';
 import { useRobot } from '@/robot/RobotProvider';
@@ -24,7 +24,7 @@ export default function TasksScreen() {
   const { playWith } = useRobot();
   const insets = useSafeAreaInsets();
   const today = useToday();
-  const { tasks, notice, retry, add, edit, finish, reopen, remove, undo } = useTasks();
+  const { saved, notice, retry, add, edit, finish, reopen, remove, undo } = useTasks();
   const { ringing, ask, repair } = useRinging();
   const [editing, setEditing] = useState<Task | null>(null);
   // Null follows today, also past midnight.
@@ -76,11 +76,11 @@ export default function TasksScreen() {
     pose: TOPICS.tasks.pose,
   };
 
-  if (tasks === 'loading' || tasks === 'failed') {
+  if (typeof saved === 'string') {
     return (
       <TopicPage {...page}>
         <View style={styles.message}>
-          {tasks === 'loading' ? (
+          {saved === 'loading' ? (
             <Text color="soft">Opening your tasks…</Text>
           ) : (
             <>
@@ -93,6 +93,7 @@ export default function TasksScreen() {
     );
   }
 
+  const { tasks } = saved;
   const open = tasks.filter((task) => !task.completedAt);
 
   return (
