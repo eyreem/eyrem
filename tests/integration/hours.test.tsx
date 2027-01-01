@@ -5,7 +5,7 @@ import {
   button,
   checkbox,
   chooseHour,
-  emptyTasks,
+  emptyPhone,
   fixDate,
   goToTomorrow,
   input,
@@ -16,7 +16,7 @@ import {
 
 beforeEach(async () => {
   fixDate();
-  await emptyTasks();
+  await emptyPhone();
 });
 
 afterEach(() => {

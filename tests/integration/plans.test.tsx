@@ -7,7 +7,7 @@ import {
   button,
   checkbox,
   chooseHour,
-  emptyTasks,
+  emptyPhone,
   fixDate,
   heading,
   input,
@@ -21,7 +21,7 @@ import { phone } from '../testNotifications';
 beforeEach(async () => {
   fixDate();
   phone.reset();
-  await emptyTasks();
+  await emptyPhone();
 });
 
 afterEach(() => {

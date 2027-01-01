@@ -9,7 +9,7 @@ import { inTransaction } from '@/db/database';
 import {
   button,
   checkbox,
-  emptyTasks,
+  emptyPhone,
   goToTomorrow,
   heading,
   input,
@@ -24,7 +24,7 @@ async function keyboard(listen: jest.SpyInstance, happened: string) {
   });
 }
 
-beforeEach(emptyTasks);
+beforeEach(emptyPhone);
 
 afterEach(() => {
   jest.restoreAllMocks();

@@ -21,6 +21,7 @@ import { Rail } from '@/features/home/Rail';
 import { TopicRow } from '@/features/home/TopicRow';
 import { TOPIC_IDS, type TopicId } from '@/features/home/topics';
 import { useZoom, type Box } from '@/features/home/useZoom';
+import { useNotes } from '@/features/notes/NotesProvider';
 import { leftToday } from '@/features/tasks/task';
 import { useTasks } from '@/features/tasks/TasksProvider';
 import { useToday } from '@/features/tasks/useToday';
@@ -37,6 +38,7 @@ export default function HomeScreen() {
   const { fontScale } = useWindowDimensions();
   const { zoomInto, zoomOut, scene, door } = useZoom();
   const { saved, forgetNotice } = useTasks();
+  const { forgetNotice: forgetNoteNotice } = useNotes();
   const today = useToday();
   const leaving = useRef(false);
 
@@ -58,6 +60,7 @@ export default function HomeScreen() {
 
   useFocusEffect(zoomOut);
   useFocusEffect(forgetNotice);
+  useFocusEffect(forgetNoteNotice);
 
   function open(topic: TopicId, from: Box) {
     if (leaving.current) return;

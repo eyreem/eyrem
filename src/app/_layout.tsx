@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LookProvider, useLook, usePhonePalette } from '@/design/look';
 import { FONTS } from '@/design/Text';
+import { NotesProvider } from '@/features/notes/NotesProvider';
 import { TasksProvider } from '@/features/tasks/TasksProvider';
 import { useReminders } from '@/features/tasks/useReminders';
 import { RobotProvider } from '@/robot/RobotProvider';
@@ -26,7 +27,9 @@ export default function RootLayout() {
       <LookProvider>
         <RobotProvider>
           <TasksProvider>
-            <Screens />
+            <NotesProvider>
+              <Screens />
+            </NotesProvider>
           </TasksProvider>
         </RobotProvider>
       </LookProvider>

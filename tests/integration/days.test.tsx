@@ -5,7 +5,7 @@ import { AppState } from 'react-native';
 import {
   button,
   checkbox,
-  emptyTasks,
+  emptyPhone,
   fixDate,
   goToTomorrow,
   heading,
@@ -18,7 +18,7 @@ import {
 // The phone says Thursday 31 December 2026.
 beforeEach(async () => {
   fixDate();
-  await emptyTasks();
+  await emptyPhone();
 });
 
 afterEach(() => {

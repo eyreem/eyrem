@@ -7,7 +7,7 @@ import {
   checkbox,
   chooseHour,
   goToTomorrow,
-  emptyTasks,
+  emptyPhone,
   fixDate,
   input,
   open,
@@ -35,7 +35,7 @@ async function comeBack(listen: jest.SpyInstance) {
 beforeEach(async () => {
   fixDate();
   phone.reset();
-  await emptyTasks();
+  await emptyPhone();
 });
 
 afterEach(() => {
