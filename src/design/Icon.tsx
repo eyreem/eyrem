@@ -18,7 +18,7 @@ export type IconName = keyof typeof PATHS;
 
 type Props = { name: IconName; color: string; size?: number; filled?: boolean };
 
-/** A drawing only. The button or card around it carries the words for screen readers. */
+/** A drawing only. The button around it carries the words for screen readers. */
 export function Icon({ name, color, size = 20, filled = false }: Props) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>

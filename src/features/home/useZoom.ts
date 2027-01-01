@@ -17,11 +17,11 @@ export type Box = { left: number; top: number; width: number; height: number };
 const EASING = Easing.bezier(0.3, 0.9, 0.25, 1);
 const ENTER_MS = 420;
 const LEAVE_MS = 380;
-const CARD_RADIUS = 16;
+const DOOR_RADIUS = 16;
 
 /**
- * The trip into a card. The card grows until it covers the screen, while the home comes closer
- * and fades. `scene` is the style of the home, `door` the style of the card that grows.
+ * The trip into a topic. A door grows from it until it covers the screen, while the home comes
+ * closer and fades. `scene` is the style of the home, `door` the style of what grows.
  */
 export function useZoom() {
   const { palette } = useLook();
@@ -53,7 +53,7 @@ export function useZoom() {
       top: interpolate(at, [0, 1], [from.top, 0]),
       width: interpolate(at, [0, 1], [from.width, screen.width]),
       height: interpolate(at, [0, 1], [from.height, screen.height]),
-      borderRadius: interpolate(at, [0, 1], [CARD_RADIUS, 0]),
+      borderRadius: interpolate(at, [0, 1], [DOOR_RADIUS, 0]),
       backgroundColor: interpolateColor(at, [0, 1], [palette.surface, palette.canvas]),
     };
   });

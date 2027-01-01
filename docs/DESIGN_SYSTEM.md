@@ -1,81 +1,96 @@
 # Design system
 
-How Eyrem looks and moves. The values live in the code. This page says how to use them. The original design is a Figma file named Eyrem.
+How Eyrem looks and moves. The values live in the code. This page says how to use them.
+
+The idea: a drawing in ink. Flat colours, thick outlines, one bright colour, plain words, and a small robot that is always busy with something.
 
 ## Three looks
 
-Daylight is light. Midnight is dark blue, Mulberry is dark plum, the colours of the first design. The app follows the phone, with Daylight or Midnight, until the person picks a look in the header. All palettes have the same names, in [look.tsx](../src/design/look.tsx), so a screen never asks which look is on.
+Midnight is black with butter yellow. Daylight is paper with cobalt blue. Mulberry is dark plum with pink. The app follows the phone, with Daylight or Midnight, until the person picks a look in the header. All palettes have the same names, in [look.tsx](../src/design/look.tsx), so a screen never asks which look is on.
 
 | Name | Use |
 | --- | --- |
-| `canvas`, `surface` | The screen, and what sits on it: cards, menus |
+| `canvas`, `surface` | The screen, and what sits on it: buttons, fields, the calendar |
 | `text`, `soft` | Main words, and secondary words |
-| `line`, `edge` | A quiet border, and a clear one: fields, a card under the finger |
-| `accent` | Small signs: the logo, an icon, the text cursor |
-| `tint`, `tintEdge` | A button, and the border of a note |
-| `icon`, `gold` | The square behind an icon, and the warm icon colour |
-| `glow` | The light behind the robot |
+| `line` | A thin rule between two things |
+| `accent`, `onAccent` | The one bright colour, and what is written on it |
+| `warm` | Late, and nothing else |
+| `body` to `metal` | The ink drawings only |
 
-Words have a contrast of at least 4.5 to 1 in every look. The lowest measured pair is `gold` on `icon` in Daylight, at 4.9. A new pair must be measured before it is used.
-
-What Eyrem is made of is the same in every look: its dark face, its brass and the light of its eyes. It is in [material.ts](../src/design/material.ts).
+Words have a contrast of at least 4.5 to 1 in every look. The lowest measured pair is `warm` on `surface` in Daylight, at 5.0. A new pair must be measured before it is used.
 
 ## Buttons
 
-Buttons belong to the robot. They are round, without a border, and squeeze under the finger.
+Buttons are flat, and squeeze under the finger.
 
 | Part | Use |
 | --- | --- |
-| `Button` | Words. With `selected` it is one choice among others, and has a face: asleep, then awake with open eyes and ears once it is chosen |
+| `Button` | Words. With `selected` it is one choice among others, and the chosen one is filled |
 | `IconButton` | A drawing alone, always with a spoken label |
-| `MainButton` | Brass. The one thing a screen is for, so one on a screen at most. Happy eyes show for a moment when its work is done |
+| `MainButton` | The one thing a screen is for, so one on a screen at most. A tick shows for a moment when its work is done |
 | `SoftPressable` | The squeeze, for the three above |
 
-The dark face with its brass rim, `FACE`, means "chosen" or "on" everywhere: a day, an hour, a done task, the crazy mode. It means nothing else. Only a choice has eyes, so that a screen does not stare back: actions such as Undo or Back stay quiet.
+Filled with `accent` means "chosen", "done", or the main button. It is never the only sign: screen readers hear "selected" or "checked".
 
-The face is never the only sign. Screen readers hear "selected" or "checked".
+A list has no boxes: its rows are separated by thin rules.
 
 ## Words
 
 Use `Text` from [Text.tsx](../src/design/Text.tsx), never the one from React Native, so that every word has a font and a colour.
 
-| Variant | Font | Size | Use |
-| --- | --- | --- | --- |
-| `title` | Space Grotesk bold | 33 | The one title of a screen |
-| `brand` | Space Grotesk bold | 23 | The name in the header |
-| `strong` | Inter semibold | 15 | Names, buttons |
-| `body` | Inter | 14 | Sentences |
-| `small` | Inter | 12 | A short line under a name |
-| `label` | Space Mono bold | 11 | One or two words, in capitals |
+| Variant | Size | Use |
+| --- | --- | --- |
+| `title` | 38 | The one title of a screen |
+| `brand` | 25 | The name in the header |
+| `heading` | 20 | A part of a screen |
+| `strong` | 16 | Names, buttons |
+| `body` | 16 | Sentences |
+| `small` | 14 | A short line under a title |
 
-Text grows with the phone's setting. Only the name in the header stops, at 1.4 times, so the header keeps its height. Above 1.3 times the normal size, the home becomes a list that scrolls.
+Everything is in Hanken Grotesk. Only `title` and `brand` change with the look: extra bold at night, Source Serif 4 by day.
+
+Text grows with the phone's setting. The name in the header and the days of the week stop earlier, because they have no room to grow. When the names no longer fit under the things that hang on the home, it becomes a list that scrolls.
 
 ## Space and touch
 
 - The app stays in a column of at most 440 points, in the middle of a wide screen.
-- Whatever can be tapped is at least 48 points high and wide.
-- Two choices side by side need 16 points between them, for their ears.
+- Whatever can be tapped is at least 48 points high. Only the seven days of the week can be narrower, on a small screen.
+- Nothing moves because a word is longer: two choices side by side are two equal halves, and hours and dates have a place of their own.
 - What was just saved is said in a bar with Undo. The bar stays until the next change: nobody has to be fast.
 
 ## Movement
 
-- Movement says something: where a card leads, that the robot heard a tap. It is never only decoration, except for the robot, which is the character of the app.
-- All eyes blink the same way, with `blink`.
+- Movement says something: where a door leads, that the robot heard a tap. It is never only decoration, except for Eyrem and what hangs around it, which are the character of the app.
 - Endless movement uses `useLoop` from [motion.ts](../src/design/motion.ts). It stops in the background and when the phone asks for less motion.
 - Springs always give their `mass`. The library's default is 4, which makes things fly past their place.
 - Nothing waits for an animation to be complete: if the phone stops it, the action still happens.
 
-## The robot
+## Eyrem
 
-One robot lives above all the screens. A screen says where it sits with `sitAt`, and the robot goes there by itself.
+Eyrem is drawn by the app, in the colours of the look, so there is no picture to load. [ink.tsx](../src/design/ink.tsx) has the two strokes that every drawing is made of.
+
+A pose is what it is doing. Each screen gives one, from [poses.tsx](../src/robot/poses.tsx).
+
+| Pose | Where |
+| --- | --- |
+| `moon`, `books` | It rests: on the home, and when nothing is left to do. The moon is for dark looks, the books for Daylight |
+| `clipboard` | Tasks |
+| `notebook` | Notes |
+| `waiting` | Gmail and Messages |
+
+A mood is how it feels, whatever the pose.
 
 | Mood | When |
 | --- | --- |
 | Happy | Most of the time |
 | Surprised | Just after a tap, and while a finger holds it |
-| Asleep | After 25 seconds without a touch |
+| Asleep | Until the first touch, and after 25 seconds without one |
 | Crazy | While the crazy mode is on |
 
 It also hops, still happy, when a task is finished: a screen asks for it with `playWith('cheer')`.
 
-It never covers words. [homeLayout](../src/features/home/layout.ts) sizes it to the space that the cards leave free, and the tests check it on six screen sizes.
+## The home
+
+The four topics hang from a rail. Each one swings at its own pace, and its thread stretches under the finger. A tap goes in through it. Eyrem rests below, above what it says: what is left to do today.
+
+[homeLayout](../src/features/home/layout.ts) shares the height between them, and the tests check it on many screen sizes.

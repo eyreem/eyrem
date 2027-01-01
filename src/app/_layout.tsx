@@ -46,7 +46,7 @@ function Screens() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: palette.canvas },
-          // The home draws its own trip into a card.
+          // The home draws its own trip into a topic.
           animation: 'none',
         }}
       />

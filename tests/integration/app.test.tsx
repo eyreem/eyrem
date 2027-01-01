@@ -26,7 +26,7 @@ async function wait(ms: number) {
 }
 
 const greeting = (name: string | RegExp = /^Good /) => screen.getByRole('heading', { name });
-const card = (name: RegExp) => screen.getByRole('button', { name });
+const door = (name: RegExp) => screen.getByRole('button', { name });
 
 describe('home', () => {
   it('shows the robot and the four topics', async () => {
@@ -35,7 +35,7 @@ describe('home', () => {
     expect(greeting()).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Eyrem, the robot' })).toBeOnTheScreen();
     for (const topic of [/^Gmail/, /^Messages/, /^Notes/, /^Tasks/]) {
-      expect(card(topic)).toBeOnTheScreen();
+      expect(door(topic)).toBeOnTheScreen();
     }
   });
 
@@ -61,9 +61,9 @@ describe('home', () => {
 });
 
 describe('topics', () => {
-  it('goes into a card and back', async () => {
+  it('goes into a topic and back', async () => {
     await renderRouter(APP);
-    await fireEvent.press(card(/^Tasks/));
+    await fireEvent.press(door(/^Tasks/));
     await wait(600);
 
     expect(screen).toHavePathname('/tasks');
@@ -73,10 +73,10 @@ describe('topics', () => {
     expect(screen).toHavePathname('/');
   });
 
-  it('opens a card once when it is tapped twice', async () => {
+  it('opens a topic once when it is tapped twice', async () => {
     await renderRouter(APP);
-    await fireEvent.press(card(/^Notes/));
-    await fireEvent.press(card(/^Tasks/));
+    await fireEvent.press(door(/^Notes/));
+    await fireEvent.press(door(/^Tasks/));
     await wait(600);
     expect(screen).toHavePathname('/notes');
 

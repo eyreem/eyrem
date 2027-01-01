@@ -13,10 +13,10 @@ export default function TopicScreen() {
   const { palette } = useLook();
 
   if (!isTopicId(topic)) return <GoHome />;
-  const { name, intro, pose } = TOPICS[topic];
+  const { name, blurb, pose } = TOPICS[topic];
 
   return (
-    <TopicPage title={name} subtitle={intro} pose={pose}>
+    <TopicPage title={name} subtitle={blurb} pose={pose}>
       <View style={[styles.note, { borderColor: palette.line }]}>
         <Text variant="heading">I’m still learning this one.</Text>
         <Text color="soft">There is nothing to use here yet. It comes in a next version.</Text>

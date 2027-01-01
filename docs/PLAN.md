@@ -8,13 +8,13 @@ How to read the labels: **[V]** was checked in an official source on that date (
 
 ## 1. The product
 
-A personal assistant on the phone. A golden robot, Eyrem, keeps tasks, notes and reminders, reads Gmail, and turns what it finds into suggestions. The person works by tapping cards or by talking to it.
+A personal assistant on the phone. A small robot, Eyrem, keeps tasks, notes and reminders, reads Gmail, and turns what it finds into suggestions. The person works by tapping or by talking to it.
 
 The second goal is learning AI and mobile development, so each step must stay small enough to understand.
 
 ### In version 1
 
-- Home with the living robot and four cards, in three looks: Daylight, Midnight and Mulberry.
+- Home with the living robot and four topics, in three looks: Daylight, Midnight and Mulberry.
 - Tasks, reminders, notes, activity log with undo. All of these work with no internet.
 - Chat with Eyrem, in the language the person writes in, including Darija in Latin letters.
 - Gmail, read only: short summaries, suggested tasks, reply drafts kept in the app.
@@ -320,8 +320,8 @@ mobile-app/
 │   │   ├── activity/
 │   │   ├── chat/
 │   │   └── gmail/
-│   ├── robot/           drawing, moods, movement
-│   ├── design/          colours, fonts, spacing, shared buttons and cards
+│   ├── robot/           drawing, poses, moods, movement
+│   ├── design/          colours, fonts, spacing, shared buttons
 │   ├── db/              opening the database, migrations
 │   └── contract/        shape of the messages between app and server
 ├── server/              two routes: health, chat
@@ -344,7 +344,7 @@ One feature at a time. Each one ends with something usable on the phone, a repor
 | # | Feature | Needs | It is done when |
 |---|---|---|---|
 | 0 | **Foundation.** Empty app, Git, quality checks in one command | none | It opens on the real phone. `npm run check` passes, and fails when an error is added on purpose |
-| 1 | **Home and Eyrem.** Design system, robot, four cards, zoom, three looks | 0 | Matches Figma from 320 to 430 px. Smooth on the real phone. Calm with reduced motion. Readable with large text and a screen reader |
+| 1 | **Home and Eyrem.** Design system, robot, four topics, zoom, three looks | 0 | Matches the design from 320 to 430 px. Smooth on the real phone. Calm with reduced motion. Readable with large text and a screen reader |
 | 2 | **Tasks.** Add, finish, move, edit, remove, undo | 0 | Works in airplane mode and after a restart. BR1 to BR4 tested. A double tap creates one task |
 | 3 | **Reminders.** | 2 | Fires with the app closed and after a phone restart. Moving or finishing cancels it. Refused permissions are explained. BR5 to BR8 tested |
 | 4 | **Notes.** Write, search, pin | 0 | Text survives the app being killed while writing |
@@ -356,7 +356,7 @@ One feature at a time. Each one ends with something usable on the phone, a repor
 | 10 | **Morning summary.** | 3 | One notification a day at a chosen hour, correct without internet |
 | 11 | **Release.** Encryption check, export, delete, performance, final security review | all | MASVS review written. Tested on a slow phone with a release build |
 
-The home of feature 1 leaves out two parts of the Figma design, because a button that leads nowhere would be fake: the "Ask Eyrem anything" bar comes with feature 6, the bottom bar when its screens exist (activity in 5, chat in 6).
+The home of feature 1 leaves out two parts of the first design, because a button that leads nowhere would be fake: the "Ask Eyrem anything" bar comes with feature 6, the bottom bar when its screens exist (activity in 5, chat in 6).
 
 Features 1, 2, 4 and 6 depend only on the foundation, so they can be done in any order or dropped alone. Recommended order: as listed, because the robot comes first in the vision and AI is easier to understand once the app has real data to act on.
 
@@ -386,7 +386,8 @@ A check that cannot run is reported with its reason. Commits are small, checked,
 
 - **"Avoid unnecessary animations"**: the moving robot is the product's identity, so it is necessary. It still respects reduced motion and stops in the background.
 - **A calendar of our own**: the usual date picker does not exist in the browser preview and does not follow the three looks. A month of days is small, so the app draws its own. The hours are drawn the same way, in steps of 5 minutes.
-- **Two choices for a day**: Today, or a day from the calendar. A row of shortcuts of different widths moved each time a date was chosen, and filled two lines on a phone. The hour is a bell inside the field, always in the same place. An hour chosen without a day means today.
+- **A page for each day**: the person goes to a day first, in the week or in the calendar, and a new task takes that day. So the form asks for words only, and nothing in it moves. A day that is over cannot get a new task: it goes to today. The hour is a bell inside the field, always in the same place.
+- **Drawn in ink instead of the Figma design**: the first design was tried on the phone, and its golden robot and buttons did not please. Eyrem is now drawn by the app. It follows the three looks, and there is no picture to load.
 - **A special permission for exact alarms**: without it, Android may ring minutes late. The app declares `SCHEDULE_EXACT_ALARM`, which is off until the person allows it, and works without it. It does not use `USE_EXACT_ALARM`, which Google Play keeps for alarm clocks and calendars.
 - **No plugin for `expo-notifications`**: its plugin adds the push permission on iOS, and nothing here uses push. It comes back with the notification icon, when the app gets its own icon.
 - **Vulnerable packages**: `react-native-svg` asks for an old `css-select` that has serious known flaws. The app does not use that part, and it is not in the production bundle. `package.json` still replaces it with the fixed version, so the check stays strict. Remove this `overrides` entry when the library updates by itself.
