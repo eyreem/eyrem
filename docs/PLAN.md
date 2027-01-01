@@ -60,7 +60,7 @@ The inner screens are still green in Figma. They will use the colours of the app
 
 **Tasks**
 
-- BR1. A task has a title of 1 to 200 characters. The date is optional. The time comes with reminders, in feature 3, and needs a date.
+- BR1. A task has a title of 1 to 200 characters. The date is optional. The time is optional too, and needs a date.
 - BR2. States: `open` to `done`, `done` back to `open`. Both can be removed. Nothing else is allowed. A done task stays in the list as a history, with the day it was finished, until the person removes it.
 - BR3. An open task from an earlier day is shown as late. It is never moved or closed silently.
 - BR4. Every change can be undone until the same item changes again.
@@ -101,7 +101,7 @@ The inner screens are still green in Figma. They will use the colours of the app
 | R1 | Google limits who may read Gmail | The Gmail read permission is "restricted". A public app needs verification and a security assessment (CASA). An app in **Personal mode**, usable only by its creator's account, needs no verification and shows no warning [V] | Version 1 uses Personal mode. This cannot be changed later: going public means a new Google project [V], and maybe a yearly paid assessment (section 2) |
 | R2 | New Google rules for AI, from **1 February 2027** | If an AI model drives the access, or data is fetched to be read by a model, the app must use Google's MCP servers, not the plain Gmail API [V] | Gmail goes through Google's Gmail MCP server from day one |
 | R3 | Calling that MCP server from a phone | Google lists Android and iOS clients for personal setups [V]. Nobody has tried it here | Feature 8 starts with a small test. If it fails, the server relays the call with a short-lived token |
-| R4 | Reminders late or missing | Android 14+ refuses exact alarms by default, then notifications arrive at an approximate time [V]. iOS reportedly keeps at most 64 pending notifications per app (Apple's forum, page could not be opened, to confirm in feature 3) | Explain and ask for the permission, show the real state in settings, schedule only the next 50 and refill when the app opens |
+| R4 | Reminders late or missing | Android 14+ refuses exact alarms by default, then notifications arrive at an approximate time [V]. iOS reportedly keeps at most 64 pending notifications per app (Apple's forum, page could not be opened, to confirm in feature 3) | Explain and ask for the permission, show the real state above the tasks, schedule only the next 50 and refill when the app opens |
 | R5 | "Check Gmail every hour" is impossible to guarantee | The system decides when background work runs. On iOS, swiping the app away stops it [V] | Promise "when you open the app, and sometimes before". No fixed hour |
 | R6 | Expo is changing version | SDK 58 is the stable version. SDK 59 is expected in early January 2027, and the store version of Expo Go will follow it [V] | Started on SDK 58. Move to 59 when it is stable, in its own commit |
 | R7 | Long chats use up the free allowance | Each message sends the whole conversation again | History only grows, it is never edited. A new conversation starts each day or after 40 messages |
@@ -136,7 +136,7 @@ Standard followed: OWASP MASVS. Its eight groups are storage, crypto, auth, netw
 | The AI sends wrong or dangerous data | Every tool input is checked against a schema and the business rules before anything is saved | App |
 | Gmail token stolen | It stays on the phone, in secure storage. Read-only permission. Never sent to our server or written in logs | App |
 | Phone stolen or backup copied | System backup of the database is off. The database is encrypted (SQLCipher) before Gmail arrives, with its key in secure storage | App |
-| Private text on the lock screen | Emails are never quoted in a notification. A setting hides task titles too | App |
+| Private text on the lock screen | Emails are never quoted in a notification. Reminders are marked private, so the phone's own setting for the lock screen hides task titles too | App |
 | Private text in logs | The server logs only time, duration, status and token counts | Server |
 | A secret pushed to Git (this repository is public) | `.env` files ignored, only `.env.example` committed, secret scan before each push, GitHub secret scanning | Repository |
 | A malicious package | Few dependencies, lockfile, `npm audit`, each addition justified | Repository |
@@ -247,7 +247,6 @@ On the phone. Dates are stored as local day and time because of BR7. Moments in 
 
 ```sql
 -- `tasks` and `activity` exist: see DATA_MODEL.md. Later features add columns to them:
---   feature 3: tasks.due_time, which needs a date
 --   feature 7: tasks.source, activity.actor, and activity.tool_use_id, which blocks the same AI action twice
 
 CREATE TABLE notes (
@@ -286,7 +285,6 @@ CREATE TABLE drafts (
 ```
 
 - Full email text is never saved. It is read, summarised and dropped.
-- There is no reminders table. A reminder is a task's date and time, and its notification is named after the task id, so nothing can disagree.
 - Migrations: numbered, only forward, run at start inside a transaction with SQLite's `user_version`. Each one is tested against a database from the previous version.
 - The choice of look is saved with the small key and value storage that comes with `expo-sqlite`, in its own file. It must be known before the first image, and it is not personal data. Settings that act on tasks or reminders go in a `settings` table. Tokens and keys go in secure storage, never here.
 
@@ -317,8 +315,7 @@ mobile-app/
 ├── src/
 │   ├── app/             screens and navigation only
 │   ├── features/
-│   │   ├── tasks/       rules, database access, hook, components
-│   │   ├── reminders/
+│   │   ├── tasks/       rules, database access, hooks, components, reminders
 │   │   ├── notes/
 │   │   ├── activity/
 │   │   ├── chat/
@@ -388,7 +385,9 @@ A check that cannot run is reported with its reason. Commits are small, checked,
 ## 12. Where the rules needed a decision
 
 - **"Avoid unnecessary animations"**: the moving robot is the product's identity, so it is necessary. It still respects reduced motion and stops in the background.
-- **A calendar of our own**: the usual date picker does not exist in the browser preview and does not follow the three looks. A month of days is small, so the app draws its own.
+- **A calendar of our own**: the usual date picker does not exist in the browser preview and does not follow the three looks. A month of days is small, so the app draws its own. The hours are drawn the same way, in steps of 5 minutes.
+- **A special permission for exact alarms**: without it, Android may ring minutes late. The app declares `SCHEDULE_EXACT_ALARM`, which is off until the person allows it, and works without it. It does not use `USE_EXACT_ALARM`, which Google Play keeps for alarm clocks and calendars.
+- **No plugin for `expo-notifications`**: its plugin adds the push permission on iOS, and nothing here uses push. It comes back with the notification icon, when the app gets its own icon.
 - **Vulnerable packages**: `react-native-svg` asks for an old `css-select` that has serious known flaws. The app does not use that part, and it is not in the production bundle. `package.json` still replaces it with the fixed version, so the check stays strict. Remove this `overrides` entry when the library updates by itself.
 - **Nine documents** against "no useless files": see section 9.
 - **"Critical rules on the backend"**: the server enforces access, cost and limits. Task rules live on the phone because the data does. If sync is added, they must also be enforced on the server.

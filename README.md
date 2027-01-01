@@ -2,7 +2,7 @@
 
 A personal assistant for Android. The goal: a small golden robot that keeps tasks, notes and reminders, reads Gmail, and works by conversation, including in Darija written with Latin letters.
 
-**Status: early work.** Today the home and the tasks work. The three other cards lead to screens that are still empty. The rest is built one feature at a time, in the order given by the [plan](docs/PLAN.md).
+**Status: early work.** Today the home, the tasks and their reminders work. The three other cards lead to screens that are still empty. The rest is built one feature at a time, in the order given by the [plan](docs/PLAN.md).
 
 ## Run it on a phone
 
@@ -21,7 +21,7 @@ Open Expo Go and scan the QR code shown in the terminal. The phone and the compu
 npm run web
 ```
 
-It opens http://localhost:8081. This is only a quick preview on the computer: the app is made for Android, so a feature counts as working once it is tested on a phone. Open it on the computer itself: a phone's browser refuses the database, because the address is not `https`. On a phone, use Expo Go.
+It opens http://localhost:8081. This is only a quick preview on the computer: the app is made for Android, so a feature counts as working once it is tested on a phone. Reminders never ring in the browser. Open it on the computer itself: a phone's browser refuses the database, because the address is not `https`. On a phone, use Expo Go.
 
 ## Check it
 

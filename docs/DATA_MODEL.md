@@ -13,6 +13,7 @@ The tables are created in [migrations.ts](../src/db/migrations.ts). This page sa
 | `id` | 128 random bits. Two phones could never choose the same one, so sharing stays possible later |
 | `title` | 1 to 200 characters |
 | `due_date` | A day on the calendar, `2027-01-04`, or nothing. It has no hour and no time zone, so it does not move when the phone travels |
+| `due_time` | The hour to ring, `09:05`, or nothing. Only with a day. It is read on the clock of the phone, so 9:05 stays 9:05 in another country |
 | `created_at`, `completed_at`, `deleted_at` | Moments, in UTC. A task is done when `completed_at` is set, and removed when `deleted_at` is set. There is no separate state, so nothing can disagree |
 
 **`activity`**: one line for each change, in order.
@@ -23,7 +24,7 @@ The tables are created in [migrations.ts](../src/db/migrations.ts). This page sa
 | `before_json` | The item as it was. Empty when it was just added. This is what Undo puts back |
 | `undone_at` | Set when the change was undone |
 
-The database itself refuses an empty title, a title that is too long, and a day that does not exist, even if the app forgets to check.
+The database itself refuses an empty title, a title that is too long, a day or an hour that does not exist, and an hour without a day, even if the app forgets to check.
 
 ## Rules
 
@@ -33,6 +34,15 @@ The database itself refuses an empty title, a title that is too long, and a day 
 - **Erasing.** A removed task is kept 30 days, then erased for good with its lines in `activity`, because they hold its words too. This is done each time the tasks are opened.
 - **Migrations** only go forward. One that was published is never edited: a change is a new step at the end. An app older than its database refuses to open it, so it cannot damage it.
 
+## Reminders
+
+There is no table for them. A reminder is the day and the hour of an open task, and its notification carries the `id` of the task. [notifications.ts](../src/features/tasks/notifications.ts) compares the tasks with the notifications waiting in the phone, and corrects the phone:
+
+- after each change of a task,
+- when the app starts, and each time the person comes back to it. This repairs what a crash or another time zone left behind.
+
+The phone keeps the 50 nearest ones. The others are added on a later opening.
+
 ## Not there yet
 
-The hour of a task comes with reminders, the author of a change with the chat, and the tables for notes, chat and Gmail with their features. The [plan](PLAN.md) describes them.
+The author of a change with the chat, and the tables for notes, chat and Gmail with their features. The [plan](PLAN.md) describes them.
