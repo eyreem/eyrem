@@ -6,6 +6,7 @@ import { useLook } from '@/design/look';
 import { Text } from '@/design/Text';
 
 import { addMonths, longLabel, monthLabel, monthOf, weeksOf, type Day } from './day';
+import { PickerNumber } from './PickerNumber';
 
 const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
@@ -64,29 +65,16 @@ export function DayPicker({ chosen, today, onChoose, onClose }: Props) {
             <View key={index} style={styles.week}>
               {week.map((day, place) =>
                 day ? (
-                  <Pressable
+                  <PickerNumber
                     key={day}
-                    accessibilityRole="button"
-                    accessibilityLabel={longLabel(day)}
-                    aria-selected={day === chosen}
+                    label={String(Number(day.slice(-2)))}
+                    spoken={longLabel(day)}
                     disabled={day < today}
+                    chosen={day === chosen}
+                    marked={day === today}
                     onPress={() => onChoose(day)}
-                    style={[
-                      styles.place,
-                      styles.day,
-                      day === today && { borderColor: palette.edge },
-                      day === chosen && { backgroundColor: palette.accent },
-                      day < today && styles.over,
-                    ]}
-                  >
-                    <Text
-                      variant="strong"
-                      maxFontSizeMultiplier={1.4}
-                      style={day === chosen && { color: palette.onAccent }}
-                    >
-                      {Number(day.slice(-2))}
-                    </Text>
-                  </Pressable>
+                    style={styles.place}
+                  />
                 ) : (
                   <View key={place} style={styles.place} />
                 ),
@@ -112,6 +100,4 @@ const styles = StyleSheet.create({
   noButton: { width: 48 },
   week: { flexDirection: 'row' },
   place: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  day: { borderWidth: 1, borderColor: 'transparent', borderRadius: 14 },
-  over: { opacity: 0.4 },
 });

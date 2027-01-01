@@ -29,6 +29,19 @@ it('keeps a new task after a restart', async () => {
   await waitFor(() => expect(checkbox('Call Omar')).toBeOnTheScreen());
 });
 
+it('shows which day is chosen, one at most', async () => {
+  await open();
+  await fireEvent.press(button('Today'));
+  expect(button('Today')).toBeSelected();
+
+  await fireEvent.press(button('Tomorrow'));
+  expect(button('Today')).not.toBeSelected();
+  expect(button('Tomorrow')).toBeSelected();
+
+  await fireEvent.press(button('Tomorrow'));
+  expect(button('Tomorrow')).not.toBeSelected();
+});
+
 it('adds once when the button is tapped twice', async () => {
   await open();
   await fireEvent.changeText(input(), 'Call Omar');

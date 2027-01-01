@@ -5,6 +5,7 @@ import { Button } from '@/design/Button';
 import { useLook } from '@/design/look';
 import { Text } from '@/design/Text';
 
+import { PickerNumber } from './PickerNumber';
 import { HOURS, MINUTES, type Time } from './time';
 
 type Props = {
@@ -42,27 +43,16 @@ export function TimePicker({ isPossible, onChoose, onClose }: Props) {
             {hour && <Button label="Other hour" onPress={() => setHour(null)} />}
           </View>
           <View style={styles.choices}>
-            {choices.map(({ label, time }) => {
-              const possible = isPossible(time);
-              return (
-                <Pressable
-                  key={label}
-                  accessibilityRole="button"
-                  accessibilityLabel={hour ? label : `${label} o’clock`}
-                  disabled={!possible}
-                  onPress={() => (hour ? onChoose(time) : setHour(label))}
-                  style={[
-                    styles.choice,
-                    { width: hour ? '33.33%' : '16.66%' },
-                    !possible && styles.over,
-                  ]}
-                >
-                  <Text variant="strong" maxFontSizeMultiplier={1.4}>
-                    {label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {choices.map(({ label, time }) => (
+              <PickerNumber
+                key={label}
+                label={label}
+                spoken={hour ? label : `${label} o’clock`}
+                disabled={!isPossible(time)}
+                onPress={() => (hour ? onChoose(time) : setHour(label))}
+                style={{ width: hour ? '33.33%' : '16.66%' }}
+              />
+            ))}
           </View>
         </View>
       </View>
@@ -82,7 +72,5 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     paddingLeft: 16,
   },
-  choices: { flexDirection: 'row', flexWrap: 'wrap' },
-  choice: { minHeight: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 14 },
-  over: { opacity: 0.4 },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 4 },
 });

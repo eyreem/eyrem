@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/design/Icon';
 import { useLook } from '@/design/look';
+import { FACE, LIGHT } from '@/design/material';
 import { Text } from '@/design/Text';
 import { useRobot } from '@/robot/RobotProvider';
 
@@ -11,6 +12,7 @@ import { greeting } from './greeting';
 export function Intro() {
   const { palette } = useLook();
   const { crazy, toggleCrazy, play } = useRobot();
+  const color = crazy ? LIGHT : palette.accent;
   const { title, subtitle } = greeting(play, crazy);
 
   return (
@@ -22,14 +24,12 @@ export function Intro() {
         hitSlop={8}
         style={[
           styles.crazy,
-          {
-            backgroundColor: crazy ? palette.accent : palette.tint,
-            borderColor: palette.tintEdge,
-          },
+          { backgroundColor: palette.tint, borderColor: palette.tint },
+          crazy && FACE,
         ]}
       >
-        <Icon name="spark" color={crazy ? palette.onAccent : palette.accent} size={12} filled />
-        <Text variant="label" style={{ color: crazy ? palette.onAccent : palette.accent }}>
+        <Icon name="spark" color={color} size={12} filled />
+        <Text variant="label" style={{ color }}>
           Crazy mode
         </Text>
       </Pressable>
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 7,
     paddingHorizontal: 13,
-    borderWidth: 1,
+    borderWidth: 2,
     borderRadius: 16,
   },
   line: { textAlign: 'center' },

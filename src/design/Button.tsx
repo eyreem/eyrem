@@ -1,45 +1,55 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
+import { Eyes } from './Eyes';
 import { useLook } from './look';
+import { FACE, LIGHT } from './material';
+import { SoftPressable } from './SoftPressable';
 import { Text } from './Text';
+import { WakingFace } from './WakingFace';
 
 type Props = {
   label: string;
   onPress: () => void;
-  /** For a choice among others: true for the chosen one. */
+  /** For a choice among others: true for the chosen one. Only a choice has a face. */
   selected?: boolean;
+  /** `radio` when exactly one of the choices is always chosen. */
+  role?: 'button' | 'radio';
 };
 
-/** A button made of words. */
-export function Button({ label, onPress, selected }: Props) {
+/** A button made of words. A choice is a small robot, asleep until it is chosen. */
+export function Button({ label, onPress, selected, role = 'button' }: Props) {
   const { palette } = useLook();
+  const state = role === 'radio' ? { 'aria-checked': selected } : { 'aria-selected': selected };
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      aria-selected={selected}
+    <SoftPressable
+      role={role}
+      {...state}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={[
         styles.button,
-        {
-          backgroundColor: selected ? palette.tint : palette.surface,
-          borderColor: pressed || selected ? palette.edge : palette.line,
-        },
+        { backgroundColor: palette.tint, borderColor: palette.tint },
+        selected && FACE,
       ]}
     >
-      <Text variant="strong" color={selected ? 'accent' : 'text'}>
+      {selected === false && <Eyes open={false} />}
+      {selected && <WakingFace />}
+      <Text variant="strong" style={[styles.label, selected && { color: LIGHT }]}>
         {label}
       </Text>
-    </Pressable>
+    </SoftPressable>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
     minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-    borderWidth: 1,
-    borderRadius: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 14,
+    borderWidth: 2,
+    borderRadius: 24,
   },
+  label: { flexShrink: 1 },
 });

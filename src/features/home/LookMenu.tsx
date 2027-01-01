@@ -2,10 +2,9 @@ import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon } from '@/design/Icon';
+import { Button } from '@/design/Button';
 import { IconButton } from '@/design/IconButton';
 import { LOOKS, useLook, type Look } from '@/design/look';
-import { Text } from '@/design/Text';
 
 import { HEADER_HEIGHT } from './layout';
 
@@ -36,21 +35,16 @@ export function LookMenu({ right }: { right: number }) {
           ]}
         >
           {CHOICES.map(([choice, name]) => (
-            <Pressable
+            <Button
               key={choice}
               role="radio"
-              aria-checked={choice === look}
+              label={name}
+              selected={choice === look}
               onPress={() => {
                 setLook(choice);
                 close();
               }}
-              style={[styles.choice, choice === look && { backgroundColor: palette.tint }]}
-            >
-              <Text variant="strong" color={choice === look ? 'accent' : 'text'}>
-                {name}
-              </Text>
-              {choice === look && <Icon name="tick" color={palette.accent} />}
-            </Pressable>
+            />
           ))}
         </View>
       </Modal>
@@ -60,14 +54,12 @@ export function LookMenu({ right }: { right: number }) {
 
 const styles = StyleSheet.create({
   outside: { ...StyleSheet.absoluteFill },
-  menu: { position: 'absolute', padding: 6, borderWidth: 1, borderRadius: 18, elevation: 8 },
-  choice: {
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 16,
-    paddingHorizontal: 16,
-    borderRadius: 12,
+  menu: {
+    position: 'absolute',
+    gap: 8,
+    padding: 14,
+    borderWidth: 1,
+    borderRadius: 34,
+    elevation: 8,
   },
 });

@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
+import { HAPPY_EYE } from '@/design/Eyes';
 import { GLOW, LIGHT } from '@/design/material';
 import { blink, BLINK_MS, useLoop } from '@/design/motion';
 
@@ -12,8 +13,6 @@ const SIZE = 180;
 const VIEW_BOX = `${-SIZE / 2} ${-SIZE / 2} ${SIZE} ${SIZE}`;
 
 const SPIN_MS = 1400;
-
-const HAPPY_EYE = 'M-64 30C-52-18-26-34 0-34s52 16 64 64C46 2 24-10 0-10s-46 12-64 40z';
 
 type Props = { side: 'left' | 'right'; unit: number; mood: Mood };
 

@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Icon } from '@/design/Icon';
+import { Eyes } from '@/design/Eyes';
 import { useLook } from '@/design/look';
+import { FACE } from '@/design/material';
 import { Text } from '@/design/Text';
 
 import { dayLabel, dayOf, type Day } from './day';
@@ -33,14 +34,8 @@ export function TaskRow({ task, today, showDay, onToggle, onOpen }: Props) {
         onPress={onToggle}
         style={styles.check}
       >
-        <View
-          style={[
-            styles.circle,
-            { borderColor: done ? palette.accent : palette.edge },
-            done && { backgroundColor: palette.accent },
-          ]}
-        >
-          {done && <Icon name="tick" color={palette.onAccent} size={16} />}
+        <View style={[styles.circle, { borderColor: palette.edge }, done && FACE]}>
+          {done && <Eyes open width={18} />}
         </View>
       </Pressable>
       <Pressable
@@ -72,12 +67,12 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', borderWidth: 1, borderRadius: 16 },
   check: { width: 52, minHeight: 52, alignItems: 'center', justifyContent: 'center' },
   circle: {
-    width: 24,
-    height: 24,
+    width: 28,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderRadius: 12,
+    borderRadius: 14,
   },
   words: { flex: 1, minHeight: 52, justifyContent: 'center', paddingVertical: 8, paddingRight: 16 },
   done: { textDecorationLine: 'line-through' },

@@ -1,37 +1,26 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { Icon, type IconName } from './Icon';
 import { useLook } from './look';
+import { SoftPressable } from './SoftPressable';
 
 /** The smallest size a finger can hit without effort, from Android's own guidelines. */
 const TOUCH_TARGET = 48;
 
-type Props = {
-  icon: IconName;
-  label: string;
-  onPress: () => void;
-  /** The one action the screen is for. */
-  main?: boolean;
-};
+type Props = { icon: IconName; label: string; onPress: () => void };
 
-export function IconButton({ icon, label, onPress, main = false }: Props) {
+export function IconButton({ icon, label, onPress }: Props) {
   const { palette } = useLook();
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
+    <SoftPressable
+      role="button"
+      aria-label={label}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        {
-          backgroundColor: main ? palette.accent : palette.surface,
-          borderColor: pressed ? palette.edge : main ? palette.accent : palette.line,
-        },
-      ]}
+      style={[styles.button, { backgroundColor: palette.tint }]}
     >
-      <Icon name={icon} color={main ? palette.onAccent : palette.soft} />
-    </Pressable>
+      <Icon name={icon} color={palette.text} />
+    </SoftPressable>
   );
 }
 
@@ -41,7 +30,6 @@ const styles = StyleSheet.create({
     height: TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: TOUCH_TARGET / 2,
   },
 });

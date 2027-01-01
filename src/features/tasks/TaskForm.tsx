@@ -4,6 +4,7 @@ import { Keyboard, StyleSheet, TextInput, View } from 'react-native';
 import { Button } from '@/design/Button';
 import { IconButton } from '@/design/IconButton';
 import { useLook } from '@/design/look';
+import { MainButton } from '@/design/MainButton';
 import { FONTS, Text } from '@/design/Text';
 
 import { addDays, dayLabel, type Day } from './day';
@@ -27,6 +28,7 @@ export function TaskForm({ today, onSave, editing }: Props) {
   const [dueDate, setDueDate] = useState(editing?.task.dueDate ?? null);
   const [dueTime, setDueTime] = useState(editing?.task.dueTime ?? null);
   const [picking, setPicking] = useState<'day' | 'hour' | null>(null);
+  const [saves, setSaves] = useState(0);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
 
   // Android's back button hides the keyboard but leaves the field focused, and React Native does
@@ -48,6 +50,7 @@ export function TaskForm({ today, onSave, editing }: Props) {
     if (await onSave({ title, dueDate, dueTime })) {
       setText('');
       chooseDay(null);
+      setSaves((count) => count + 1);
     }
   }
 
@@ -92,11 +95,11 @@ export function TaskForm({ today, onSave, editing }: Props) {
             { backgroundColor: palette.surface, borderColor: palette.edge, color: palette.text },
           ]}
         />
-        <IconButton
-          main
+        <MainButton
           icon={editing ? 'tick' : 'plus'}
           label={editing ? 'Save the task' : 'Add the task'}
           onPress={save}
+          successes={saves}
         />
       </View>
       <View style={styles.days}>
@@ -151,9 +154,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: 24,
     fontFamily: 'Inter_400Regular' satisfies keyof typeof FONTS,
     fontSize: 16,
   },
-  days: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  // Wide enough for the ears of two neighbours.
+  days: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 8 },
 });

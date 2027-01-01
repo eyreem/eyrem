@@ -37,10 +37,10 @@ const styles = StyleSheet.create({
     gap: 12,
     marginBottom: 8,
     paddingVertical: 6,
-    paddingLeft: 16,
+    paddingLeft: 20,
     paddingRight: 6,
     borderWidth: 1,
-    borderRadius: 18,
+    borderRadius: 30,
   },
   words: { flex: 1 },
 });

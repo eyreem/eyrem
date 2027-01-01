@@ -111,6 +111,8 @@ describe('look', () => {
     await unmount();
     await renderRouter(APP);
     expect(greeting()).toHaveStyle({ color });
+    await fireEvent.press(screen.getByRole('button', { name: 'Change the colours' }));
+    expect(screen.getByRole('radio', { checked: true, name })).toBeOnTheScreen();
   });
 
   it('ignores a saved value it does not know', async () => {
