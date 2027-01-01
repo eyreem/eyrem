@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useLook } from '@/design/look';
 import { Text } from '@/design/Text';
-import { GoHome } from '@/features/home/GoHome';
+import { GoBack } from '@/features/home/GoBack';
 import { TopicPage } from '@/features/home/TopicPage';
 import { isTopicId, TOPICS } from '@/features/home/topics';
 
@@ -12,7 +12,7 @@ export default function TopicScreen() {
   const { topic } = useLocalSearchParams();
   const { palette } = useLook();
 
-  if (!isTopicId(topic)) return <GoHome />;
+  if (!isTopicId(topic)) return <GoBack to="/" />;
   const { name, blurb, pose } = TOPICS[topic];
 
   return (

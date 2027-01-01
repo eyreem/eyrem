@@ -5,8 +5,9 @@ import Animated, { LinearTransition } from 'react-native-reanimated';
 import { useLook } from '@/design/look';
 import { Text } from '@/design/Text';
 
-import type { Day } from './day';
-import { FreeDay } from './FreeDay';
+import { shortLabel, type Day } from './day';
+import type { Plan } from './plans/plan';
+import { Rest } from './Rest';
 import { pageOf, type Row, type Section, type Task } from './task';
 import { TaskRow } from './TaskRow';
 
@@ -16,23 +17,32 @@ const NAMES: Record<Section, string> = {
   completed: 'Completed',
 };
 
+/** Why nothing is left to do on a day. */
+const FREE: Record<Extract<Row, { kind: 'free' }>['why'], { title: string; more?: string }> = {
+  new: { title: 'Nothing to do yet', more: 'Write the first task below: I’ll keep it here.' },
+  finished: { title: 'All done' },
+  empty: { title: 'Nothing planned' },
+};
+
 type Props = {
   tasks: Task[];
+  plans: Plan[];
   day: Day;
   today: Day;
-  header: ReactElement | undefined;
+  header: ReactElement;
   onToggle: (task: Task) => void;
   onOpen: (task: Task) => void;
 };
 
 /** The page of one day: what is left to do, then what is done. */
-export function TaskList({ tasks, day, today, header, onToggle, onOpen }: Props) {
+export function TaskList({ tasks, plans, day, today, header, onToggle, onOpen }: Props) {
   const { palette } = useLook();
+  const planNames = new Map(plans.map(({ id, title }) => [id, title]));
 
   function renderRow({ item, index }: { item: Row; index: number }) {
     switch (item.kind) {
       case 'free':
-        return <FreeDay why={item.why} />;
+        return <Rest {...FREE[item.why]} />;
       case 'heading':
         return (
           <Text
@@ -43,17 +53,23 @@ export function TaskList({ tasks, day, today, header, onToggle, onOpen }: Props)
             {NAMES[item.section]}
           </Text>
         );
-      case 'task':
+      case 'task': {
+        const { task, first } = item;
+        // A late task on the page of today says its day. Otherwise the page already does.
+        const late = !task.completedAt && task.dueDate !== null && task.dueDate < day;
+        const when = late && task.dueDate ? shortLabel(task.dueDate, today) : task.dueTime;
         return (
           <TaskRow
-            task={item.task}
-            day={day}
-            today={today}
-            first={item.first}
-            onToggle={() => onToggle(item.task)}
-            onOpen={() => onOpen(item.task)}
+            task={task}
+            when={task.completedAt ? null : when}
+            late={late}
+            plan={task.planId ? planNames.get(task.planId) : undefined}
+            first={first}
+            onToggle={() => onToggle(task)}
+            onOpen={() => onOpen(task)}
           />
         );
+      }
     }
   }
 

@@ -1,61 +1,44 @@
-import { useEffect, useState } from 'react';
-import { BackHandler, Keyboard, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useState } from 'react';
 
-import { Button } from '@/design/Button';
 import { IconButton } from '@/design/IconButton';
-import { Text } from '@/design/Text';
 import { TopicPage } from '@/features/home/TopicPage';
 import { TOPICS } from '@/features/home/topics';
-import { dateLine, dayName, type Day } from '@/features/tasks/day';
+import { dateLine, dayName, shortLabel, type Day } from '@/features/tasks/day';
 import { DayPicker } from '@/features/tasks/DayPicker';
-import { NoticeBar } from '@/features/tasks/NoticeBar';
+import { Foot } from '@/features/tasks/Foot';
+import { NotOpen } from '@/features/tasks/NotOpen';
 import { RingingNote } from '@/features/tasks/RingingNote';
 import type { Task, TaskDraft } from '@/features/tasks/task';
 import { TaskForm } from '@/features/tasks/TaskForm';
 import { TaskList } from '@/features/tasks/TaskList';
-import { useRinging } from '@/features/tasks/useReminders';
 import { useTasks } from '@/features/tasks/TasksProvider';
+import { useEditing } from '@/features/tasks/useEditing';
+import { useRinging } from '@/features/tasks/useReminders';
 import { useToday } from '@/features/tasks/useToday';
+import { useToggle } from '@/features/tasks/useToggle';
 import { WeekStrip } from '@/features/tasks/WeekStrip';
-import { useRobot } from '@/robot/RobotProvider';
 
 export default function TasksScreen() {
-  const { playWith } = useRobot();
-  const insets = useSafeAreaInsets();
   const today = useToday();
-  const { saved, notice, retry, add, edit, finish, reopen, remove, undo } = useTasks();
+  const { saved, add, edit, remove } = useTasks();
+  const toggle = useToggle();
   const { ringing, ask, repair } = useRinging();
-  const [editing, setEditing] = useState<Task | null>(null);
+  const [editing, setEditing] = useEditing<Task>();
   // Null follows today, also past midnight.
   const [picked, setPicked] = useState<Day | null>(null);
   const [picking, setPicking] = useState(false);
   const day = picked ?? today;
-
-  // While a task is being changed, Android's back button leaves the change, not the screen.
-  useEffect(() => {
-    if (!editing) return;
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      setEditing(null);
-      return true;
-    });
-    return () => back.remove();
-  }, [editing]);
+  // Nothing new can be done on a day that is over, so it is for today.
+  const newDay = day < today ? today : day;
 
   function goTo(next: Day) {
     setPicked(next === today ? null : next);
     setPicking(false);
   }
 
-  async function toggle(task: Task) {
-    Keyboard.dismiss();
-    if (task.completedAt) await reopen(task.id);
-    else if (await finish(task.id)) playWith('cheer');
-  }
-
   async function save(draft: TaskDraft) {
-    const saved = await (editing ? edit(editing, draft) : add(draft));
-    if (!saved) return false;
+    const done = await (editing ? edit(editing, draft) : add(draft));
+    if (!done) return false;
     setEditing(null);
     // The page goes where the task now is. Late tasks and the ones without a day are on today's.
     if (draft.dueDate !== editing?.dueDate) {
@@ -79,22 +62,12 @@ export default function TasksScreen() {
   if (typeof saved === 'string') {
     return (
       <TopicPage {...page}>
-        <View style={styles.message}>
-          {saved === 'loading' ? (
-            <Text color="soft">Opening your tasks…</Text>
-          ) : (
-            <>
-              <Text>Your tasks could not be opened. They are still on this phone.</Text>
-              <Button label="Try again" onPress={retry} />
-            </>
-          )}
-        </View>
+        <NotOpen />
       </TopicPage>
     );
   }
 
-  const { tasks } = saved;
-  const open = tasks.filter((task) => !task.completedAt);
+  const { tasks, plans } = saved;
 
   return (
     <TopicPage
@@ -109,48 +82,47 @@ export default function TasksScreen() {
       {!editing && (
         <WeekStrip
           day={day}
-          busy={new Set(open.flatMap(({ dueDate }) => dueDate ?? []))}
+          busy={new Set(tasks.flatMap((task) => (task.completedAt ? [] : (task.dueDate ?? []))))}
           onChoose={goTo}
         />
       )}
       <TaskList
         tasks={tasks}
+        plans={plans}
         day={day}
         today={today}
-        header={
-          ringing && open.some((task) => task.dueTime) ? (
-            <RingingNote ringing={ringing} onRepair={repair} />
-          ) : undefined
-        }
+        header={<RingingNote tasks={tasks} ringing={ringing} onRepair={repair} />}
         onToggle={toggle}
         onOpen={setEditing}
       />
-      {/* No Undo during a change: it could take away the task that is being changed. */}
-      <NoticeBar notice={editing && typeof notice !== 'string' ? null : notice} onUndo={undo} />
-      <View style={{ paddingBottom: insets.bottom + 12 }}>
+      <Foot at="Tasks" changing={editing !== null}>
         {editing ? (
           <TaskForm
             key={editing.id}
-            day={day}
             today={today}
+            task={editing}
+            place={editing}
+            placeholder="Its words"
             onSave={save}
-            editing={{
-              task: editing,
+            top={{
+              title: 'Change this task',
               onRemove: () => removeEdited(editing),
               onCancel: () => setEditing(null),
             }}
           />
         ) : (
-          <TaskForm key="new" day={day} today={today} onSave={save} />
+          <TaskForm
+            key="new"
+            today={today}
+            place={{ dueDate: newDay, planId: null, part: null }}
+            placeholder={newDay === today ? 'Add a task' : `Add to ${shortLabel(newDay, today)}`}
+            onSave={save}
+          />
         )}
-      </View>
+      </Foot>
       {picking && (
         <DayPicker chosen={day} today={today} onChoose={goTo} onClose={() => setPicking(false)} />
       )}
     </TopicPage>
   );
 }
-
-const styles = StyleSheet.create({
-  message: { alignItems: 'flex-start', gap: 12, paddingHorizontal: 20 },
-});

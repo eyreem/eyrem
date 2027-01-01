@@ -19,6 +19,12 @@ export function progressOf(tasks: Task[]): Progress {
   return { done, total, percent: total === 0 ? 0 : Math.floor((done / total) * 100) };
 }
 
+/** "3 of 6 tasks done". */
+export function sayProgress({ done, total }: Progress): string {
+  if (total === 0) return 'No tasks yet';
+  return `${done} of ${total} ${total === 1 ? 'task' : 'tasks'} done`;
+}
+
 export type PlanProgress = { plan: Plan; progress: Progress };
 
 /** The plans with something left to do, then the finished ones. In each group, the newest first. */

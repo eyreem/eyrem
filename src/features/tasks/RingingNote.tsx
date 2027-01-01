@@ -5,6 +5,7 @@ import { useLook } from '@/design/look';
 import { Text } from '@/design/Text';
 
 import type { Ringing } from './notifications';
+import type { Task } from './task';
 
 const NOTES: Record<Exclude<Ringing, 'on time'>, { words: string; repair?: string }> = {
   off: { words: 'Notifications are off, so I can’t ring for your tasks.', repair: 'Allow' },
@@ -13,10 +14,19 @@ const NOTES: Record<Exclude<Ringing, 'on time'>, { words: string; repair?: strin
   preview: { words: 'I ring on the phone, not in this preview.' },
 };
 
+type Props = {
+  /** The tasks on the screen. */
+  tasks: Task[];
+  /** Null while it is not known. */
+  ringing: Ringing | null;
+  onRepair: () => void;
+};
+
 /** Says the truth when a reminder may not ring, or not on time, and how to repair it. */
-export function RingingNote({ ringing, onRepair }: { ringing: Ringing; onRepair: () => void }) {
+export function RingingNote({ tasks, ringing, onRepair }: Props) {
   const { palette } = useLook();
-  if (ringing === 'on time') return null;
+  if (!ringing || ringing === 'on time') return null;
+  if (!tasks.some((task) => task.dueTime && !task.completedAt)) return null;
   const { words, repair } = NOTES[ringing];
 
   return (

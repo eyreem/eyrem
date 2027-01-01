@@ -2,7 +2,7 @@ import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { openDatabaseAsync } from 'expo-sqlite';
 import { renderRouter, screen } from 'expo-router/testing-library';
-import { BackHandler, Keyboard, TextInput } from 'react-native';
+import { BackHandler, Dimensions, Keyboard, TextInput } from 'react-native';
 
 import { inTransaction } from '@/db/database';
 
@@ -16,6 +16,13 @@ import {
   open,
   write,
 } from '../taskScreen';
+
+/** What the phone says when its keyboard opens or closes. */
+async function keyboard(listen: jest.SpyInstance, happened: string) {
+  await act(async () => {
+    for (const [event, listener] of listen.mock.calls) if (event === happened) listener();
+  });
+}
 
 beforeEach(emptyTasks);
 
@@ -72,13 +79,37 @@ it('lets go of the field when the phone hides the keyboard', async () => {
   const blur = jest.spyOn(TextInput.prototype as { blur: () => void }, 'blur');
   await open();
 
-  const onHide = listen.mock.calls.findLast(([event]) => event === 'keyboardDidHide')?.[1];
   expect(blur).not.toHaveBeenCalled();
-  (onHide as () => void)();
+  await keyboard(listen, 'keyboardDidHide');
   expect(blur).toHaveBeenCalledTimes(1);
 });
 
 describe('the keyboard', () => {
+  it('takes the place of the bar below while it is open', async () => {
+    const listen = jest.spyOn(Keyboard, 'addListener');
+    await open();
+    expect(screen.getByRole('tab', { name: 'Tasks' })).toBeSelected();
+
+    await keyboard(listen, 'keyboardDidShow');
+    expect(screen.queryByRole('tab')).toBeNull();
+    expect(heading('Today')).toBeOnTheScreen();
+    await keyboard(listen, 'keyboardDidHide');
+    expect(screen.getByRole('tab', { name: 'Plans' })).toBeOnTheScreen();
+  });
+
+  it('also takes the place of the title on a short screen', async () => {
+    const window = Dimensions.get('window');
+    Dimensions.set({ window: { ...window, width: 360, height: 640 } });
+    const listen = jest.spyOn(Keyboard, 'addListener');
+    await open();
+    expect(heading('Today')).toBeOnTheScreen();
+
+    await keyboard(listen, 'keyboardDidShow');
+    expect(screen.queryByRole('heading', { name: 'Today' })).toBeNull();
+    expect(input()).toBeOnTheScreen();
+    await act(async () => Dimensions.set({ window }));
+  });
+
   it('closes once the task is added, with the button or with its own Done key', async () => {
     const dismiss = jest.spyOn(Keyboard, 'dismiss');
     await open();

@@ -14,7 +14,7 @@ const WORDS: Record<Action, string> = {
   'task.removed': 'Task removed',
   'plan.added': 'Plan added',
   'plan.renamed': 'Plan renamed',
-  'plan.removed': 'Plan removed. Its tasks are in Tasks.',
+  'plan.removed': 'Plan removed. Its tasks stay.',
 };
 
 const PROBLEMS = {

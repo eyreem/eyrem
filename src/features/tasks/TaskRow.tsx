@@ -4,27 +4,25 @@ import { Icon } from '@/design/Icon';
 import { useLook } from '@/design/look';
 import { Text } from '@/design/Text';
 
-import { shortLabel, type Day } from './day';
 import type { Task } from './task';
 
 type Props = {
   task: Task;
-  /** The day of the page. */
-  day: Day;
-  today: Day;
+  /** Its day or its hour, whichever the page does not say already. */
+  when: string | null;
+  late: boolean;
+  /** The name of its plan, where the page does not say it already. */
+  plan?: string | undefined;
   /** The first of its section has no line above it. */
   first: boolean;
   onToggle: () => void;
   onOpen: () => void;
 };
 
-export function TaskRow({ task, day, today, first, onToggle, onOpen }: Props) {
+export function TaskRow({ task, when, late, plan, first, onToggle, onOpen }: Props) {
   const { palette } = useLook();
-  const { title, dueDate, dueTime } = task;
+  const { title } = task;
   const done = task.completedAt !== null;
-  // A late task on the page of today says its day. Otherwise the page already does.
-  const late = !done && dueDate !== null && dueDate < day;
-  const when = done ? null : late ? shortLabel(dueDate, today) : dueTime;
 
   return (
     <View style={styles.row}>
@@ -47,13 +45,23 @@ export function TaskRow({ task, day, today, first, onToggle, onOpen }: Props) {
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={when ? `Change ${title}, ${when}` : `Change ${title}`}
+        accessibilityLabel={[`Change ${title}`, when, plan].filter(Boolean).join(', ')}
         onPress={onOpen}
         style={[styles.words, !first && { borderTopWidth: 1, borderColor: palette.line }]}
       >
-        <Text color={done ? 'soft' : 'text'} style={[styles.title, done && styles.done]}>
-          {title}
-        </Text>
+        <View style={styles.names}>
+          <Text color={done ? 'soft' : 'text'} style={[styles.title, done && styles.done]}>
+            {title}
+          </Text>
+          {plan && (
+            <View style={styles.plan}>
+              <Icon name="folder" color={palette.soft} size={16} />
+              <Text variant="small" color="soft" numberOfLines={1} style={styles.planName}>
+                {plan}
+              </Text>
+            </View>
+          )}
+        </View>
         {when && (
           <Text variant="strong" color={late ? 'warm' : 'accent'} style={styles.when}>
             {when}
@@ -85,7 +93,10 @@ const styles = StyleSheet.create({
     marginLeft: 4,
     paddingVertical: 8,
   },
-  title: { flex: 1, fontSize: 17 },
+  names: { flex: 1 },
+  title: { fontSize: 17 },
+  plan: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  planName: { flex: 1 },
   done: { textDecorationLine: 'line-through' },
   when: { fontVariant: ['tabular-nums'] },
 });
