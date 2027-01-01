@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LookProvider, useLook, usePhonePalette } from '@/design/look';
 import { FONTS } from '@/design/Text';
+import { useForgetOldDays } from '@/features/chat/useForgetOldDays';
 import { NotesProvider } from '@/features/notes/NotesProvider';
 import { TasksProvider } from '@/features/tasks/TasksProvider';
 import { useReminders } from '@/features/tasks/useReminders';
@@ -40,6 +41,7 @@ export default function RootLayout() {
 function Screens() {
   const { palette } = useLook();
   useReminders();
+  useForgetOldDays();
 
   return (
     <>

@@ -61,6 +61,20 @@ export const MIGRATIONS = [
     deleted_at TEXT
   ) STRICT;
   `,
+  // The chat. A conversation is all the messages of a day, in the order of their ids.
+  `
+  CREATE TABLE messages (
+    id    INTEGER PRIMARY KEY,
+    day   TEXT NOT NULL CHECK (day IS date(day)),
+    at    TEXT NOT NULL,
+    role  TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
+    text  TEXT NOT NULL CHECK (length(text) > 0),
+    ended TEXT CHECK (ended IN ('done', 'cut', 'stopped')),
+    CHECK ((role = 'assistant') = (ended IS NOT NULL))
+  ) STRICT;
+
+  CREATE INDEX messages_day ON messages (day);
+  `,
 ];
 
 /** Brings the database to the last step. Each step is saved whole, or not at all. */

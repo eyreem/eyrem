@@ -4,7 +4,7 @@ import { Button } from '@/design/Button';
 import { Text } from '@/design/Text';
 
 type Props = {
-  what: 'tasks' | 'notes' | 'changes';
+  what: 'tasks' | 'notes' | 'changes' | 'messages';
   state: 'loading' | 'failed';
   onRetry: () => void;
 };

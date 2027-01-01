@@ -12,11 +12,11 @@ type Props = {
   label: string;
   onPress: () => void;
   /** How many times it did its work. A tick shows for a moment each time the number grows. */
-  successes: number;
+  successes?: number;
 };
 
 /** The one action the screen is for. */
-export function MainButton({ icon, label, onPress, successes }: Props) {
+export function MainButton({ icon, label, onPress, successes = 0 }: Props) {
   const { palette } = useLook();
   const justDone = useMomentAfter(successes);
 

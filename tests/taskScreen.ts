@@ -35,7 +35,10 @@ export async function write(title: string) {
 
 export const emptyPhone = () =>
   inTransaction((db) =>
-    db.execAsync('DELETE FROM tasks; DELETE FROM plans; DELETE FROM notes; DELETE FROM activity'),
+    db.execAsync(
+      `DELETE FROM tasks; DELETE FROM plans; DELETE FROM notes; DELETE FROM activity;
+       DELETE FROM messages`,
+    ),
   );
 
 export async function chooseHour(hour: string, minutes: string) {

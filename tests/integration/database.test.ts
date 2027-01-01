@@ -36,6 +36,19 @@ it('refuses a task in a plan that does not exist', async () => {
   await expect(work).rejects.toThrow('FOREIGN KEY');
 });
 
+it.each([
+  ['an empty message', `'2027-01-01', 'user', '', NULL`],
+  ['a day that does not exist', `'2027-02-30', 'user', 'a', NULL`],
+  ['a message from nobody', `'2027-01-01', 'system', 'a', NULL`],
+  ['an answer without an end', `'2027-01-01', 'assistant', 'a', NULL`],
+  ['a question with an end', `'2027-01-01', 'user', 'a', 'done'`],
+])('refuses %s in the chat', async (_what, values) => {
+  const work = inTransaction((db) =>
+    db.execAsync(`INSERT INTO messages (at, day, role, text, ended) VALUES ('now', ${values})`),
+  );
+  await expect(work).rejects.toThrow('CHECK');
+});
+
 it('does one work at a time, even when they start together and one fails', async () => {
   const results = await Promise.allSettled([insert('a'), insert('a'), insert('b')]);
 

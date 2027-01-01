@@ -1,6 +1,6 @@
 # Data model
 
-Everything is in one SQLite file on the phone, `eyrem.db`. Nothing is sent anywhere, and Android's backup is off. The file is protected by the phone's own encryption and by the app's private folder. It has no password of its own.
+Everything is in one SQLite file on the phone, `eyrem.db`, and Android's backup is off. Only the chat is ever sent, as [SECURITY.md](SECURITY.md) says. The file is protected by the phone's own encryption and by the app's private folder. It has no password of its own.
 
 The tables are created in [migrations.ts](../src/db/migrations.ts). This page says why they look like that.
 
@@ -41,9 +41,25 @@ The tables are created in [migrations.ts](../src/db/migrations.ts). This page sa
 | `before_json` | The item as it was. Empty when it was just added. This is what Undo puts back |
 | `undone_at` | Set while the change is undone |
 
-The history on the Activity screen is this table, read again after each change. The name of an item is the one it has now: it is not saved in the line.
+**`messages`**: one line for each message of the chat.
 
-The database itself refuses an empty title or note, one that is too long, a day or an hour that does not exist, an hour without a day, a part without a plan, and a plan that does not exist, even if the app forgets to check.
+| Column | Meaning |
+| --- | --- |
+| `id` | A number that grows, so it also gives the order |
+| `day` | The day of the conversation, where the phone is. An answer has the day of its question, even when it arrives after midnight |
+| `at` | The moment it was saved, in UTC |
+| `role` | `user` for the person, `assistant` for Eyrem |
+| `text` | The words |
+| `ended` | How an answer ended: `done`, `cut` at the longest length, or `stopped` by the person. Nothing for the person's own messages |
+
+- A conversation has no table: it is all the messages of a day. The AI reads only the ones of today.
+- A message of the person is saved before it is sent, and an answer once it has ended. So a conversation that ends with the person is one that waits for its answer: there is no other mark for it.
+- Words that were lost on the way are not saved. They stay on the page until the next question.
+- A message is not a change, so it is not in `activity` and has no Undo.
+
+The history on the Activity screen is the table `activity`, read again after each change. The name of an item is the one it has now: it is not saved in the line.
+
+The database itself refuses an empty title or note, one that is too long, a day or an hour that does not exist, an hour without a day, a part without a plan, a plan that does not exist, an empty message, and an answer without an end, even if the app forgets to check.
 
 ## Rules
 
@@ -52,7 +68,7 @@ The database itself refuses an empty title or note, one that is too long, a day 
 - **Undo** works on the last change of an item, then on the one before, and so on. If the same item changed again since, it is refused. The line stays, marked as undone.
 - **Redo** takes back the last Undo, until the next change. The item as it was before Undo is only kept in memory for that, so it is gone when the app closes.
 - **Writing a note** saves it many times, but it is one line in `activity` from the moment the note is opened. So Undo goes back to before the writing, and not one pause back. Hanging the note ends that change, and the next words start another one.
-- **Erasing.** A change is kept 30 days, then its line is erased, because it holds old words that the person believes are gone. The item stays. A removed task is also kept 30 days, then erased for good with all its lines. A removed note too. A removed plan too: its tasks stay, and the name of their part is erased with it. This is done each time the app starts.
+- **Erasing.** A change is kept 30 days, then its line is erased, because it holds old words that the person believes are gone. The item stays. A removed task is also kept 30 days, then erased for good with all its lines. A removed note too. A removed plan too: its tasks stay, and the name of their part is erased with it. A day of chat is kept 30 days too. This is done each time the app starts.
 - **Migrations** only go forward. One that was published is never edited: a change is a new step at the end. An app older than its database refuses to open it, so it cannot damage it.
 
 ## Reminders
@@ -66,4 +82,4 @@ The phone keeps the 50 nearest ones. The others are added on a later opening.
 
 ## Not there yet
 
-The author of a change with the chat, and the tables for chat and Gmail with their features. The [plan](PLAN.md) describes them.
+The author of a change, which comes when the chat can act, and the tables for Gmail. The [plan](PLAN.md) describes them.

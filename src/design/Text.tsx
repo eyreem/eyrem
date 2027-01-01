@@ -42,6 +42,7 @@ const variants = StyleSheet.create({
     lineHeight: 26,
     letterSpacing: -0.2,
   },
+  spoken: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 18, lineHeight: 27 },
   body: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 16, lineHeight: 22 },
   strong: { fontFamily: 'HankenGrotesk_600SemiBold', fontSize: 16, lineHeight: 22 },
   small: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 14, lineHeight: 19 },

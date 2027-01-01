@@ -4,17 +4,20 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FieldButton } from '@/design/FieldButton';
 import { useLook } from '@/design/look';
 import { useScreenSize } from '@/design/screen';
 import { EyremSays } from '@/features/home/EyremSays';
 import { HangingThing } from '@/features/home/HangingThing';
 import { HomeHeader } from '@/features/home/HomeHeader';
 import {
+  ASK_BOTTOM,
   DRAWING_WIDTH,
   homeLayout,
   RAIL_HEIGHT,
   thingHeight,
   WORDS_BOTTOM,
+  WORDS_SIDE,
   wordsHeight,
 } from '@/features/home/layout';
 import { Rail } from '@/features/home/Rail';
@@ -68,6 +71,19 @@ export default function HomeScreen() {
     zoomInto(from, () => router.push(`/${topic}`));
   }
 
+  const ask = (
+    <FieldButton
+      label="Ask Eyrem anything"
+      words="Ask Eyrem anything"
+      icon="talk"
+      onPress={() => {
+        if (leaving.current) return;
+        leaving.current = true;
+        router.push('/chat');
+      }}
+    />
+  );
+
   return (
     <View style={[styles.fill, { backgroundColor: palette.canvas }]}>
       <Animated.View style={[styles.fill, scene]}>
@@ -106,14 +122,26 @@ export default function HomeScreen() {
               style={[
                 styles.placed,
                 {
-                  left: column.left + 20,
-                  width: column.width - 40,
+                  left: column.left + WORDS_SIDE,
+                  width: column.width - 2 * WORDS_SIDE,
                   bottom: insets.bottom + WORDS_BOTTOM,
                   height: wordsHeight(fontScale),
                 },
               ]}
             >
-              <EyremSays left={left} />
+              <EyremSays left={left} titleSize={layout.titleSize} />
+            </View>
+            <View
+              style={[
+                styles.placed,
+                {
+                  left: column.left + WORDS_SIDE,
+                  width: column.width - 2 * WORDS_SIDE,
+                  bottom: insets.bottom + ASK_BOTTOM,
+                },
+              ]}
+            >
+              {ask}
             </View>
           </>
         ) : (
@@ -127,6 +155,7 @@ export default function HomeScreen() {
               <PlayfulEyrem pose={pose} width={LIST_EYREM_WIDTH} />
             </View>
             <EyremSays left={left} />
+            {ask}
             <View>
               {TOPIC_IDS.map((topic) => (
                 <TopicRow

@@ -1,4 +1,13 @@
-import { homeLayout, RAIL_HEIGHT, thingHeight, wordsHeight } from '@/features/home/layout';
+import { FIELD_BUTTON_HEIGHT } from '@/design/FieldButton';
+import {
+  ASK_BOTTOM,
+  homeLayout,
+  RAIL_HEIGHT,
+  thingHeight,
+  WORDS_BOTTOM,
+  WORDS_SIDE,
+  wordsHeight,
+} from '@/features/home/layout';
 
 const INSETS = { top: 24, bottom: 16 };
 
@@ -21,7 +30,7 @@ describe.each([
   [430, 932, 1],
   [800, 1280, 1],
 ])('on a screen of %i by %i, with text at %f', (width, height, fontScale) => {
-  const { boxes, scene } = hangingAt(width, height, fontScale);
+  const { boxes, scene, column, titleSize } = hangingAt(width, height, fontScale);
 
   it('keeps every thing inside the screen', () => {
     for (const box of boxes) {
@@ -43,9 +52,16 @@ describe.each([
   it('leaves Eyrem free, between the things and its words', () => {
     for (const box of boxes) expect(scene.top).toBeGreaterThanOrEqual(box.bottom);
     expect(scene.top + scene.height).toBeLessThanOrEqual(
-      height - INSETS.bottom - wordsHeight(fontScale),
+      height - INSETS.bottom - WORDS_BOTTOM - wordsHeight(fontScale),
     );
     expect(scene.left + scene.width / 2).toBeCloseTo(width / 2);
+  });
+
+  it('keeps its longest title on one line, above the way to the chat', () => {
+    // "Okay okay, enough." in the letters of Daylight, measured in a browser at the size 38.
+    const longest = (337 / 38) * titleSize * fontScale;
+    expect(longest).toBeLessThanOrEqual(column.width - 2 * WORDS_SIDE);
+    expect(WORDS_BOTTOM).toBeGreaterThan(ASK_BOTTOM + FIELD_BUTTON_HEIGHT);
   });
 });
 

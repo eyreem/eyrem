@@ -7,14 +7,12 @@ import { Text } from '@/design/Text';
 import { PlayfulEyrem } from '@/robot/PlayfulEyrem';
 import type { PoseName } from '@/robot/poses';
 
-import { EYREM_BOTTOM, EYREM_RIGHT, eyremByTitle } from './layout';
+import { EYREM_BOTTOM, EYREM_RIGHT, eyremByTitle, HIGH_SCREEN } from './layout';
 import { Page } from './Page';
 
 /** A longer title is written smaller, to keep its place next to Eyrem. */
 const SHORT_TITLE = 6;
 const LONG_TITLE = 11;
-/** On a screen less high than this, the keyboard takes the place of the title and Eyrem. */
-const HIGH_SCREEN = 700;
 /** Above this text size the words need the whole width, so Eyrem leaves it to them. */
 const LARGEST_TEXT_WITH_EYREM = 1.3;
 

@@ -5,7 +5,7 @@ import { useLook } from './look';
 import { SoftPressable } from './SoftPressable';
 import { Text } from './Text';
 
-const FIELD_BUTTON_HEIGHT = 54;
+export const FIELD_BUTTON_HEIGHT = 54;
 
 type Props = {
   label: string;

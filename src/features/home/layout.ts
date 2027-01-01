@@ -1,3 +1,4 @@
+import { FIELD_BUTTON_HEIGHT } from '@/design/FieldButton';
 import { columnOf } from '@/design/screen';
 
 import { DRAWING_RATIO } from './TopicDrawing';
@@ -7,8 +8,15 @@ export const HEADER_HEIGHT = 56;
 export const RAIL_HEIGHT = 12;
 /** The drawing at the end of a thread. Its name is written below. */
 export const DRAWING_WIDTH = 60;
-/** Room between the last line of words and the edge of the screen. */
-export const WORDS_BOTTOM = 20;
+/** Room on each side of the words and of the way to the chat. */
+export const WORDS_SIDE = 20;
+/** Room between the way to the chat and the edge of the screen. */
+export const ASK_BOTTOM = 12;
+/** Room between the last line of words and the edge of the screen. The way to the chat is below. */
+export const WORDS_BOTTOM = ASK_BOTTOM + FIELD_BUTTON_HEIGHT + 12;
+
+/** On a screen less high than this, the keyboard takes the place of Eyrem and of the title. */
+export const HIGH_SCREEN = 700;
 
 /** Room around Eyrem next to a title: to the side of the screen, and below. */
 export const EYREM_RIGHT = 36;
@@ -21,6 +29,9 @@ const WIDEST_THING = 100;
 const SHORTEST_THREAD = 44;
 const LONGEST_THREAD = 130;
 const SMALLEST_SCENE = 150;
+/** The title of the home, and the longest thing Eyrem says in it at that size. */
+const TITLE_SIZE = 38;
+const LONGEST_TITLE = 340;
 /** The tallest of the two resting poses, for a width of 1. */
 const SCENE_RATIO = 330 / 320;
 
@@ -43,14 +54,16 @@ export type HomeLayout = { column: { left: number; width: number } } & (
       /** `left` is where the box of the thing starts, `thread` is how far it hangs. */
       things: Record<TopicId, { left: number; thread: number }>;
       scene: { left: number; top: number; width: number; height: number };
+      /** Smaller on a narrow screen, where a second line would fall on what is below. */
+      titleSize: number;
     }
   | { kind: 'list' }
 );
 
 /**
  * Decides where everything goes on the home screen: things hang from a rail, Eyrem rests below,
- * and its words are at the bottom. When the names are too large to hang side by side, or on a very
- * short screen, the home becomes a simple list that scrolls.
+ * then come its words, and the way to the chat at the bottom. When the names are too large to hang
+ * side by side, or on a very short screen, the home becomes a simple list that scrolls.
  */
 export function homeLayout({ width, height, fontScale }: Screen, insets: Insets): HomeLayout {
   const column = columnOf(width);
@@ -90,7 +103,12 @@ export function homeLayout({ width, height, fontScale }: Screen, insets: Insets)
     height: sceneHeight,
   };
 
-  return { kind: 'hanging', column, railTop, thingWidth, things, scene };
+  const titleSize = Math.min(
+    TITLE_SIZE,
+    (TITLE_SIZE * (column.width - 2 * WORDS_SIDE)) / (LONGEST_TITLE * fontScale),
+  );
+
+  return { kind: 'hanging', column, railTop, thingWidth, things, scene, titleSize };
 }
 
 /** Where Eyrem is next to the title of a screen, in its column. */

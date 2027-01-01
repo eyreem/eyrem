@@ -28,7 +28,7 @@ Buttons are flat, and squeeze under the finger.
 | `Button` | Words. With `selected` it is one choice among others, and the chosen one is filled. With `quiet` it has no background, for a button that many rows repeat |
 | `IconButton` | A drawing alone, always with a spoken label |
 | `MainButton` | The one thing a screen is for, so one on a screen at most. A tick shows for a moment when its work is done |
-| `FieldButton` | Looks like a field and its main button, and opens the page where one writes: a new note |
+| `FieldButton` | Looks like a field and its main button, and opens the page where one writes: a new note, the chat |
 | `SoftPressable` | The squeeze, for all of them |
 
 Filled with `accent` means "chosen", "done", or the main button. It is never the only sign: screen readers hear "selected" or "checked".
@@ -45,6 +45,7 @@ Use `Text` from [Text.tsx](../src/design/Text.tsx), never the one from React Nat
 | `brand` | 25 | The name in the header |
 | `heading` | 20 | A part of a screen |
 | `strong` | 16 | Names, buttons |
+| `spoken` | 18 | What Eyrem says in the chat |
 | `body` | 16 | Sentences |
 | `small` | 14 | A short line under a title |
 
@@ -81,6 +82,18 @@ A row is as high with Undo as without it, so nothing moves when the button leave
 
 It opens from the header of the home, and not from a thread: it is not a thing of every day.
 
+## The chat
+
+No bubbles. What the person writes is on a paper with a folded corner, a little turned, like the notes. What Eyrem says is written straight on the page, a little larger, and comes word by word.
+
+Eyrem stands on the field, and never leaves its place. Next to it is the one line where it speaks about itself: "Let me think…", "I’m listening.", or what went wrong, with "Try again". That place is as high as Eyrem, so nothing moves when the button comes or leaves. Only on a short screen does the keyboard take the place of both.
+
+- The button that sends is the one that stops, in the same place and of the same size.
+- The page follows the last words, unless the person went up to read.
+- A new day starts a new page. The days before are one tap above it.
+
+The first time, a screen says what leaves the phone and asks for the code. One button does both: "Agree and connect".
+
 ## Movement
 
 - Movement says something: where a door leads, that the robot heard a tap. It is never only decoration, except for Eyrem and what hangs around it, which are the character of the app.
@@ -100,7 +113,7 @@ A pose is what it is doing. Each screen gives one, from [poses.tsx](../src/robot
 | `clipboard` | Tasks |
 | `notebook` | Notes, and the plans. Small, under a note that is being written |
 | `thread` | Activity |
-| `waiting` | Gmail and Messages |
+| `waiting` | The chat, Gmail and Messages |
 
 A mood is how it feels, whatever the pose.
 
@@ -117,6 +130,8 @@ It also hops, still happy, when a task is finished: a screen asks for it with `p
 
 ## The home
 
-The four topics hang from a rail. Each one swings at its own pace, and its thread stretches under the finger. A tap goes in through it. Eyrem rests below, above what it says: what is left to do today.
+The four topics hang from a rail. Each one swings at its own pace, and its thread stretches under the finger. A tap goes in through it. Eyrem rests below, above what it says: what is left to do today. At the bottom is the way to the chat.
+
+A title of Eyrem is written smaller on a narrow screen, so that it stays on one line.
 
 [homeLayout](../src/features/home/layout.ts) shares the height between them, and the tests check it on many screen sizes.

@@ -1,5 +1,5 @@
 import type { ComponentRef, ReactNode, RefObject } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { useLook } from './look';
 import { useLetGoWithKeyboard } from './screen';
@@ -18,12 +18,35 @@ type Props = {
   /** The keyboard's own Done key. It also closes the keyboard. */
   onDone: () => void;
   autoFocus?: boolean;
+  /** For a code: the keyboard does not correct it, suggest it or learn it. */
+  secret?: boolean;
   /** Something more at the end of the field. */
   children?: ReactNode;
 };
 
+/** It stays readable, because a long code is copied by hand and must be looked at twice. */
+const SECRET = {
+  autoCapitalize: 'none',
+  autoComplete: 'off',
+  autoCorrect: false,
+  importantForAutofill: 'no',
+  // The only way on Android to have no suggestions, which are also what the keyboard learns.
+  keyboardType: Platform.OS === 'android' ? 'visible-password' : 'default',
+  spellCheck: false,
+} satisfies TextInputProps;
+
 /** One line to write in. */
-export function TextField({ ref, label, value, onChange, max, onDone, children, ...rest }: Props) {
+export function TextField({
+  ref,
+  label,
+  value,
+  onChange,
+  max,
+  onDone,
+  secret = false,
+  children,
+  ...rest
+}: Props) {
   const { palette } = useLook();
   useLetGoWithKeyboard(ref);
 
@@ -31,6 +54,7 @@ export function TextField({ ref, label, value, onChange, max, onDone, children, 
     <View style={[styles.field, { backgroundColor: palette.surface }]}>
       <TextInput
         {...rest}
+        {...(secret && SECRET)}
         ref={ref}
         accessibilityLabel={label}
         placeholderTextColor={palette.soft}
