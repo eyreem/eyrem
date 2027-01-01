@@ -70,7 +70,12 @@
   "knip": {
     "workspaces": {
       ".": {},
-      "server": {}
+      "server": {
+        "ignoreBinaries": [
+          "fold",
+          "openssl"
+        ]
+      }
     }
   },
   "jest": {

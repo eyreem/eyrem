@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "wrangler dev",
+    "new-code": "code=$(openssl rand -hex 16) && printf %s \"$code\" | sha256sum | cut -d' ' -f1 | wrangler secret put ACCESS_TOKEN_HASH && printf '\\nThe new code: %s\\n' \"$(echo \"$code\" | fold -w4 | paste -sd' ')\"",
     "types": "wrangler types && tsc --noEmit",
     "test": "vitest run",
     "check": "npm run types && npm test"

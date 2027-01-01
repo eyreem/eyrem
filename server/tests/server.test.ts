@@ -118,6 +118,33 @@ describe('the token', () => {
   });
 });
 
+describe('a browser', () => {
+  const PREVIEW = 'http://localhost:8081';
+  const allowed = (response: Response) => response.headers.get('Access-Control-Allow-Origin');
+  const knock = (origin: string) =>
+    send('/chat', { method: 'OPTIONS', headers: { Authorization: '', Origin: origin } });
+
+  it('lets the preview of the app in, and no other page', async () => {
+    const preview = await knock(PREVIEW);
+    expect(preview.status).toBe(204);
+    expect(allowed(preview)).toBe(PREVIEW);
+    for (const origin of ['https://example.com', 'http://localhost:8082', 'null']) {
+      expect(allowed(await knock(origin))).toBeNull();
+    }
+    expect(ai).not.toHaveBeenCalled();
+  });
+
+  it('can read the answers and the refusals, but still needs the token', async () => {
+    const answered = await ask(chat(), { headers: { Origin: PREVIEW } });
+    expect(allowed(answered)).toBe(PREVIEW);
+    expect((await answerOf(answered)).words).toBe('Sbah nnour!');
+
+    const refused = await ask(chat(), { headers: { Origin: PREVIEW, Authorization: '' } });
+    expect(refused.status).toBe(401);
+    expect(allowed(refused)).toBe(PREVIEW);
+  });
+});
+
 describe('an answer', () => {
   it('arrives with its words in order, then says it is done', async () => {
     const response = await ask();

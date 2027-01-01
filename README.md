@@ -33,9 +33,9 @@ npm ci
 npx wrangler login
 npx wrangler d1 migrations apply eyrem --local
 
-token=$(openssl rand -hex 32)
-echo "ACCESS_TOKEN_HASH=$(printf %s "$token" | sha256sum | cut -d' ' -f1)" > .env
-echo "$token"    # write it down: only its hash is kept
+code=$(openssl rand -hex 16)
+echo "ACCESS_TOKEN_HASH=$(printf %s "$code" | sha256sum | cut -d' ' -f1)" > .env
+echo "$code"    # the app asks for it once: only its hash is kept
 
 npm run dev
 ```
@@ -46,14 +46,11 @@ To put it online, in your own account: make a database with `npx wrangler d1 cre
 
 ```sh
 npx wrangler d1 migrations apply eyrem --remote
-
-token=$(openssl rand -hex 32)    # not the one of the computer
-echo "$token"
-printf %s "$token" | sha256sum | cut -d' ' -f1 | npx wrangler secret put ACCESS_TOKEN_HASH
+npm run new-code    # makes a code, shows it once, and gives its hash to the server
 npx wrangler deploy
 ```
 
-The first time, wrangler asks before it creates the server. To refuse a lost token, set the hash of a new one: the old one stops working within seconds. Never give the hash with `--secrets-file`: wrangler prefers the one it finds in `.env`.
+The first time, wrangler asks before it creates the server. When a phone is lost, run `npm run new-code` again: the old code stops working within seconds. Never give the hash with `--secrets-file`: wrangler prefers the one it finds in `.env`.
 
 ## Check it
 

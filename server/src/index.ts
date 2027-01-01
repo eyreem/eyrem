@@ -1,6 +1,7 @@
 import { Hono, type Context } from 'hono';
 import { bearerAuth } from 'hono/bearer-auth';
 import { bodyLimit } from 'hono/body-limit';
+import { cors } from 'hono/cors';
 import { HTTPException } from 'hono/http-exception';
 
 import { chatRequest, type Refusal } from '../../src/contract/chat';
@@ -29,6 +30,12 @@ function refuse(c: Context, error: Refusal, problem?: unknown) {
 
 type App = { Bindings: Env };
 const app = new Hono<App>();
+
+/** The browser preview of the app, on the computer of whoever works on it. */
+const PREVIEW = 'http://localhost:8081';
+
+// A browser asks first whether a page may talk to the server, without the token. A phone never asks.
+app.use(cors({ origin: PREVIEW, allowMethods: ['GET', 'POST'], maxAge: 600 }));
 
 // Before everything else: without the token, no address of the server answers.
 app.use(

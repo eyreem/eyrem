@@ -2,11 +2,13 @@
 
 Two addresses, for one phone. It keeps no word of the conversations. The shapes are written once, in [src/contract](../src/contract/chat.ts), and both the app and the server use them.
 
-Every request needs the access token, even to an address that does not exist:
+Every request needs the access token, which the app calls the code, even to an address that does not exist:
 
 ```
-Authorization: Bearer <64 letters and digits>
+Authorization: Bearer <32 letters and digits>
 ```
+
+A browser lets a page read these answers only when the server agrees. It agrees for `http://localhost:8081`, the preview of the app. A phone does not ask.
 
 ## `GET /health`
 
