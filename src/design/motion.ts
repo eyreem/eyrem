@@ -10,6 +10,29 @@ import {
   type SharedValue,
 } from 'react-native-reanimated';
 
+/** How long a feeling shows on a face. */
+const MOMENT_MS = 900;
+
+/** True for a moment each time the count grows. */
+export function useMomentAfter(count: number): boolean {
+  const [seen, setSeen] = useState(count);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSeen(count), MOMENT_MS);
+    return () => clearTimeout(timer);
+  }, [count]);
+
+  return count !== seen;
+}
+
+export const BLINK_MS = 5000;
+
+/** How open an eye is during a loop: open nearly all the time, and closed for an instant at 97%. */
+export function blink(progress: number): number {
+  'worklet';
+  return Math.min(1, Math.max(0.06, Math.abs(progress - 0.97) / 0.03));
+}
+
 /**
  * False when the person asked the phone for less motion, and while the app is in the background,
  * so that endless movement never uses the battery while nobody is looking.

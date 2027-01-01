@@ -10,10 +10,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 
+import { GLOW } from '@/design/material';
 import { useLoop } from '@/design/motion';
 
 import { Eye } from './Eye';
-import { GLOW, GRID, type Mood } from './drawing';
+import { GRID, type Mood } from './drawing';
 import { HOVER_HEIGHT } from './seat';
 
 const HEAD: ImageSourcePropType = require('../../assets/robot/head.webp');

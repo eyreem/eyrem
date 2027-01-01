@@ -10,6 +10,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { useMomentAfter } from '@/design/motion';
+
 import type { Mood } from './drawing';
 import { Robot, type Gaze } from './Robot';
 import { useRobot } from './RobotProvider';
@@ -17,7 +19,6 @@ import type { Seat } from './seat';
 
 /** The robot is drawn once at this width, then scaled to its seat. Moving never redraws it. */
 const DRAWN_WIDTH = 260;
-const SURPRISE_MS = 900;
 const FLIGHT = { mass: 1, damping: 17, stiffness: 130 };
 const THROW_BACK = { mass: 1, damping: 11, stiffness: 140 };
 
@@ -27,7 +28,7 @@ type Props = { seat: Seat; gaze: Gaze; asleep: boolean };
 export function SeatedRobot({ seat, gaze, asleep }: Props) {
   const { crazy, play, playWith } = useRobot();
   const [held, setHeld] = useState(false);
-  const shaken = useSurprise(play.count);
+  const shaken = useMomentAfter(play.count);
   const surprised = held || (shaken && play.last !== 'cheer');
 
   const x = useSharedValue(seat.x);
@@ -99,18 +100,6 @@ function moodOf(state: { surprised: boolean; crazy: boolean; asleep: boolean }):
   if (state.surprised) return 'surprised';
   if (state.crazy) return 'crazy';
   return state.asleep ? 'asleep' : 'happy';
-}
-
-/** True for a moment each time the count grows. */
-function useSurprise(count: number): boolean {
-  const [recoveredFrom, setRecoveredFrom] = useState(count);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setRecoveredFrom(count), SURPRISE_MS);
-    return () => clearTimeout(timer);
-  }, [count]);
-
-  return count !== recoveredFrom;
 }
 
 const styles = StyleSheet.create({
