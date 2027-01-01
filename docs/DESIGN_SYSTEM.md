@@ -28,7 +28,8 @@ Buttons are flat, and squeeze under the finger.
 | `Button` | Words. With `selected` it is one choice among others, and the chosen one is filled. With `quiet` it has no background, for a button that many rows repeat |
 | `IconButton` | A drawing alone, always with a spoken label |
 | `MainButton` | The one thing a screen is for, so one on a screen at most. A tick shows for a moment when its work is done |
-| `SoftPressable` | The squeeze, for the three above |
+| `FieldButton` | Looks like a field and its main button, and opens the page where one writes: a new note |
+| `SoftPressable` | The squeeze, for all of them |
 
 Filled with `accent` means "chosen", "done", or the main button. It is never the only sign: screen readers hear "selected" or "checked".
 

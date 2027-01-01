@@ -1,7 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FieldButton } from '@/design/FieldButton';
 import { IconButton } from '@/design/IconButton';
 import { useKeyboardOpen } from '@/design/screen';
 import { TextField, type FieldRef } from '@/design/TextField';
@@ -9,7 +11,6 @@ import { NoticeBar } from '@/features/activity/NoticeBar';
 import { NotOpen } from '@/features/activity/NotOpen';
 import { TopicPage } from '@/features/home/TopicPage';
 import { TOPICS } from '@/features/home/topics';
-import { NewNote } from '@/features/notes/NewNote';
 import { NoteList } from '@/features/notes/NoteList';
 import { useNotes } from '@/features/notes/NotesProvider';
 import { useToday } from '@/features/tasks/useToday';
@@ -21,6 +22,7 @@ export default function NotesScreen() {
   const router = useRouter();
   const today = useToday();
   const typing = useKeyboardOpen();
+  const insets = useSafeAreaInsets();
   const { notes, notice, retry, undo, redo } = useNotes();
   const [query, setQuery] = useState('');
   const search = useRef<FieldRef>(null);
@@ -67,11 +69,21 @@ export default function NotesScreen() {
         onOpen={(note) => open(note.id)}
       />
       <NoticeBar notice={notice} onUndo={undo} onRedo={redo} />
-      {!typing && <NewNote onPress={() => open('new')} />}
+      {!typing && (
+        <View style={[styles.newNote, { paddingBottom: insets.bottom + 12 }]}>
+          <FieldButton
+            label="New note"
+            words="Write a note"
+            icon="plus"
+            onPress={() => open('new')}
+          />
+        </View>
+      )}
     </TopicPage>
   );
 }
 
 const styles = StyleSheet.create({
   search: { flexDirection: 'row', paddingHorizontal: 20, paddingBottom: 4 },
+  newNote: { paddingTop: 8, paddingHorizontal: 20 },
 });
