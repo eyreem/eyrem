@@ -238,6 +238,15 @@ When Gemma thinks before it answers, it takes 11 to 25 seconds and can use its w
 
 The longest conversation allowed, with the longest answer, costs about 67 units. The server adds up the most each answer can cost and stops at 10,000 a day. It must do it by itself: on 2027-01-01, a day of tests, Cloudflare's own count reached 13,925 and the AI still answered [V].
 
+**Acting, before feature 7.** Tested on 2027-01-01 with 30 sentences that the instructions had never seen, a pretend list of six tasks, and the same tools. A sentence is right when the list ends as the person wanted:
+
+| Model | Right | Changed or removed another task | Units for each message |
+|---|---|---|---|
+| **Gemma 4 26B** | 53 of 60 (the 30 sentences, twice), read by hand. 55 by the automatic score | 0 | 31, in 2.2 requests |
+| Qwen 3.8 27B | 24 of 30 | 2 | 187, in 2.2 requests |
+
+What Gemma did wrong decides what the phone does by itself. It added a second task in place of moving the first, so the phone refuses two open tasks with the same title. It mixed the tasks of two days, so the phone picks the tasks of a day. Once it said that something was done when it was not, so the phone writes what really changed, and Eyrem's words are never the proof.
+
 ### Tests and quality
 
 Jest with `jest-expo` and React Native Testing Library for the app, Vitest 5 for the server, inside Cloudflare's own runtime, Maestro for full journeys on Android. Prettier, ESLint, `tsc`, Knip for unused code, `npm audit`, `expo-doctor`, Gitleaks for secrets.
