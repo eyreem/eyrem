@@ -1,13 +1,10 @@
-import type { ChatLine, Refusal } from '../../src/contract/chat';
-
-type Ending = Extract<ChatLine, { end: unknown }>['end'];
+import type { Refusal } from '../../src/contract/chat';
 
 /** All that is ever written about a request. No word of the chat and no token can fit in it. */
 type Line = {
-  outcome: Ending | Refusal | 'stopped';
+  outcome: 'started' | Refusal;
+  /** How long the AI took to start. */
   ms?: number;
-  inputTokens?: number;
-  outputTokens?: number;
   /** The kind of error, never its message, which could repeat the chat. */
   error?: string;
 };

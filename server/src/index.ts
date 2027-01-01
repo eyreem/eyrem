@@ -5,7 +5,6 @@ import { HTTPException } from 'hono/http-exception';
 
 import { chatRequest, type Refusal } from '../../src/contract/chat';
 import { isAccessToken } from './access';
-import { streamAnswer } from './answer';
 import { takeRequest } from './dailyLimit';
 import { log } from './log';
 import { askModel, errorKind, isUsedUp } from './model';
@@ -61,9 +60,11 @@ app.post(
     // The AI stops when the phone leaves, or when it is too slow.
     const stop = AbortSignal.any([c.req.raw.signal, AbortSignal.timeout(MAX_ANSWER_MS)]);
     try {
-      const fromModel = await askModel(c.env.AI, data, stop);
-      return new Response(streamAnswer(fromModel, startedAt), {
-        headers: { 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-store' },
+      const answer = await askModel(c.env.AI, data, stop);
+      log({ outcome: 'started', ms: Date.now() - startedAt });
+      // Sent untouched. Reading it here took up to 88 ms of work, and the free plan gives 10.
+      return new Response(answer, {
+        headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' },
       });
     } catch (error) {
       return refuse(c, isUsedUp(error) ? 'used_up' : 'unavailable', error);

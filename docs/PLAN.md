@@ -158,7 +158,7 @@ Standard followed: OWASP MASVS. Its eight groups are storage, crypto, auth, netw
 | Gmail token stolen | It stays on the phone, in secure storage. Read-only permission. Never sent to our server or written in logs | App |
 | Phone stolen or backup copied | System backup of the database is off. The database is encrypted (SQLCipher) before Gmail arrives, with its key in secure storage | App |
 | Private text on the lock screen | Emails are never quoted in a notification. Reminders are marked private, so the phone's own setting for the lock screen hides task titles too | App |
-| Private text in logs | The server logs only time, duration, status and token counts | Server |
+| Private text in logs | The server logs only the time, the result, the delay and the kind of error | Server |
 | A secret pushed to Git (this repository is public) | `.env` files ignored, only `.env.example` committed, secret scan before each push, GitHub secret scanning | Repository |
 | A malicious package | Few dependencies, lockfile, `npm audit`, each addition justified | Repository |
 | SQL injection | Prepared statements only [V: `execAsync` does not escape] | App |
@@ -198,7 +198,14 @@ Versions come from npm and from Expo's own compatibility table on 2026-12-31 [V]
 
 Hono is version 5: version 4 gets only security fixes, and only until the end of April 2027 [V].
 
-**The 10 ms of CPU are the tightest limit.** Measured on a computer, inside Cloudflare's own runtime, and counting only what our code adds: about 1 ms for an ordinary answer, about 11 ms for the longest one allowed. The server does almost nothing for each word for that reason. Cloudflare tolerates a request that goes over from time to time [V], and its own numbers must be read once the server is online. If they are too high, the next step is to send the AI's answer to the phone untouched, which costs no CPU.
+**The 10 ms of CPU are the tightest limit.** Cloudflare tolerates a request that goes over from time to time, and stops a server that does it all the time [V]. Measured online on 2027-01-01, from a few requests each:
+
+| What the server does | Ordinary answer | Longest answer |
+|---|---|---|
+| Reads each word and writes it again | 6 to 15 ms | 88 ms |
+| **Sends the AI's answer untouched** | 1 to 3 ms | 1 to 3 ms |
+
+So the phone reads the answer, not the server. What is left is the first request after a pause, when the server wakes up: 7 to 12 ms, whatever the length. None was refused. Cloudflare's page of numbers must be read again after some days of real use.
 
 ### Which AI, for free
 
@@ -315,7 +322,7 @@ CREATE TABLE ai_requests (
 ) STRICT;
 ```
 
-The time, the result and the token counts of a request are in the log. Nothing would read them here.
+The result of a request and the time the AI took to start are in the log. Nothing would read them here.
 
 ---
 

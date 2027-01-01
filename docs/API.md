@@ -1,6 +1,6 @@
 # The server
 
-Two addresses, for one phone. It keeps no word of the conversations. The shapes are written once, in [chat.ts](../src/contract/chat.ts), and both the app and the server read that file.
+Two addresses, for one phone. It keeps no word of the conversations. The shapes are written once, in [src/contract](../src/contract/chat.ts), and both the app and the server use them.
 
 Every request needs the access token, even to an address that does not exist:
 
@@ -30,20 +30,19 @@ Answers `{ "ok": true }`. The app uses it to check a token without spending anyt
 - `day` is today where the phone is. The server is in another time zone.
 - `messages` is the whole conversation, because the AI has no memory. It ends with the person. At most 40 messages and 12,000 characters together.
 
-The answer comes as lines of JSON, while the AI writes them:
+The answer is the AI's own, sent untouched while it is being written, as `text/event-stream`. Each line that starts with `data: {` holds a few letters:
 
 ```
-{"text":"L'API"}
-{"text":" b7al serveur"}
-{"end":"done"}
+data: {"choices":[{"delta":{"content":" b7al serveur"},"finish_reason":null}], ...}
 ```
 
-| Last line | Meaning |
+The app reads it with [answer.ts](../src/contract/answer.ts), which also says how it ended:
+
+| End | Meaning |
 | --- | --- |
 | `done` | The answer is whole |
 | `cut` | It reached the longest length, 600 tokens, about 1,500 letters |
-| `failed` | The AI broke, or took more than 30 seconds |
-| none | The connection was lost |
+| none | It was lost: the AI broke, took more than 30 seconds, or the network failed |
 
 Closing the connection stops the AI.
 
@@ -64,4 +63,4 @@ A request counts for the day as soon as it is accepted, even when the AI then fa
 ## What is kept
 
 - In the database: the `id` of each request and its day.
-- In the log: how each request ended, how long it took, how many tokens, and the kind of error. Never a word, the token, or the full message of an error, which could repeat the conversation. Cloudflare's own log of addresses and headers is off.
+- In the log: whether the answer started or why it did not, how long the AI took to start, and the kind of error. Never a word, the token, or the full message of an error, which could repeat the conversation. Cloudflare's own log of addresses and headers is off.

@@ -1,6 +1,7 @@
 /** Who Eyrem is, and what it must never pretend. Sent before every conversation. */
 export function instructions(day: string): string {
-  const today = new Intl.DateTimeFormat('en-GB', { dateStyle: 'full' }).format(new Date(day));
+  // 'Fri, 01 Jan 2027'. Intl writes it better, but its first use took 8 ms of work on a computer.
+  const today = new Date(day).toUTCString().slice(0, 16);
   return `You are Eyrem, a small friendly robot inside a phone app. You talk with one person.
 - Answer in the language of the person's last message: French to French, English to English, Darija to Darija.
 - Most often it is Moroccan Darija in Latin letters, where 3 = ع, 7 = ح, 9 = ق. Then answer in the Darija that people text in Casablanca, in Latin letters only.

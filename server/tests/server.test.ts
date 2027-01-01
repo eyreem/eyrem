@@ -2,8 +2,8 @@ import { applyD1Migrations, createExecutionContext, waitOnExecutionContext } fro
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createAnswerReader } from '../../src/contract/answer';
 import {
-  chatLine,
   chatRefusal,
   MAX_CHARACTERS,
   MAX_MESSAGES,
@@ -66,13 +66,12 @@ const ask = (body: unknown = chat(), init: RequestInit = {}) =>
     ...init,
   });
 
-/** The lines of an answer, checked with the same file as the phone. */
-async function linesOf(response: Response) {
-  const text = await new Response(response.body).text();
-  return text
-    .trimEnd()
-    .split('\n')
-    .map((line) => chatLine.parse(JSON.parse(line)));
+/** An answer, read the way the phone reads it. */
+async function answerOf(response: Response) {
+  const { read, end } = createAnswerReader();
+  let words = '';
+  for await (const bytes of response.body!) words += read(bytes);
+  return { words, end: end() };
 }
 async function refusal(response: Response) {
   return [response.status, chatRefusal.parse(await response.json()).error];
@@ -120,29 +119,32 @@ describe('the token', () => {
 });
 
 describe('an answer', () => {
-  it('arrives in pieces, then says it is done', async () => {
+  it('arrives with its words in order, then says it is done', async () => {
     const response = await ask();
     expect(response.status).toBe(200);
     expect(response.headers.get('Cache-Control')).toBe('no-store');
-    expect((await linesOf(response)).at(-1)).toEqual({ end: 'done' });
+    expect(await answerOf(response)).toEqual({ words: 'Sbah nnour!', end: 'done' });
+  });
+
+  it('is sent while the AI still writes', async () => {
+    ai.mockResolvedValue(silentAfter(['Mn', ' b3d']).stream);
+    const { value } = await (await ask()).body!.getReader().read();
+    expect(createAnswerReader().read(value!)).toBe('Mn b3d');
   });
 
   it.each([1, 7, 400, 100_000])('keeps every letter when parts have %i bytes', async (size) => {
     ai.mockImplementation(async () => inParts(answerText(['Ça va', ' 👋🏽', ' mezyan\n"ok"']), size));
-    const lines = await linesOf(await ask());
-    const words = lines.map((line) => ('text' in line ? line.text : '')).join('');
-    expect(words).toBe('Ça va 👋🏽 mezyan\n"ok"');
-    expect(lines.at(-1)).toEqual({ end: 'done' });
+    expect(await answerOf(await ask())).toEqual({ words: 'Ça va 👋🏽 mezyan\n"ok"', end: 'done' });
   });
 
   it('gives the AI who it is, the day, then the whole conversation', async () => {
     const messages = [person('smiti Sami'), eyrem('Mezyan!'), person('chno smiti?')];
-    await linesOf(await ask(chat({ messages })));
+    await ask(chat({ messages }));
     const [model, input] = ai.mock.calls[0]!;
     const [first, ...rest] = input.messages;
     expect(model).toBe('@cf/google/gemma-4-26b-a4b-it');
     expect(first?.role).toBe('system');
-    expect(first?.content).toMatch(/You are Eyrem[^]*Today is Friday,? 1 January 2027\./);
+    expect(first?.content).toMatch(/You are Eyrem[^]*Today is Fri, 01 Jan 2027\./);
     expect(rest).toEqual([
       { role: 'user', content: 'smiti Sami' },
       { role: 'assistant', content: 'Mezyan!' },
@@ -157,27 +159,28 @@ describe('an answer', () => {
 
   it('says when it was cut because it is too long', async () => {
     ai.mockImplementation(async () => inParts(answerText(['Mn', ' b3d'], 'length')));
-    expect((await linesOf(await ask())).at(-1)).toEqual({ end: 'cut' });
+    expect(await answerOf(await ask())).toEqual({ words: 'Mn b3d', end: 'cut' });
   });
 
-  it('says when the AI broke in the middle, after the words that came', async () => {
-    ai.mockImplementation(async () => inParts(answerText(['Mn', ' b3d'], null), 100_000));
-    expect(await linesOf(await ask())).toEqual([{ text: 'Mn b3d' }, { end: 'failed' }]);
-    expect(outcomes()).toEqual(['failed']);
+  it('has no end when the AI broke in the middle', async () => {
+    ai.mockImplementation(async () => inParts(answerText(['Mn', ' b3d'], null)));
+    expect(await answerOf(await ask())).toEqual({ words: 'Mn b3d', end: null });
   });
 
-  it('gives up when the AI stays silent too long', async () => {
+  it('is not trusted when it has another shape', () => {
+    const bytes = new TextEncoder().encode('data: {"choices":[{"delta":{"content":5}}]}\n');
+    expect(() => createAnswerReader().read(bytes)).toThrow();
+  });
+
+  it('breaks when the AI stays silent too long', async () => {
     const tooLong = new AbortController();
     const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(tooLong.signal);
     ai.mockImplementation(async (_, __, { signal }) => silentAfter(['Mn'], signal).stream);
-    const reader = (await ask()).body!.pipeThrough(new TextDecoderStream()).getReader();
-    expect((await reader.read()).value).toBe('{"text":"Mn"}\n');
+    const reader = (await ask()).body!.getReader();
+    await reader.read();
     tooLong.abort(new DOMException('Too long', 'TimeoutError'));
-    expect((await reader.read()).value).toBe('{"end":"failed"}\n');
+    await expect(reader.read()).rejects.toThrow('Too long');
     expect(timeout).toHaveBeenCalledWith(30_000);
-    expect(logged).toHaveBeenCalledWith(
-      expect.objectContaining({ outcome: 'failed', error: 'TimeoutError' }),
-    );
   });
 
   it('stops the AI when the phone leaves before the first word', async () => {
@@ -199,9 +202,6 @@ describe('an answer', () => {
     await reader.read();
     await reader.cancel();
     expect(state.stopped).toBe(true);
-    expect(logged).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ outcome: 'stopped', inputTokens: 21, outputTokens: 4 }),
-    );
   });
 });
 
@@ -288,15 +288,9 @@ describe('the limit of the day', () => {
 });
 
 describe('the log', () => {
-  it('has the numbers of an answer', async () => {
-    await linesOf(await ask());
-    expect(logged).toHaveBeenCalledExactlyOnceWith({
-      outcome: 'done',
-      ms: expect.any(Number),
-      inputTokens: 21,
-      outputTokens: 6,
-      error: undefined,
-    });
+  it('says when an answer started', async () => {
+    await ask();
+    expect(logged).toHaveBeenCalledExactlyOnceWith({ outcome: 'started', ms: expect.any(Number) });
   });
 
   it('never has a word of the chat, or the token', async () => {
@@ -307,7 +301,7 @@ describe('the log', () => {
     );
 
     ai.mockImplementation(async () => inParts(answerText([secret])));
-    await linesOf(await ask(chat({ messages })));
+    await answerOf(await ask(chat({ messages })));
     ai.mockRejectedValue(new Error(`5006: Bad input: ${secret}`));
     await ask(chat({ messages }));
     ai.mockRejectedValue(new Error(secret));
@@ -318,7 +312,13 @@ describe('the log', () => {
     const written = JSON.stringify(
       [logged, ...others].flatMap(({ mock }) => mock.calls as unknown[]),
     );
-    expect(outcomes()).toEqual(['done', 'unavailable', 'unavailable', 'invalid', 'unauthorized']);
+    expect(outcomes()).toEqual([
+      'started',
+      'unavailable',
+      'unavailable',
+      'invalid',
+      'unauthorized',
+    ]);
     expect(written).not.toContain(secret);
     expect(written).not.toContain(TOKEN);
   });

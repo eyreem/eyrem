@@ -27,16 +27,6 @@ export const chatRequest = z.strictObject({
 });
 export type ChatRequest = z.infer<typeof chatRequest>;
 
-/**
- * The answer arrives as lines of JSON: words, then how it ended. 'cut' means it reached the longest
- * length allowed. When the last line never comes, the connection was lost.
- */
-export const chatLine = z.union([
-  z.strictObject({ text: z.string() }),
-  z.strictObject({ end: z.enum(['done', 'cut', 'failed']) }),
-]);
-export type ChatLine = z.infer<typeof chatLine>;
-
 /** Why there is no answer at all. */
 export const chatRefusal = z.strictObject({
   error: z.enum(['unauthorized', 'invalid', 'repeated', 'used_up', 'unavailable']),
