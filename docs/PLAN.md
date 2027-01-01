@@ -386,6 +386,7 @@ A check that cannot run is reported with its reason. Commits are small, checked,
 
 - **"Avoid unnecessary animations"**: the moving robot is the product's identity, so it is necessary. It still respects reduced motion and stops in the background.
 - **A calendar of our own**: the usual date picker does not exist in the browser preview and does not follow the three looks. A month of days is small, so the app draws its own. The hours are drawn the same way, in steps of 5 minutes.
+- **Two choices for a day**: Today, or a day from the calendar. A row of shortcuts of different widths moved each time a date was chosen, and filled two lines on a phone. The hour is a bell inside the field, always in the same place. An hour chosen without a day means today.
 - **A special permission for exact alarms**: without it, Android may ring minutes late. The app declares `SCHEDULE_EXACT_ALARM`, which is off until the person allows it, and works without it. It does not use `USE_EXACT_ALARM`, which Google Play keeps for alarm clocks and calendars.
 - **No plugin for `expo-notifications`**: its plugin adds the push permission on iOS, and nothing here uses push. It comes back with the notification icon, when the app gets its own icon.
 - **Vulnerable packages**: `react-native-svg` asks for an old `css-select` that has serious known flaws. The app does not use that part, and it is not in the production bundle. `package.json` still replaces it with the fixed version, so the check stays strict. Remove this `overrides` entry when the library updates by itself.
