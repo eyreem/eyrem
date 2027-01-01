@@ -5,26 +5,9 @@ import { BackHandler, Keyboard, TextInput } from 'react-native';
 
 import { inTransaction } from '@/db/database';
 
-const button = (name: string | RegExp) => screen.getByRole('button', { name });
-const checkbox = (name: string) => screen.getByRole('checkbox', { name });
-const input = () => screen.getByLabelText('Task');
+import { button, checkbox, emptyTasks, input, open, write } from '../taskScreen';
 
-async function open() {
-  const app = await renderRouter('./src/app', { initialUrl: '/tasks' });
-  await waitFor(() => expect(input()).toBeOnTheScreen());
-  return app;
-}
-
-async function write(title: string, day?: string) {
-  await fireEvent.changeText(input(), title);
-  if (day) await fireEvent.press(button(day));
-  await fireEvent.press(button('Add the task'));
-  await waitFor(() => expect(checkbox(title)).toBeOnTheScreen());
-}
-
-beforeEach(async () => {
-  await inTransaction((db) => db.execAsync('DELETE FROM tasks; DELETE FROM activity'));
-});
+beforeEach(emptyTasks);
 
 afterEach(() => {
   jest.restoreAllMocks();

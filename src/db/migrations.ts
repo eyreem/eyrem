@@ -4,7 +4,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
  * The steps that build the database, oldest first. A phone may be at any step, so a step that was
  * published is never edited: a change is always a new step at the end.
  */
-const MIGRATIONS = [
+export const MIGRATIONS = [
   `
   CREATE TABLE tasks (
     id           TEXT PRIMARY KEY,
@@ -25,6 +25,14 @@ const MIGRATIONS = [
   ) STRICT;
 
   CREATE INDEX activity_item ON activity (item_id);
+  `,
+  // The hour of a task. The tasks kept for Undo get it too, or they could not be put back.
+  `
+  ALTER TABLE tasks ADD COLUMN due_time TEXT
+    CHECK (due_time IS NULL OR (due_date IS NOT NULL AND due_time IS strftime('%H:%M', due_time)));
+
+  UPDATE activity SET before_json = json_set(before_json, '$.dueTime', NULL)
+    WHERE before_json IS NOT NULL;
   `,
 ];
 

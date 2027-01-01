@@ -15,6 +15,11 @@ const WORDS: Record<Action, string> = {
   removed: 'Task removed',
 };
 
+const PROBLEMS = {
+  'not saved': 'This was not saved. Your phone may be full. Try again.',
+  'hour passed': 'That hour is already over. Pick a later one.',
+};
+
 type Props = { notice: Notice; onUndo: (change: Change) => void };
 
 /** Says what was just saved, with a way back. It stays until the next change, so nobody misses it. */
@@ -26,11 +31,9 @@ export function NoticeBar({ notice, onUndo }: Props) {
       {notice && (
         <View style={[styles.bar, { backgroundColor: palette.tint }]}>
           <Text variant="strong" style={styles.words}>
-            {notice === 'not saved'
-              ? 'This was not saved. Your phone may be full. Try again.'
-              : WORDS[notice.action]}
+            {typeof notice === 'string' ? PROBLEMS[notice] : WORDS[notice.action]}
           </Text>
-          {notice !== 'not saved' && <Button label="Undo" onPress={() => onUndo(notice)} />}
+          {typeof notice !== 'string' && <Button label="Undo" onPress={() => onUndo(notice)} />}
         </View>
       )}
     </View>

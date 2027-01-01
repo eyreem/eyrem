@@ -1,4 +1,5 @@
 import type { Day } from './day';
+import type { Time } from './time';
 
 /** The longest title. The database refuses more. */
 export const TITLE_MAX = 200;
@@ -8,19 +9,23 @@ export type Task = {
   id: string;
   title: string;
   dueDate: Day | null;
+  /** The hour to ring. Only with a date. */
+  dueTime: Time | null;
   createdAt: string;
   completedAt: string | null;
   deletedAt: string | null;
 };
 
 /** What the person writes. The rest is decided by the app. */
-export type TaskDraft = Pick<Task, 'title' | 'dueDate'>;
+export type TaskDraft = Pick<Task, 'title' | 'dueDate' | 'dueTime'>;
 
 /** The title as it is saved: one line, with no useless spaces. Null when it cannot be a title. */
 export function cleanTitle(text: string): string | null {
   const title = text.trim().replace(/\s+/g, ' ');
   return title.length > 0 && title.length <= TITLE_MAX ? title : null;
 }
+
+const AFTER_ANY_HOUR = '24:00';
 
 export type Group = 'late' | 'today' | 'later' | 'someday' | 'done';
 
@@ -42,7 +47,9 @@ export function rowsOf(tasks: Task[], today: Day): Row[] {
   for (const task of tasks) groups[groupOf(task, today)].push(task);
 
   const byDay = (a: Task, b: Task) =>
-    compare(a.dueDate ?? '', b.dueDate ?? '') || compare(a.createdAt, b.createdAt);
+    compare(a.dueDate ?? '', b.dueDate ?? '') ||
+    compare(a.dueTime ?? AFTER_ANY_HOUR, b.dueTime ?? AFTER_ANY_HOUR) ||
+    compare(a.createdAt, b.createdAt);
   groups.late.sort(byDay);
   groups.today.sort(byDay);
   groups.later.sort(byDay);

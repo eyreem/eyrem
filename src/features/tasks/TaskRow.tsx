@@ -18,11 +18,11 @@ type Props = {
 
 export function TaskRow({ task, today, showDay, onToggle, onOpen }: Props) {
   const { palette } = useLook();
-  const { title, dueDate, completedAt } = task;
+  const { title, dueDate, dueTime, completedAt } = task;
   const done = completedAt !== null;
-  const day = completedAt
+  const when = completedAt
     ? finishedLabel(completedAt, today)
-    : showDay && dueDate && dayLabel(dueDate, today);
+    : [showDay && dueDate && dayLabel(dueDate, today), dueTime].filter(Boolean).join(', ');
 
   return (
     <View style={[styles.row, { backgroundColor: palette.surface, borderColor: palette.line }]}>
@@ -45,16 +45,16 @@ export function TaskRow({ task, today, showDay, onToggle, onOpen }: Props) {
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={day ? `Change ${title}, ${day}` : `Change ${title}`}
+        accessibilityLabel={when ? `Change ${title}, ${when}` : `Change ${title}`}
         onPress={onOpen}
         style={styles.words}
       >
         <Text variant="strong" color={done ? 'soft' : 'text'} style={done && styles.done}>
           {title}
         </Text>
-        {day && (
+        {when !== '' && (
           <Text variant="small" color="soft">
-            {day}
+            {when}
           </Text>
         )}
       </Pressable>

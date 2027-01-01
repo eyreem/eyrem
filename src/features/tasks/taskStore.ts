@@ -10,7 +10,7 @@ export type Change = { id: number; action: Action };
 /** Removed tasks can be found again during this time. Then they are erased for good. */
 const KEPT_DAYS = 30;
 
-const COLUMNS = `id, title, due_date AS dueDate, created_at AS createdAt,
+const COLUMNS = `id, title, due_date AS dueDate, due_time AS dueTime, created_at AS createdAt,
   completed_at AS completedAt, deleted_at AS deletedAt`;
 
 // Every function here runs inside `inTransaction`, so a task and its log line are saved together.
@@ -30,10 +30,11 @@ export async function addTask(
 
   // 128 random bits: unique everywhere, so two phones could share their tasks one day.
   const task = await db.getFirstAsync<{ id: string }>(
-    `INSERT INTO tasks (id, title, due_date, created_at)
-     VALUES (lower(hex(randomblob(16))), ?, ?, ?) RETURNING id`,
+    `INSERT INTO tasks (id, title, due_date, due_time, created_at)
+     VALUES (lower(hex(randomblob(16))), ?, ?, ?, ?) RETURNING id`,
     title,
     draft.dueDate,
+    draft.dueTime,
     now.toISOString(),
   );
   if (!task) throw new Error('The new task was not saved');
@@ -42,11 +43,11 @@ export async function addTask(
 
 export function editTask(db: SQLiteDatabase, id: string, draft: TaskDraft, now: Date) {
   const title = cleanTitle(draft.title);
-  const { dueDate } = draft;
+  const { dueDate, dueTime } = draft;
 
   return change(db, 'changed', id, now, (task) => {
-    if (!title || (title === task.title && dueDate === task.dueDate)) return null;
-    return { ...task, title, dueDate };
+    const same = title === task.title && dueDate === task.dueDate && dueTime === task.dueTime;
+    return !title || same ? null : { ...task, title, dueDate, dueTime };
   });
 }
 
@@ -122,9 +123,11 @@ async function change(
 
 async function save(db: SQLiteDatabase, task: Task) {
   await db.runAsync(
-    'UPDATE tasks SET title = ?, due_date = ?, completed_at = ?, deleted_at = ? WHERE id = ?',
+    `UPDATE tasks SET title = ?, due_date = ?, due_time = ?, completed_at = ?, deleted_at = ?
+     WHERE id = ?`,
     task.title,
     task.dueDate,
+    task.dueTime,
     task.completedAt,
     task.deletedAt,
     task.id,

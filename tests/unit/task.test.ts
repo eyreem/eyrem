@@ -7,6 +7,7 @@ function task(title: string, over: Partial<Task> = {}): Task {
     id: title,
     title,
     dueDate: null,
+    dueTime: null,
     createdAt: '2026-12-01T08:00:00.000Z',
     completedAt: null,
     deletedAt: null,
@@ -58,6 +59,13 @@ describe('the list', () => {
       '# someday',
       'someday',
     ]);
+  });
+
+  it('follows the clock in a day, then the tasks without an hour', () => {
+    const at = (title: string, dueTime: string | null) => task(title, { dueDate: TODAY, dueTime });
+    const tasks = [at('any time', null), at('evening', '18:00'), at('morning', '09:05')];
+
+    expect(shown(tasks)).toEqual(['# today', 'morning', 'evening', 'any time']);
   });
 
   it('keeps the order of writing for the same day', () => {

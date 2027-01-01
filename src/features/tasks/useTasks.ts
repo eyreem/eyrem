@@ -15,9 +15,10 @@ import {
   undoChange,
   type Change,
 } from './taskStore';
+import { hourHasPassed } from './time';
 
-/** What just happened: the last change, which can be undone, or a change that was not saved. */
-export type Notice = Change | 'not saved' | null;
+/** What just happened: a change, which can be undone, or what went wrong. */
+export type Notice = Change | 'not saved' | 'hour passed' | null;
 
 type Work = (db: SQLiteDatabase, now: Date) => Promise<Change | null>;
 
@@ -64,6 +65,15 @@ export function useTasks() {
     }
   }
 
+  /** Saves what the person wrote, unless the hour they chose is already over. */
+  async function write(draft: TaskDraft, work: Work): Promise<boolean> {
+    if (hourHasPassed(draft.dueDate, draft.dueTime, new Date())) {
+      setNotice('hour passed');
+      return false;
+    }
+    return run(work);
+  }
+
   return {
     tasks,
     notice,
@@ -71,8 +81,13 @@ export function useTasks() {
       setTasks('loading');
       void readTasks().then(setTasks);
     },
-    add: (draft: TaskDraft) => run((db, now) => addTask(db, draft, now)),
-    edit: (id: string, draft: TaskDraft) => run((db, now) => editTask(db, id, draft, now)),
+    add: (draft: TaskDraft) => write(draft, (db, now) => addTask(db, draft, now)),
+    edit: (task: Task, draft: TaskDraft) => {
+      const work: Work = (db, now) => editTask(db, task.id, draft, now);
+      // New words for a task that is already late are fine. A new hour in the past is not.
+      const sameHour = draft.dueDate === task.dueDate && draft.dueTime === task.dueTime;
+      return sameHour ? run(work) : write(draft, work);
+    },
     finish: (id: string) => run((db, now) => finishTask(db, id, now)),
     reopen: (id: string) => run((db, now) => reopenTask(db, id, now)),
     remove: (id: string) => run((db, now) => removeTask(db, id, now)),

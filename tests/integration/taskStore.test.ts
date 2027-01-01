@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { migrate } from '@/db/migrations';
+import { MIGRATIONS, migrate } from '@/db/migrations';
 import {
   addTask,
   editTask,
@@ -24,8 +24,15 @@ beforeEach(async () => {
   await migrate(db);
 });
 
-async function add(title: string, dueDate: string | null = null) {
-  const change = await addTask(db, { title, dueDate }, NOW);
+const draft = (title: string, dueDate: string | null = null, dueTime: string | null = null) => ({
+  title,
+  dueDate,
+  dueTime,
+});
+
+async function add(...words: Parameters<typeof draft>) {
+  const [title] = words;
+  const change = await addTask(db, draft(...words), NOW);
   const task = (await listTasks(db)).find((one) => one.title === title);
   if (!change || !task) throw new Error('The task was not added');
   return { change, id: task.id };
@@ -41,6 +48,23 @@ describe('the database', () => {
     expect(await listTasks(db)).toHaveLength(1);
   });
 
+  it('keeps the tasks of the first version, and their Undo', async () => {
+    const old = openTestDatabase();
+    await old.execAsync(`${MIGRATIONS[0]}; PRAGMA user_version = 1`);
+    await old.execAsync(`
+      INSERT INTO tasks (id, title, due_date, created_at) VALUES ('x', 'Call Sara', NULL, 'now');
+      INSERT INTO activity (at, action, item_id, before_json) VALUES ('now', 'changed', 'x',
+        '{"id":"x","title":"Call Omar","dueDate":"2027-01-04","createdAt":"now","completedAt":null,"deletedAt":null}')
+    `);
+
+    await migrate(old);
+    expect(await listTasks(old)).toMatchObject([{ title: 'Call Sara', dueTime: null }]);
+    expect(await undoChange(old, 1, NOW)).toBe(true);
+    expect(await listTasks(old)).toMatchObject([
+      { title: 'Call Omar', dueDate: '2027-01-04', dueTime: null },
+    ]);
+  });
+
   it('refuses to open when a newer version of the app made it', async () => {
     await db.execAsync('PRAGMA user_version = 99');
     await expect(migrate(db)).rejects.toThrow('newer version');
@@ -51,20 +75,25 @@ describe('the database', () => {
     ['a title of 201 characters', `'x', '${'a'.repeat(201)}', NULL`],
     ['a day that does not exist', "'x', 'Call', '2027-02-30'"],
     ['a date written another way', "'x', 'Call', '4 Jan'"],
+    ['an hour without a day', "'x', 'Call', NULL, '10:00'"],
+    ['an hour that does not exist', "'x', 'Call', '2027-01-04', '25:00'"],
+    ['an hour written another way', "'x', 'Call', '2027-01-04', '9:00'"],
   ])('refuses %s, even if the app forgets to check', async (_, values) => {
-    const insert = `INSERT INTO tasks (id, title, due_date, created_at) VALUES (${values}, 'now')`;
+    const columns = ['id', 'title', 'due_date', 'due_time'].slice(0, values.split(', ').length);
+    const insert = `INSERT INTO tasks (created_at, ${columns}) VALUES ('now', ${values})`;
     await expect(db.execAsync(insert)).rejects.toThrow('CHECK');
   });
 });
 
 describe('a task', () => {
   it('is saved as written', async () => {
-    await add("Buy l'khobz; DROP TABLE tasks --", '2027-01-04');
+    await add("Buy l'khobz; DROP TABLE tasks --", '2027-01-04', '09:05');
 
     expect(await listTasks(db)).toEqual([
       expect.objectContaining({
         title: "Buy l'khobz; DROP TABLE tasks --",
         dueDate: '2027-01-04',
+        dueTime: '09:05',
         createdAt: NOW.toISOString(),
         completedAt: null,
       }),
@@ -72,7 +101,7 @@ describe('a task', () => {
   });
 
   it('is not added without a title', async () => {
-    expect(await addTask(db, { title: '  ', dueDate: null }, NOW)).toBeNull();
+    expect(await addTask(db, draft('  '), NOW)).toBeNull();
     expect(await count('activity')).toBe(0);
   });
 
@@ -96,9 +125,17 @@ describe('a task', () => {
   it('is not logged when the edit changes nothing', async () => {
     const { id } = await add('Call Omar');
 
-    expect(await editTask(db, id, { title: ' Call  Omar ', dueDate: null }, NOW)).toBeNull();
-    expect(await editTask(db, id, { title: '', dueDate: null }, NOW)).toBeNull();
+    expect(await editTask(db, id, draft(' Call  Omar '), NOW)).toBeNull();
+    expect(await editTask(db, id, draft(''), NOW)).toBeNull();
     expect(await count('activity')).toBe(1);
+  });
+
+  it('can change its hour only', async () => {
+    const { id } = await add('Call Omar', '2027-01-04', '09:05');
+
+    const later = draft('Call Omar', '2027-01-04', '10:00');
+    expect(await editTask(db, id, later, NOW)).toMatchObject({ action: 'changed' });
+    expect((await listTasks(db))[0]?.dueTime).toBe('10:00');
   });
 
   it('cannot change once it is removed', async () => {
@@ -120,11 +157,11 @@ describe('undo', () => {
   });
 
   it.each([
-    ['an edit', (id: string) => editTask(db, id, { title: 'Call Sara', dueDate: null }, NOW)],
+    ['an edit', (id: string) => editTask(db, id, draft('Call Sara'), NOW)],
     ['a finished task', (id: string) => finishTask(db, id, NOW)],
     ['a removed task', (id: string) => removeTask(db, id, NOW)],
   ])('takes back %s, exactly as it was', async (_, act) => {
-    const { id } = await add('Call Omar', '2027-01-04');
+    const { id } = await add('Call Omar', '2027-01-04', '09:05');
     const before = await listTasks(db);
 
     const change = await act(id);
@@ -143,7 +180,7 @@ describe('undo', () => {
   it('is refused when the same task changed again, not when another one did', async () => {
     const { change, id } = await add('Call Omar');
     await add('Buy bread');
-    const edit = await editTask(db, id, { title: 'Call Sara', dueDate: null }, NOW);
+    const edit = await editTask(db, id, draft('Call Sara'), NOW);
 
     expect(await undoChange(db, change.id, NOW)).toBe(false);
     expect(await undoChange(db, edit?.id ?? -1, NOW)).toBe(true);

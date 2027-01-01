@@ -9,6 +9,8 @@ import { FONTS, Text } from '@/design/Text';
 import { addDays, dayLabel, type Day } from './day';
 import { DayPicker } from './DayPicker';
 import { cleanTitle, TITLE_MAX, type Task, type TaskDraft } from './task';
+import { hourHasPassed } from './time';
+import { TimePicker } from './TimePicker';
 
 type Props = {
   today: Day;
@@ -23,7 +25,8 @@ export function TaskForm({ today, onSave, editing }: Props) {
   const { palette } = useLook();
   const [text, setText] = useState(editing?.task.title ?? '');
   const [dueDate, setDueDate] = useState(editing?.task.dueDate ?? null);
-  const [picking, setPicking] = useState(false);
+  const [dueTime, setDueTime] = useState(editing?.task.dueTime ?? null);
+  const [picking, setPicking] = useState<'day' | 'hour' | null>(null);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
 
   // Android's back button hides the keyboard but leaves the field focused, and React Native does
@@ -42,14 +45,20 @@ export function TaskForm({ today, onSave, editing }: Props) {
       input.current?.focus();
       return;
     }
-    if (await onSave({ title, dueDate })) {
+    if (await onSave({ title, dueDate, dueTime })) {
       setText('');
-      setDueDate(null);
+      chooseDay(null);
     }
   }
 
+  function chooseDay(day: Day | null) {
+    setDueDate(day);
+    // An hour alone means nothing.
+    if (!day) setDueTime(null);
+  }
+
   // A second tap on the chosen day takes the day away.
-  const toggle = (day: Day) => setDueDate(day === dueDate ? null : day);
+  const toggle = (day: Day) => chooseDay(day === dueDate ? null : day);
 
   return (
     <View style={styles.form}>
@@ -96,18 +105,35 @@ export function TaskForm({ today, onSave, editing }: Props) {
         <Button
           label={otherDay ? dayLabel(otherDay, today) : 'Pick a day'}
           selected={otherDay !== null}
-          onPress={() => (otherDay ? setDueDate(null) : setPicking(true))}
+          onPress={() => (otherDay ? chooseDay(null) : setPicking('day'))}
         />
+        {dueDate && (
+          <Button
+            label={dueTime ?? 'Ring at…'}
+            selected={dueTime !== null}
+            onPress={() => (dueTime ? setDueTime(null) : setPicking('hour'))}
+          />
+        )}
       </View>
-      {picking && (
+      {picking === 'hour' && (
+        <TimePicker
+          isPossible={(time) => !hourHasPassed(dueDate, time, new Date())}
+          onChoose={(time) => {
+            setDueTime(time);
+            setPicking(null);
+          }}
+          onClose={() => setPicking(null)}
+        />
+      )}
+      {picking === 'day' && (
         <DayPicker
           chosen={dueDate}
           today={today}
           onChoose={(day) => {
-            setDueDate(day);
-            setPicking(false);
+            chooseDay(day);
+            setPicking(null);
           }}
-          onClose={() => setPicking(false)}
+          onClose={() => setPicking(null)}
         />
       )}
     </View>

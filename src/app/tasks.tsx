@@ -6,7 +6,7 @@ import { Button } from '@/design/Button';
 import { Text } from '@/design/Text';
 import { TopicPage, TopicTitle } from '@/features/home/TopicPage';
 import { NoticeBar } from '@/features/tasks/NoticeBar';
-import type { Task } from '@/features/tasks/task';
+import type { Task, TaskDraft } from '@/features/tasks/task';
 import { TaskForm } from '@/features/tasks/TaskForm';
 import { TaskList } from '@/features/tasks/TaskList';
 import { useTasks } from '@/features/tasks/useTasks';
@@ -35,10 +35,14 @@ export default function TasksScreen() {
     else if (await finish(task.id)) playWith('cheer');
   }
 
-  async function closeAfter(saving: Promise<boolean>) {
-    const saved = await saving;
+  async function save(draft: TaskDraft) {
+    const saved = await (editing ? edit(editing, draft) : add(draft));
     if (saved) setEditing(null);
     return saved;
+  }
+
+  async function removeEdited(task: Task) {
+    if (await remove(task.id)) setEditing(null);
   }
 
   if (tasks === 'loading' || tasks === 'failed') {
@@ -69,21 +73,21 @@ export default function TasksScreen() {
         onOpen={setEditing}
       />
       {/* No Undo during a change: it could take away the task that is being changed. */}
-      <NoticeBar notice={editing && notice !== 'not saved' ? null : notice} onUndo={undo} />
+      <NoticeBar notice={editing && typeof notice !== 'string' ? null : notice} onUndo={undo} />
       <View style={{ paddingBottom: insets.bottom + 12 }}>
         {editing ? (
           <TaskForm
             key={editing.id}
             today={today}
-            onSave={(draft) => closeAfter(edit(editing.id, draft))}
+            onSave={save}
             editing={{
               task: editing,
-              onRemove: () => closeAfter(remove(editing.id)),
+              onRemove: () => removeEdited(editing),
               onCancel: () => setEditing(null),
             }}
           />
         ) : (
-          <TaskForm key="new" today={today} onSave={add} />
+          <TaskForm key="new" today={today} onSave={save} />
         )}
       </View>
     </TopicPage>
