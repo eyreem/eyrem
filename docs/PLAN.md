@@ -245,7 +245,17 @@ The longest conversation allowed, with the longest answer, costs about 67 units.
 | **Gemma 4 26B** | 53 of 60 (the 30 sentences, twice), read by hand. 55 by the automatic score | 0 | 31, in 2.2 requests |
 | Qwen 3.8 27B | 24 of 30 | 2 | 187, in 2.2 requests |
 
-What Gemma did wrong decides what the phone does by itself. It added a second task in place of moving the first, so the phone refuses two open tasks with the same title. It mixed the tasks of two days, so the phone picks the tasks of a day. Once it said that something was done when it was not, so the phone writes what really changed, and Eyrem's words are never the proof.
+What Gemma did wrong decides what the phone does by itself. It added a second task in place of moving the first, so the phone refuses two open tasks with the same title. It mixed the tasks of two days, so the phone gives each task under its day. Once it said that something was done when it was not, so the phone writes what really changed, and Eyrem's words are never the proof.
+
+Ten new conversations, three times each, were then tried on the server's own code. The first ten found that the AI searched in the wrong day when it could choose one, so it now always gets the whole list. Ten others, written before that change, came after it:
+
+| | Result |
+|---|---|
+| The list ended as the person wanted | 29 of 30. Once it also changed a word of the title |
+| A promise with nothing saved | 1 of 30. The AI wrote its request as plain words. The phone now refuses such an answer |
+| Cost of a message | 40 units, in 2.2 requests. The server counts 90, so about 110 short messages a day |
+
+Still weak: it answers English in Darija after it acts, and it asks a strange question when the hour is already over.
 
 ### Tests and quality
 
