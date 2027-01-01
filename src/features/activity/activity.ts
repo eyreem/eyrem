@@ -9,7 +9,12 @@ export type Action =
   | 'task.removed'
   | 'plan.added'
   | 'plan.renamed'
-  | 'plan.removed';
+  | 'plan.removed'
+  | 'note.added'
+  | 'note.changed'
+  | 'note.pinned'
+  | 'note.unpinned'
+  | 'note.removed';
 
 /** A line of the activity log. Its id is what Undo needs. */
 export type Change = { id: number; action: Action; itemId: string };
@@ -25,7 +30,7 @@ export function erasedBefore(now: Date): string {
 }
 
 /** Erases what was removed long ago, and its lines in the log, which also hold its words. */
-export async function eraseOld(db: SQLiteDatabase, table: 'tasks' | 'plans', now: Date) {
+export async function eraseOld(db: SQLiteDatabase, table: 'tasks' | 'plans' | 'notes', now: Date) {
   const moment = erasedBefore(now);
   await db.runAsync(
     `DELETE FROM activity WHERE item_id IN (SELECT id FROM ${table} WHERE deleted_at < ?)`,

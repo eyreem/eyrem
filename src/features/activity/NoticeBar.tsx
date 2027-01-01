@@ -15,6 +15,11 @@ const WORDS: Record<Action, string> = {
   'plan.added': 'Plan added',
   'plan.renamed': 'Plan renamed',
   'plan.removed': 'Plan removed. Its tasks stay.',
+  'note.added': 'Note added',
+  'note.changed': 'Note changed',
+  'note.pinned': 'Note hung up',
+  'note.unpinned': 'Note taken down',
+  'note.removed': 'Note removed',
 };
 
 const PROBLEMS = {

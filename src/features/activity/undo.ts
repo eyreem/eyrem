@@ -1,5 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import type { Note } from '../notes/note';
+import { saveNote } from '../notes/noteTable';
 import type { Plan } from '../tasks/plans/plan';
 import { savePlan } from '../tasks/plans/planStore';
 import type { Task } from '../tasks/task';
@@ -15,6 +17,10 @@ const KINDS = {
   plan: {
     table: 'plans',
     putBack: (db: SQLiteDatabase, before: string) => savePlan(db, JSON.parse(before) as Plan),
+  },
+  note: {
+    table: 'notes',
+    putBack: (db: SQLiteDatabase, before: string) => saveNote(db, JSON.parse(before) as Note),
   },
 };
 

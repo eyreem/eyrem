@@ -50,6 +50,17 @@ export const MIGRATIONS = [
   UPDATE activity SET before_json = json_set(before_json, '$.planId', NULL, '$.part', NULL)
     WHERE before_json IS NOT NULL;
   `,
+  // Notes. The title is the first line of the text.
+  `
+  CREATE TABLE notes (
+    id         TEXT PRIMARY KEY,
+    text       TEXT NOT NULL CHECK (length(text) BETWEEN 1 AND 20000),
+    pinned     INTEGER NOT NULL DEFAULT 0 CHECK (pinned IN (0, 1)),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    deleted_at TEXT
+  ) STRICT;
+  `,
 ];
 
 /** Brings the database to the last step. Each step is saved whole, or not at all. */
