@@ -7,7 +7,13 @@
   "preview_urls": false,
   // There is no key: Cloudflare lets this server use the AI of its own account.
   "ai": { "binding": "AI", "remote": true },
-  "d1_databases": [{ "binding": "DB", "database_name": "eyrem" }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "eyrem",
+      "database_id": "0d4bb24c-f58a-4a5e-b3c0-2fdf75ac6e3b",
+    },
+  ],
   "secrets": { "required": ["ACCESS_TOKEN_HASH"] },
   "observability": {
     "enabled": true,

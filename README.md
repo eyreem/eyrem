@@ -42,6 +42,19 @@ npm run dev
 
 It answers on http://localhost:8787. The AI itself is never on the computer, so each answer uses the free units of the account. [docs/API.md](docs/API.md) says what to send.
 
+To put it online, in your own account: make a database with `npx wrangler d1 create eyrem`, write its id in `server/wrangler.jsonc`, then:
+
+```sh
+npx wrangler d1 migrations apply eyrem --remote
+
+token=$(openssl rand -hex 32)    # not the one of the computer
+echo "$token"
+printf %s "$token" | sha256sum | cut -d' ' -f1 | npx wrangler secret put ACCESS_TOKEN_HASH
+npx wrangler deploy
+```
+
+The first time, wrangler asks before it creates the server. To refuse a lost token, set the hash of a new one: the old one stops working within seconds. Never give the hash with `--secrets-file`: wrangler prefers the one it finds in `.env`.
+
 ## Check it
 
 The server is checked too, so its packages must be there: `npm ci --prefix server`.
