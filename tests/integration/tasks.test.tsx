@@ -92,6 +92,8 @@ describe('the keyboard', () => {
 
   it('closes with its Done key when nothing is written, and opens with the button', async () => {
     const focus = jest.spyOn(TextInput.prototype as { focus: () => void }, 'focus');
+    // React Native's test setup shares this mock, so it still counts the tests before.
+    focus.mockClear();
     await open();
     // Any other value keeps the keyboard open after Done.
     expect(input()).not.toHaveProp('submitBehavior');
