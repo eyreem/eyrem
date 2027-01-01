@@ -25,7 +25,7 @@ Buttons are flat, and squeeze under the finger.
 
 | Part | Use |
 | --- | --- |
-| `Button` | Words. With `selected` it is one choice among others, and the chosen one is filled |
+| `Button` | Words. With `selected` it is one choice among others, and the chosen one is filled. With `quiet` it has no background, for a button that many rows repeat |
 | `IconButton` | A drawing alone, always with a spoken label |
 | `MainButton` | The one thing a screen is for, so one on a screen at most. A tick shows for a moment when its work is done |
 | `SoftPressable` | The squeeze, for the three above |
@@ -72,6 +72,14 @@ What must be seen hangs, as on the home: a hung note is a sheet of paper on a th
 
 The page of a note has no title and no Save button, only the words. At the bottom Eyrem writes along, and says whether they are safe: "Saving…", "Saved". When the phone refuses, two buttons take its place: "Try again" and "Leave without saving".
 
+## Activity
+
+All the changes are tied on one thread. It comes out of the ball that Eyrem holds, falls along the side of the list, and goes through the days down to the oldest change. A change is a knot. Once undone, the knot is open and the words are softer, but they stay.
+
+A row is as high with Undo as without it, so nothing moves when the button leaves. With large text the hour goes above the words and Undo below.
+
+It opens from the header of the home, and not from a thread: it is not a thing of every day.
+
 ## Movement
 
 - Movement says something: where a door leads, that the robot heard a tap. It is never only decoration, except for Eyrem and what hangs around it, which are the character of the app.
@@ -90,6 +98,7 @@ A pose is what it is doing. Each screen gives one, from [poses.tsx](../src/robot
 | `moon`, `books` | It rests: on the home, and when nothing is left to do. The moon is for dark looks, the books for Daylight |
 | `clipboard` | Tasks |
 | `notebook` | Notes, and the plans. Small, under a note that is being written |
+| `thread` | Activity |
 | `waiting` | Gmail and Messages |
 
 A mood is how it feels, whatever the pose.

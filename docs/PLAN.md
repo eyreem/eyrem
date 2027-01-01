@@ -87,6 +87,12 @@ The inner screens are still green in Figma. They will use the colours of the app
 - BR27. A note can hang at the top. The others are in order, the last one written first.
 - BR28. The search finds the notes that hold all its words, in any order, without capitals or accents.
 
+**Activity**
+
+- BR29. Every change is in the history once, with its day and its hour, for 30 days.
+- BR30. Each item is undone from its last change to its first. What was undone stays in the history.
+- BR31. The last Undo can be taken back until the next change.
+
 **What Eyrem may do alone**
 
 - BR9. A clear request typed by the person is done at once, with Undo.
@@ -357,7 +363,7 @@ One feature at a time. Each one ends with something usable on the phone, a repor
 | 3 | **Reminders.** | 2 | Fires with the app closed and after a phone restart. Moving or finishing cancels it. Refused permissions are explained. BR5 to BR8 tested |
 | 3b | **Plans.** Something big, cut into tasks and parts, with its progress | 2 | Works without internet and after a restart. BR20 to BR23 tested. Undo brings a removed plan back with its tasks |
 | 4 | **Notes.** Write, search, hang | 0 | Words survive the app being killed while writing, except those of the last half second. BR24 to BR28 tested |
-| 5 | **Activity.** The log screen | 2 | Every change appears once, with its author. An undone change is handled |
+| 5 | **Activity.** The history of changes, with Undo | 2 | BR29 to BR31 tested. The author of a change comes with feature 7, when there is more than one |
 | 6 | **Safe chat.** Server, token, limits, text only | 0, AI choice | Starts with a short Darija test. Wrong token refused. Limit works. Stop, lost network and retry work. No secret in the app file, no message in the logs |
 | 7 | **Chat that acts.** Tasks and notes through conversation | 2, 4, 6 | BR9 to BR13 tested. The Darija test set is measured on three models and one is chosen |
 | 8 | **Gmail, connect and read.** | 6 | Starts with the R3 test. The first installable build asks only for the permissions it uses. Read only. Disconnect erases everything from Gmail. Revoked access is handled |
@@ -365,7 +371,7 @@ One feature at a time. Each one ends with something usable on the phone, a repor
 | 10 | **Morning summary.** | 3 | One notification a day at a chosen hour, correct without internet |
 | 11 | **Release.** Encryption check, export, delete, performance, final security review | all | MASVS review written. Tested on a slow phone with a release build |
 
-The home of feature 1 leaves out two parts of the first design, because a button that leads nowhere would be fake: the "Ask Eyrem anything" bar comes with feature 6, the bottom bar when its screens exist (activity in 5, chat in 6). Tasks and Plans have a small bar of their own.
+The home of feature 1 leaves out two parts of the first design, because a button that leads nowhere would be fake: the "Ask Eyrem anything" bar comes with feature 6, the bottom bar with the chat. Activity opens from the header. Tasks and Plans have a small bar of their own.
 
 Features 1, 2, 4 and 6 depend only on the foundation, so they can be done in any order or dropped alone. Recommended order: as listed, because the robot comes first in the vision and AI is easier to understand once the app has real data to act on.
 

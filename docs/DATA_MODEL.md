@@ -39,7 +39,9 @@ The tables are created in [migrations.ts](../src/db/migrations.ts). This page sa
 | --- | --- |
 | `at`, `action`, `item_id` | When, what (`task.added`, `task.changed`, `task.done`, `task.reopened`, `task.removed`, `plan.added`, `plan.renamed`, `plan.removed`, `note.added`, `note.changed`, `note.pinned`, `note.unpinned`, `note.removed`), and on which item |
 | `before_json` | The item as it was. Empty when it was just added. This is what Undo puts back |
-| `undone_at` | Set when the change was undone |
+| `undone_at` | Set while the change is undone |
+
+The history on the Activity screen is this table, read again after each change. The name of an item is the one it has now: it is not saved in the line.
 
 The database itself refuses an empty title or note, one that is too long, a day or an hour that does not exist, an hour without a day, a part without a plan, and a plan that does not exist, even if the app forgets to check.
 
@@ -47,9 +49,10 @@ The database itself refuses an empty title or note, one that is too long, a day 
 
 - **Saved together.** A change and its line in `activity` are one transaction. If the phone stops in the middle, neither is saved.
 - **One at a time.** All the code goes through `inTransaction` in [database.ts](../src/db/database.ts), which makes each work wait for the one before.
-- **Undo** works on the last change of an item. If the same item changed again since, it is refused.
+- **Undo** works on the last change of an item, then on the one before, and so on. If the same item changed again since, it is refused. The line stays, marked as undone.
+- **Redo** takes back the last Undo, until the next change. The item as it was before Undo is only kept in memory for that, so it is gone when the app closes.
 - **Writing a note** saves it many times, but it is one line in `activity` from the moment the note is opened. So Undo goes back to before the writing, and not one pause back. Hanging the note ends that change, and the next words start another one.
-- **Erasing.** A removed task is kept 30 days, then erased for good with its lines in `activity`, because they hold its words too. A removed note too. A removed plan too: its tasks stay, and the name of their part is erased with it. This is done each time the app starts.
+- **Erasing.** A change is kept 30 days, then its line is erased, because it holds old words that the person believes are gone. The item stays. A removed task is also kept 30 days, then erased for good with all its lines. A removed note too. A removed plan too: its tasks stay, and the name of their part is erased with it. This is done each time the app starts.
 - **Migrations** only go forward. One that was published is never edited: a change is a new step at the end. An app older than its database refuses to open it, so it cannot damage it.
 
 ## Reminders

@@ -2,7 +2,7 @@
 
 A personal assistant for Android. The goal: a small robot, drawn in ink, that keeps tasks, notes and reminders, reads Gmail, and works by conversation, including in Darija written with Latin letters.
 
-**Status: early work.** Today the home, the tasks, their reminders, the plans and the notes work. Gmail and Messages lead to screens that are still empty. The rest is built one feature at a time, in the order given by the [plan](docs/PLAN.md).
+**Status: early work.** Today the home, the tasks, their reminders, the plans, the notes and the history of changes work. Gmail and Messages lead to screens that are still empty. The rest is built one feature at a time, in the order given by the [plan](docs/PLAN.md).
 
 ## Run it on a phone
 
