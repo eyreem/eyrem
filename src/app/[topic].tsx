@@ -1,35 +1,30 @@
 import { useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
 
 import { useLook } from '@/design/look';
 import { Text } from '@/design/Text';
 import { GoHome } from '@/features/home/GoHome';
-import { TopicPage, TopicTitle } from '@/features/home/TopicPage';
-import { isTopicId } from '@/features/home/topics';
+import { TopicPage } from '@/features/home/TopicPage';
+import { isTopicId, TOPICS } from '@/features/home/topics';
 
 /** The topics that are not built yet. A topic gets its own file here when its feature is built. */
 export default function TopicScreen() {
   const { topic } = useLocalSearchParams();
   const { palette } = useLook();
-  const insets = useSafeAreaInsets();
 
   if (!isTopicId(topic)) return <GoHome />;
+  const { name, intro, pose } = TOPICS[topic];
 
   return (
-    <TopicPage>
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 20 }]}>
-        <TopicTitle topic={topic} />
-        <View style={[styles.note, { backgroundColor: palette.surface }]}>
-          <Text variant="strong">I’m still learning this one.</Text>
-          <Text color="soft">There is nothing to use here yet. It comes in a next version.</Text>
-        </View>
-      </ScrollView>
+    <TopicPage title={name} subtitle={intro} pose={pose}>
+      <View style={[styles.note, { borderColor: palette.line }]}>
+        <Text variant="heading">I’m still learning this one.</Text>
+        <Text color="soft">There is nothing to use here yet. It comes in a next version.</Text>
+      </View>
     </TopicPage>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 20 },
-  note: { gap: 4, padding: 16, borderRadius: 14 },
+  note: { gap: 4, marginHorizontal: 20, paddingTop: 20, borderTopWidth: 1 },
 });

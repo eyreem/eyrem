@@ -19,7 +19,7 @@ const NAMES: Record<Group, string> = {
 type Props = {
   tasks: Task[];
   today: Day;
-  header: ReactElement;
+  header: ReactElement | undefined;
   onToggle: (task: Task) => void;
   onOpen: (task: Task) => void;
 };

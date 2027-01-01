@@ -1,90 +1,100 @@
 import { columnOf } from '@/design/screen';
-import { HOVER_HEIGHT, ROBOT_BOTTOM, ROBOT_RATIO, ROBOT_TOP, type Seat } from '@/robot/seat';
 
+import { DRAWING_RATIO } from './TopicDrawing';
 import type { TopicId } from './topics';
 
-export const CARD = { width: 128, height: 84 };
 export const HEADER_HEIGHT = 56;
+export const RAIL_HEIGHT = 12;
+/** The drawing at the end of a thread. Its name is written below. */
+export const DRAWING_WIDTH = 60;
+/** Room between the last line of words and the edge of the screen. */
+export const WORDS_BOTTOM = 20;
 
 const GAP = 12;
-/** Above this text size, cards around a robot would be too tight to read. */
-const LARGEST_ORBIT_TEXT = 1.3;
-const SMALLEST_STAGE = 330;
-const LARGEST_STAGGER = 34;
-const LIST_ROBOT_WIDTH = 116;
+/** "Messages", the longest name, at the normal text size. */
+const LONGEST_NAME = 66;
+const WIDEST_THING = 100;
+const SHORTEST_THREAD = 44;
+const LONGEST_THREAD = 130;
+const SMALLEST_SCENE = 150;
+/** The tallest of the two resting poses, for a width of 1. */
+const SCENE_RATIO = 330 / 320;
+
+/** Where each thread is tied, a quarter of the width apart, and its length next to the longest. */
+const THREADS: Record<TopicId, { at: number; length: number }> = {
+  gmail: { at: 0.14, length: 0.45 },
+  messages: { at: 0.38, length: 0.93 },
+  notes: { at: 0.62, length: 0.33 },
+  tasks: { at: 0.86, length: 1 },
+};
 
 type Screen = { width: number; height: number; fontScale: number };
 type Insets = { top: number; bottom: number };
-type Point = { left: number; top: number };
 
-export type HomeLayout = {
-  column: { left: number; width: number };
-  seat: Seat;
-} & (
+export type HomeLayout = { column: { left: number; width: number } } & (
   | {
-      kind: 'orbit';
-      /** Cards are placed from the top left corner of the stage. */
-      stage: { top: number; height: number };
-      cards: Record<TopicId, Point>;
+      kind: 'hanging';
+      railTop: number;
+      thingWidth: number;
+      /** `left` is where the box of the thing starts, `thread` is how far it hangs. */
+      things: Record<TopicId, { left: number; thread: number }>;
+      scene: { left: number; top: number; width: number; height: number };
     }
-  | {
-      kind: 'list';
-      /** Height kept for the robot between the header and the list. */
-      robotSpace: number;
-    }
+  | { kind: 'list' }
 );
 
 /**
- * Decides where everything goes on the home screen.
- * Normally the cards float around the robot. With large text, or on a very short screen,
- * they become a simple list that scrolls.
+ * Decides where everything goes on the home screen: things hang from a rail, Eyrem rests below,
+ * and its words are at the bottom. When the names are too large to hang side by side, or on a very
+ * short screen, the home becomes a simple list that scrolls.
  */
 export function homeLayout({ width, height, fontScale }: Screen, insets: Insets): HomeLayout {
   const column = columnOf(width);
-  const headerBottom = insets.top + HEADER_HEIGHT;
+  const railTop = insets.top + HEADER_HEIGHT;
+  const threadTop = railTop + RAIL_HEIGHT / 2;
+  const wordsTop = height - insets.bottom - WORDS_BOTTOM - wordsHeight(fontScale);
 
-  const stageTop = headerBottom + introHeight(fontScale) + GAP;
-  const available = height - insets.bottom - GAP - stageTop;
+  // The threads and the scene share the height that the rest leaves free.
+  const free = wordsTop - threadTop - thingHeight(fontScale) - 2 * GAP;
+  const wanted = column.width * 0.84 * SCENE_RATIO;
+  const longest = Math.min(LONGEST_THREAD, Math.max(SHORTEST_THREAD, free - wanted));
+  const sceneHeight = Math.min(wanted, free - longest);
 
-  if (fontScale > LARGEST_ORBIT_TEXT || available < SMALLEST_STAGE) {
-    const seat = {
-      x: (width - LIST_ROBOT_WIDTH) / 2,
-      y: headerBottom,
-      width: LIST_ROBOT_WIDTH,
-    };
-    return { kind: 'list', column, seat, robotSpace: seat.width * ROBOT_RATIO + GAP };
+  const betweenThreads = column.width * (THREADS.messages.at - THREADS.gmail.at);
+  const thingWidth = Math.min(WIDEST_THING, Math.floor(betweenThreads));
+  if (LONGEST_NAME * fontScale > thingWidth || sceneHeight < SMALLEST_SCENE) {
+    return { kind: 'list', column };
   }
 
-  const stageHeight = Math.min(available, column.width * 1.3);
-  const top = stageTop + (available - stageHeight) / 2;
-
-  // The right cards sit a little lower than the left ones, as much as the height allows.
-  const stagger = Math.min(LARGEST_STAGGER, (stageHeight - SMALLEST_STAGE) / 3);
-  const left = column.width * 0.07;
-  const right = column.width * 0.93 - CARD.width;
-  const cards = {
-    gmail: { left, top: 0 },
-    messages: { left: right, top: stagger },
-    notes: { left: left - 6, top: stageHeight - CARD.height - stagger },
-    tasks: { left: right + 6, top: stageHeight - CARD.height },
+  const hang = (topic: TopicId) => ({
+    left: column.left + THREADS[topic].at * column.width - thingWidth / 2,
+    thread: THREADS[topic].length * longest,
+  });
+  const things = {
+    gmail: hang('gmail'),
+    messages: hang('messages'),
+    notes: hang('notes'),
+    tasks: hang('tasks'),
   };
 
-  // The robot fills the height that the cards leave free, so it never hides their words.
-  const free = { top: cards.messages.top + CARD.height, bottom: cards.notes.top };
-  const tallest = (free.bottom - free.top - HOVER_HEIGHT) / (ROBOT_BOTTOM - ROBOT_TOP);
-  const robotHeight = Math.min(tallest, column.width * 0.66 * ROBOT_RATIO);
-  const robotWidth = robotHeight / ROBOT_RATIO;
-  const middle = (free.top + HOVER_HEIGHT + free.bottom) / 2;
-  const seat = {
-    x: (width - robotWidth) / 2,
-    y: top + middle - (robotHeight * (ROBOT_TOP + ROBOT_BOTTOM)) / 2,
-    width: robotWidth,
+  const sceneWidth = sceneHeight / SCENE_RATIO;
+  const spare = free - longest - sceneHeight;
+  const scene = {
+    left: (width - sceneWidth) / 2,
+    top: wordsTop - GAP - sceneHeight - spare / 2,
+    width: sceneWidth,
+    height: sceneHeight,
   };
 
-  return { kind: 'orbit', column, seat, stage: { top, height: stageHeight }, cards };
+  return { kind: 'hanging', column, railTop, thingWidth, things, scene };
 }
 
-/** The crazy mode button, the greeting on one line and the line under it. */
-function introHeight(fontScale: number): number {
-  return 58 + 60 * fontScale;
+/** A drawing and one line under it. */
+export function thingHeight(fontScale: number): number {
+  return DRAWING_WIDTH * DRAWING_RATIO + 4 + 20 * fontScale;
+}
+
+/** A title on one line, and two lines under it. */
+export function wordsHeight(fontScale: number): number {
+  return 44 * fontScale + 4 + 2 * 22 * fontScale;
 }

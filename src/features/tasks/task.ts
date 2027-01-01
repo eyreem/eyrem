@@ -46,10 +46,6 @@ export function rowsOf(tasks: Task[], today: Day): Row[] {
   const groups: Record<Group, Task[]> = { late: [], today: [], later: [], someday: [], done: [] };
   for (const task of tasks) groups[groupOf(task, today)].push(task);
 
-  const byDay = (a: Task, b: Task) =>
-    compare(a.dueDate ?? '', b.dueDate ?? '') ||
-    compare(a.dueTime ?? AFTER_ANY_HOUR, b.dueTime ?? AFTER_ANY_HOUR) ||
-    compare(a.createdAt, b.createdAt);
   groups.late.sort(byDay);
   groups.today.sort(byDay);
   groups.later.sort(byDay);
@@ -64,6 +60,23 @@ export function rowsOf(tasks: Task[], today: Day): Row[] {
       ...members.map((task): Row => ({ kind: 'task', group, task })),
     ];
   });
+}
+
+/** How many tasks are still open on a day, the late ones included, and the first one to do. */
+export function leftOn(tasks: Task[], day: Day): { count: number; next: string | null } {
+  const open = tasks
+    .filter((task) => !task.completedAt && task.dueDate !== null && task.dueDate <= day)
+    .sort(byDay);
+  const next = open.find((task) => task.dueDate === day) ?? open[0];
+  return { count: open.length, next: next?.title ?? null };
+}
+
+function byDay(a: Task, b: Task): number {
+  return (
+    compare(a.dueDate ?? '', b.dueDate ?? '') ||
+    compare(a.dueTime ?? AFTER_ANY_HOUR, b.dueTime ?? AFTER_ANY_HOUR) ||
+    compare(a.createdAt, b.createdAt)
+  );
 }
 
 function compare(a: string, b: string): number {

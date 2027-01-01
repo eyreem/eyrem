@@ -1,12 +1,13 @@
-import type { IconName } from '@/design/Icon';
+import type { PoseName } from '@/robot/poses';
 
 type Topic = {
   name: string;
-  /** On the card. */
+  /** What a screen reader adds to the name. Also written in the list of the home. */
   blurb: string;
   /** On the topic's own screen. */
   intro: string;
-  icon: IconName;
+  /** What Eyrem does on that screen. */
+  pose: PoseName;
 };
 
 export type TopicId = 'gmail' | 'messages' | 'notes' | 'tasks';
@@ -16,25 +17,25 @@ export const TOPICS: Record<TopicId, Topic> = {
     name: 'Gmail',
     blurb: 'Read & draft email',
     intro: 'Read, catch up, and draft replies.',
-    icon: 'mail',
+    pose: 'waiting',
   },
   messages: {
     name: 'Messages',
     blurb: 'Catch up & reply',
     intro: 'The people waiting for your answer.',
-    icon: 'chat',
+    pose: 'waiting',
   },
   notes: {
     name: 'Notes',
     blurb: 'Save quick ideas',
     intro: 'A home for ideas worth keeping.',
-    icon: 'note',
+    pose: 'notebook',
   },
   tasks: {
     name: 'Tasks',
     blurb: 'Plan what’s next',
     intro: 'A short list for everything on your mind.',
-    icon: 'task',
+    pose: 'clipboard',
   },
 };
 

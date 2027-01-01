@@ -25,7 +25,7 @@ async function wait(ms: number) {
   await act(async () => jest.advanceTimersByTime(ms));
 }
 
-const greeting = (name = 'Hey, I’m Eyrem.') => screen.getByRole('heading', { name });
+const greeting = (name: string | RegExp = /^Good /) => screen.getByRole('heading', { name });
 const card = (name: RegExp) => screen.getByRole('button', { name });
 
 describe('home', () => {

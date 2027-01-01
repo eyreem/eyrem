@@ -22,7 +22,11 @@ export function LookMenu({ right }: { right: number }) {
 
   return (
     <>
-      <IconButton icon="sliders" label="Change the colours" onPress={() => setOpen(true)} />
+      <IconButton
+        icon={palette.dark ? 'moon' : 'sun'}
+        label="Change the colours"
+        onPress={() => setOpen(true)}
+      />
       <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
         <Pressable accessibilityLabel="Close" onPress={close} style={styles.outside} />
         <View

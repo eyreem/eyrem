@@ -4,7 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/design/Button';
 import { Text } from '@/design/Text';
-import { TopicPage, TopicTitle } from '@/features/home/TopicPage';
+import { TopicPage } from '@/features/home/TopicPage';
+import { TOPICS } from '@/features/home/topics';
 import { NoticeBar } from '@/features/tasks/NoticeBar';
 import { RingingNote } from '@/features/tasks/RingingNote';
 import type { Task, TaskDraft } from '@/features/tasks/task';
@@ -52,11 +53,12 @@ export default function TasksScreen() {
     if (await remove(task.id)) setEditing(null);
   }
 
+  const { name, intro, pose } = TOPICS.tasks;
+
   if (tasks === 'loading' || tasks === 'failed') {
     return (
-      <TopicPage>
+      <TopicPage title={name} subtitle={intro} pose={pose}>
         <View style={styles.message}>
-          <TopicTitle topic="tasks" />
           {tasks === 'loading' ? (
             <Text color="soft">Opening your tasks…</Text>
           ) : (
@@ -71,17 +73,14 @@ export default function TasksScreen() {
   }
 
   return (
-    <TopicPage>
+    <TopicPage title={name} subtitle={intro} pose={pose}>
       <TaskList
         tasks={tasks}
         today={today}
         header={
-          <>
-            <TopicTitle topic="tasks" />
-            {ringing && tasks.some((task) => task.dueTime && !task.completedAt) && (
-              <RingingNote ringing={ringing} onRepair={repair} />
-            )}
-          </>
+          ringing && tasks.some((task) => task.dueTime && !task.completedAt) ? (
+            <RingingNote ringing={ringing} onRepair={repair} />
+          ) : undefined
         }
         onToggle={toggle}
         onOpen={setEditing}
