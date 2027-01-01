@@ -69,6 +69,7 @@
   "jest": {
     "preset": "jest-expo",
     "resolver": "react-native-reanimated/jest/resolver",
+    "globalSetup": "./tests/timeZone.ts",
     "setupFilesAfterEnv": [
       "./tests/setup.ts"
     ],
