@@ -5,6 +5,9 @@ import { inTransaction } from '@/db/database';
 import { addDays, dayOf, longLabel } from '@/features/tasks/day';
 
 export const button = (name: string | RegExp) => screen.getByRole('button', { name });
+export const heading = (name: string) => screen.getByRole('heading', { name });
+/** A day of the week on the screen. */
+export const weekday = (name: string | RegExp) => screen.getByRole('radio', { name });
 export const checkbox = (name: string) => screen.getByRole('checkbox', { name });
 export const input = () => screen.getByLabelText('Task');
 
@@ -14,18 +17,14 @@ export async function open() {
   return app;
 }
 
-/** Finds tomorrow in the calendar, which is open. On the last day of a month it is a page further. */
-export async function tapTomorrow() {
+/** Goes to tomorrow with the calendar. On the last day of a month it is a page further. */
+export async function goToTomorrow() {
+  await fireEvent.press(button('Pick a day'));
   const tomorrow = longLabel(addDays(dayOf(new Date()), 1));
   if (!screen.queryByRole('button', { name: tomorrow })) {
     await fireEvent.press(button('Month after'));
   }
   await fireEvent.press(button(tomorrow));
-}
-
-export async function chooseTomorrow() {
-  await fireEvent.press(button('Pick a day'));
-  await tapTomorrow();
 }
 
 export async function write(title: string) {

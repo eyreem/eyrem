@@ -35,10 +35,13 @@ export function addMonths(month: Month, count: number): Month {
   return date.toISOString().slice(0, 7);
 }
 
+/** 0 for a Monday, 6 for a Sunday. */
+const placeInWeek = (day: Day) => (toUtc(day).getUTCDay() + 6) % DAYS_IN_WEEK;
+
 /** The weeks of a month, from Monday to Sunday. Places before and after the month are null. */
 export function weeksOf(month: Month): (Day | null)[][] {
   const first = `${month}-01`;
-  const placesBefore = (toUtc(first).getUTCDay() + 6) % DAYS_IN_WEEK;
+  const placesBefore = placeInWeek(first);
 
   const places = Array.from({ length: LONGEST_MONTH_WEEKS * DAYS_IN_WEEK }, (_, place) => {
     const day = addDays(first, place - placesBefore);
@@ -63,13 +66,47 @@ export function longLabel(day: Day): string {
   return write(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-/** The way a person says a day: "Tomorrow", "Monday", "4 Jan". */
-export function dayLabel(day: Day, today: Day): string {
+/** The seven days, from Monday to Sunday, around a day. */
+export function weekOf(day: Day): Day[] {
+  const monday = addDays(day, -placeInWeek(day));
+  return Array.from({ length: DAYS_IN_WEEK }, (_, place) => addDays(monday, place));
+}
+
+/** The short name of a day of the week, such as "Fri". */
+export const weekdayLabel = (day: Day): string => write(day, { weekday: 'short' });
+
+/** A day as the title of a page: "Today", "Tomorrow", "Wednesday". */
+export function dayName(day: Day, today: Day): string {
   if (day === today) return 'Today';
   if (day === addDays(today, 1)) return 'Tomorrow';
   if (day === addDays(today, -1)) return 'Yesterday';
-  if (day > today && day < addDays(today, DAYS_IN_WEEK)) return write(day, { weekday: 'long' });
-
-  const sameYear = day.slice(0, 4) === today.slice(0, 4);
-  return write(day, { day: 'numeric', month: 'short', ...(!sameYear && { year: 'numeric' }) });
+  return write(day, { weekday: 'long' });
 }
+
+/** What the title does not say: "Friday 1 January", or "20 January" under "Wednesday". */
+export function dateLine(day: Day, today: Day): string {
+  const near = day >= addDays(today, -1) && day <= addDays(today, 1);
+  return write(day, {
+    ...(near && { weekday: 'long' }),
+    day: 'numeric',
+    month: 'long',
+    ...(!sameYear(day, today) && { year: 'numeric' }),
+  }).replace(',', '');
+}
+
+/** A day in two short words, so that a column of them stays straight: "Sat 2", "21 Feb". */
+export function shortLabel(day: Day, today: Day): string {
+  if (day === today) return 'Today';
+  const near = day > addDays(today, -DAYS_IN_WEEK) && day < addDays(today, DAYS_IN_WEEK);
+  if (near) return `${weekdayLabel(day)} ${dateNumber(day)}`;
+  return write(day, {
+    day: 'numeric',
+    month: 'short',
+    ...(!sameYear(day, today) && { year: 'numeric' }),
+  });
+}
+
+/** The day of the month, without a zero in front. */
+export const dateNumber = (day: Day): string => String(Number(day.slice(-2)));
+
+const sameYear = (a: Day, b: Day) => a.slice(0, 4) === b.slice(0, 4);

@@ -33,9 +33,7 @@ export function TimePicker({ isPossible, onChoose, onClose }: Props) {
           onPress={onClose}
           style={[styles.outside, { backgroundColor: palette.canvas }]}
         />
-        <View
-          style={[styles.clock, { backgroundColor: palette.surface, borderColor: palette.line }]}
-        >
+        <View style={[styles.clock, { backgroundColor: palette.surface }]}>
           <View style={styles.header}>
             <Text variant="strong" role="heading" accessibilityLiveRegion="polite">
               {hour ? 'At what minute?' : 'At what hour?'}
@@ -63,7 +61,7 @@ export function TimePicker({ isPossible, onChoose, onClose }: Props) {
 const styles = StyleSheet.create({
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 8 },
   outside: { ...StyleSheet.absoluteFill, opacity: 0.8 },
-  clock: { width: '100%', maxWidth: 360, padding: 6, borderWidth: 1, borderRadius: 22 },
+  clock: { width: '100%', maxWidth: 360, padding: 6, borderRadius: 24 },
   header: {
     minHeight: 48,
     flexDirection: 'row',

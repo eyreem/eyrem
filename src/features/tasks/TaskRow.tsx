@@ -4,28 +4,30 @@ import { Icon } from '@/design/Icon';
 import { useLook } from '@/design/look';
 import { Text } from '@/design/Text';
 
-import { dayLabel, dayOf, type Day } from './day';
+import { shortLabel, type Day } from './day';
 import type { Task } from './task';
 
 type Props = {
   task: Task;
+  /** The day of the page. */
+  day: Day;
   today: Day;
-  /** Tasks for today already sit under the word "Today". */
-  showDay: boolean;
+  /** The first of its section has no line above it. */
+  first: boolean;
   onToggle: () => void;
   onOpen: () => void;
 };
 
-export function TaskRow({ task, today, showDay, onToggle, onOpen }: Props) {
+export function TaskRow({ task, day, today, first, onToggle, onOpen }: Props) {
   const { palette } = useLook();
-  const { title, dueDate, dueTime, completedAt } = task;
-  const done = completedAt !== null;
-  const when = completedAt
-    ? finishedLabel(completedAt, today)
-    : [showDay && dueDate && dayLabel(dueDate, today), dueTime].filter(Boolean).join(', ');
+  const { title, dueDate, dueTime } = task;
+  const done = task.completedAt !== null;
+  // A late task on the page of today says its day. Otherwise the page already does.
+  const late = !done && dueDate !== null && dueDate < day;
+  const when = done ? null : late ? shortLabel(dueDate, today) : dueTime;
 
   return (
-    <View style={[styles.row, { backgroundColor: palette.surface, borderColor: palette.line }]}>
+    <View style={styles.row}>
       <Pressable
         role="checkbox"
         aria-checked={done}
@@ -47,13 +49,13 @@ export function TaskRow({ task, today, showDay, onToggle, onOpen }: Props) {
         accessibilityRole="button"
         accessibilityLabel={when ? `Change ${title}, ${when}` : `Change ${title}`}
         onPress={onOpen}
-        style={styles.words}
+        style={[styles.words, !first && { borderTopWidth: 1, borderColor: palette.line }]}
       >
-        <Text variant="strong" color={done ? 'soft' : 'text'} style={done && styles.done}>
+        <Text color={done ? 'soft' : 'text'} style={[styles.title, done && styles.done]}>
           {title}
         </Text>
-        {when !== '' && (
-          <Text variant="small" color="soft">
+        {when && (
+          <Text variant="strong" color={late ? 'warm' : 'accent'} style={styles.when}>
             {when}
           </Text>
         )}
@@ -62,15 +64,10 @@ export function TaskRow({ task, today, showDay, onToggle, onOpen }: Props) {
   );
 }
 
-/** "Finished today", "Finished 28 Dec": what a history needs to say. */
-function finishedLabel(completedAt: string, today: Day): string {
-  const day = dayLabel(dayOf(new Date(completedAt)), today);
-  return `Finished ${day.charAt(0).toLowerCase()}${day.slice(1)}`;
-}
-
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', borderWidth: 1, borderRadius: 16 },
-  check: { width: 52, minHeight: 52, alignItems: 'center', justifyContent: 'center' },
+  // The circle lines up with the words of the page, and its touch area goes a little outside.
+  row: { flexDirection: 'row', marginLeft: -10 },
+  check: { width: 48, minHeight: 54, alignItems: 'center', justifyContent: 'center' },
   circle: {
     width: 28,
     height: 28,
@@ -79,6 +76,16 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderRadius: 14,
   },
-  words: { flex: 1, minHeight: 52, justifyContent: 'center', paddingVertical: 8, paddingRight: 16 },
+  words: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minHeight: 54,
+    marginLeft: 4,
+    paddingVertical: 8,
+  },
+  title: { flex: 1, fontSize: 17 },
   done: { textDecorationLine: 'line-through' },
+  when: { fontVariant: ['tabular-nums'] },
 });

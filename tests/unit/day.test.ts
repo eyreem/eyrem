@@ -1,4 +1,14 @@
-import { addDays, addMonths, dayLabel, dayOf, monthLabel, weeksOf } from '@/features/tasks/day';
+import {
+  addDays,
+  addMonths,
+  dateLine,
+  dayName,
+  dayOf,
+  monthLabel,
+  shortLabel,
+  weekOf,
+  weeksOf,
+} from '@/features/tasks/day';
 
 it('reads the day from the clock of the phone', () => {
   expect(dayOf(new Date(2027, 0, 4, 0, 0))).toBe('2027-01-04');
@@ -42,14 +52,25 @@ describe('the weeks of a month', () => {
   });
 });
 
+it.each(['2026-12-28', '2026-12-31', '2027-01-03'])('finds the week around %s', (day) => {
+  const week = weekOf(day);
+
+  expect(week).toHaveLength(7);
+  expect(week[0]).toBe('2026-12-28');
+  expect(week[6]).toBe('2027-01-03');
+});
+
 it.each([
-  ['2026-12-30', 'Yesterday'],
-  ['2026-12-31', 'Today'],
-  ['2027-01-01', 'Tomorrow'],
-  ['2027-01-04', 'Monday'],
-  ['2027-01-06', 'Wednesday'],
-  ['2027-01-07', '7 Jan 2027'],
-  ['2026-12-20', '20 Dec'],
-])('says %s as a person would', (day, expected) => {
-  expect(dayLabel(day, '2026-12-31')).toBe(expected);
+  ['2026-12-30', 'Yesterday', 'Wednesday 30 December', 'Wed 30'],
+  ['2026-12-31', 'Today', 'Thursday 31 December', 'Today'],
+  ['2027-01-01', 'Tomorrow', 'Friday 1 January 2027', 'Fri 1'],
+  ['2027-01-06', 'Wednesday', '6 January 2027', 'Wed 6'],
+  ['2027-01-07', 'Thursday', '7 January 2027', '7 Jan 2027'],
+  ['2026-12-25', 'Friday', '25 December', 'Fri 25'],
+  ['2026-12-24', 'Thursday', '24 December', '24 Dec'],
+])('says %s as a person would', (day, name, line, short) => {
+  const today = '2026-12-31';
+  expect(dayName(day, today)).toBe(name);
+  expect(dateLine(day, today)).toBe(line);
+  expect(shortLabel(day, today)).toBe(short);
 });

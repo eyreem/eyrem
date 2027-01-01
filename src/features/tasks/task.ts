@@ -1,4 +1,4 @@
-import type { Day } from './day';
+import { dayOf, type Day } from './day';
 import type { Time } from './time';
 
 /** The longest title. The database refuses more. */
@@ -27,48 +27,59 @@ export function cleanTitle(text: string): string | null {
 
 const AFTER_ANY_HOUR = '24:00';
 
-export type Group = 'late' | 'today' | 'later' | 'someday' | 'done';
+export type Section = 'todo' | 'someday' | 'completed';
 
-export type Row = { kind: 'heading'; group: Group } | { kind: 'task'; group: Group; task: Task };
-
-function groupOf({ completedAt, dueDate }: Task, today: Day): Group {
-  if (completedAt) return 'done';
-  if (!dueDate) return 'someday';
-  if (dueDate === today) return 'today';
-  return dueDate < today ? 'late' : 'later';
-}
+export type Row =
+  | { kind: 'heading'; section: Section }
+  | { kind: 'task'; task: Task; first: boolean }
+  /** Nothing is left to do: nothing was ever written, all is finished, or the day is empty. */
+  | { kind: 'free'; why: 'new' | 'finished' | 'empty' };
 
 /**
- * The list as it is shown: a heading, then its tasks, for each group that has some.
- * The nearest day comes first. The done tasks stay at the end as a history, the last one first.
+ * The page of one day. The page of today also has the late tasks, first, and the ones without a
+ * day. A finished task stays on its day, and on the day it was finished, as a history.
  */
-export function rowsOf(tasks: Task[], today: Day): Row[] {
-  const groups: Record<Group, Task[]> = { late: [], today: [], later: [], someday: [], done: [] };
-  for (const task of tasks) groups[groupOf(task, today)].push(task);
+export function pageOf(tasks: Task[], day: Day, today: Day): Row[] {
+  const todo = openOn(tasks, day, today);
+  const someday = tasks.filter((task) => !task.completedAt && !task.dueDate && day === today);
+  const completed = tasks.filter(
+    ({ completedAt, dueDate }) =>
+      completedAt && (dueDate === day || dayOf(new Date(completedAt)) === day),
+  );
+  someday.sort(byDay);
+  completed.sort((a, b) => compare(b.completedAt ?? '', a.completedAt ?? ''));
 
-  groups.late.sort(byDay);
-  groups.today.sort(byDay);
-  groups.later.sort(byDay);
-  groups.someday.sort(byDay);
-  groups.done.sort((a, b) => compare(b.completedAt ?? '', a.completedAt ?? ''));
-
-  return (Object.keys(groups) as Group[]).flatMap((group): Row[] => {
-    const members = groups[group];
-    if (members.length === 0) return [];
-    return [
-      { kind: 'heading', group },
-      ...members.map((task): Row => ({ kind: 'task', group, task })),
-    ];
-  });
+  const free = tasks.length === 0 ? 'new' : completed.length > 0 ? 'finished' : 'empty';
+  return [
+    ...(todo.length > 0 ? sectionOf('todo', todo) : [{ kind: 'free', why: free } as const]),
+    ...sectionOf('completed', completed),
+    ...sectionOf('someday', someday),
+  ];
 }
 
-/** How many tasks are still open on a day, the late ones included, and the first one to do. */
-export function leftOn(tasks: Task[], day: Day): { count: number; next: string | null } {
-  const open = tasks
-    .filter((task) => !task.completedAt && task.dueDate !== null && task.dueDate <= day)
-    .sort(byDay);
-  const next = open.find((task) => task.dueDate === day) ?? open[0];
+function sectionOf(section: Section, tasks: Task[]): Row[] {
+  if (tasks.length === 0) return [];
+  return [
+    { kind: 'heading', section },
+    ...tasks.map((task, index): Row => ({ kind: 'task', task, first: index === 0 })),
+  ];
+}
+
+/** How many tasks are left today, the late ones included, and the first one to do. */
+export function leftToday(tasks: Task[], today: Day): { count: number; next: string | null } {
+  const open = openOn(tasks, today, today);
+  const next = open.find((task) => task.dueDate === today) ?? open[0];
   return { count: open.length, next: next?.title ?? null };
+}
+
+/** The tasks still to do on a day, in order. What is late waits on the page of today. */
+function openOn(tasks: Task[], day: Day, today: Day): Task[] {
+  return tasks
+    .filter(
+      ({ completedAt, dueDate }) =>
+        !completedAt && dueDate && (dueDate === day || (day === today && dueDate < today)),
+    )
+    .sort(byDay);
 }
 
 function byDay(a: Task, b: Task): number {

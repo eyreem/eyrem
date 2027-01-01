@@ -3,9 +3,12 @@ import { BackHandler, Keyboard, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/design/Button';
+import { IconButton } from '@/design/IconButton';
 import { Text } from '@/design/Text';
 import { TopicPage } from '@/features/home/TopicPage';
 import { TOPICS } from '@/features/home/topics';
+import { dateLine, dayName, type Day } from '@/features/tasks/day';
+import { DayPicker } from '@/features/tasks/DayPicker';
 import { NoticeBar } from '@/features/tasks/NoticeBar';
 import { RingingNote } from '@/features/tasks/RingingNote';
 import type { Task, TaskDraft } from '@/features/tasks/task';
@@ -14,6 +17,7 @@ import { TaskList } from '@/features/tasks/TaskList';
 import { useRinging } from '@/features/tasks/useReminders';
 import { useTasks } from '@/features/tasks/useTasks';
 import { useToday } from '@/features/tasks/useToday';
+import { WeekStrip } from '@/features/tasks/WeekStrip';
 import { useRobot } from '@/robot/RobotProvider';
 
 export default function TasksScreen() {
@@ -23,6 +27,10 @@ export default function TasksScreen() {
   const { tasks, notice, retry, add, edit, finish, reopen, remove, undo } = useTasks();
   const { ringing, ask, repair } = useRinging();
   const [editing, setEditing] = useState<Task | null>(null);
+  // Null follows today, also past midnight.
+  const [picked, setPicked] = useState<Day | null>(null);
+  const [picking, setPicking] = useState(false);
+  const day = picked ?? today;
 
   // While a task is being changed, Android's back button leaves the change, not the screen.
   useEffect(() => {
@@ -34,6 +42,11 @@ export default function TasksScreen() {
     return () => back.remove();
   }, [editing]);
 
+  function goTo(next: Day) {
+    setPicked(next === today ? null : next);
+    setPicking(false);
+  }
+
   async function toggle(task: Task) {
     Keyboard.dismiss();
     if (task.completedAt) await reopen(task.id);
@@ -44,6 +57,10 @@ export default function TasksScreen() {
     const saved = await (editing ? edit(editing, draft) : add(draft));
     if (!saved) return false;
     setEditing(null);
+    // The page goes where the task now is. Late tasks and the ones without a day are on today's.
+    if (draft.dueDate !== editing?.dueDate) {
+      goTo(draft.dueDate && draft.dueDate > today ? draft.dueDate : today);
+    }
     // The first hour is the moment to ask for permission: now the person knows what it is for.
     if (draft.dueTime) void ask();
     return true;
@@ -53,11 +70,15 @@ export default function TasksScreen() {
     if (await remove(task.id)) setEditing(null);
   }
 
-  const { name, intro, pose } = TOPICS.tasks;
+  const page = {
+    title: dayName(day, today),
+    subtitle: dateLine(day, today),
+    pose: TOPICS.tasks.pose,
+  };
 
   if (tasks === 'loading' || tasks === 'failed') {
     return (
-      <TopicPage title={name} subtitle={intro} pose={pose}>
+      <TopicPage {...page}>
         <View style={styles.message}>
           {tasks === 'loading' ? (
             <Text color="soft">Opening your tasks…</Text>
@@ -72,13 +93,31 @@ export default function TasksScreen() {
     );
   }
 
+  const open = tasks.filter((task) => !task.completedAt);
+
   return (
-    <TopicPage title={name} subtitle={intro} pose={pose}>
+    <TopicPage
+      {...page}
+      // A change has its own choice of day, and needs the room.
+      action={
+        !editing && (
+          <IconButton icon="calendar" label="Pick a day" onPress={() => setPicking(true)} />
+        )
+      }
+    >
+      {!editing && (
+        <WeekStrip
+          day={day}
+          busy={new Set(open.flatMap(({ dueDate }) => dueDate ?? []))}
+          onChoose={goTo}
+        />
+      )}
       <TaskList
         tasks={tasks}
+        day={day}
         today={today}
         header={
-          ringing && tasks.some((task) => task.dueTime && !task.completedAt) ? (
+          ringing && open.some((task) => task.dueTime) ? (
             <RingingNote ringing={ringing} onRepair={repair} />
           ) : undefined
         }
@@ -91,6 +130,7 @@ export default function TasksScreen() {
         {editing ? (
           <TaskForm
             key={editing.id}
+            day={day}
             today={today}
             onSave={save}
             editing={{
@@ -100,9 +140,12 @@ export default function TasksScreen() {
             }}
           />
         ) : (
-          <TaskForm key="new" today={today} onSave={save} />
+          <TaskForm key="new" day={day} today={today} onSave={save} />
         )}
       </View>
+      {picking && (
+        <DayPicker chosen={day} today={today} onChoose={goTo} onClose={() => setPicking(false)} />
+      )}
     </TopicPage>
   );
 }

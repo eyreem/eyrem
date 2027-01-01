@@ -6,7 +6,7 @@ import {
   button,
   checkbox,
   chooseHour,
-  chooseTomorrow,
+  goToTomorrow,
   emptyTasks,
   fixDate,
   input,
@@ -19,7 +19,7 @@ const TOMORROW_9_05 = new Date(2027, 0, 1, 9, 5);
 
 /** Writes a task for tomorrow at 09:05, and waits until the phone knows it. */
 async function writeWithHour(title: string) {
-  await chooseTomorrow();
+  await goToTomorrow();
   await chooseHour('09', '05');
   await write(title);
   await waitFor(() => expect(phone.rings()).toContainEqual([title, TOMORROW_9_05]));
@@ -100,7 +100,7 @@ describe('a task with an hour', () => {
 describe('the permission to ring', () => {
   it('is asked with the first hour, never before', async () => {
     await open();
-    await chooseTomorrow();
+    await goToTomorrow();
     await write('Buy bread');
     expect(phone.timesAsked).toBe(0);
 
@@ -161,7 +161,7 @@ it('says that a task may not ring when the phone refuses it', async () => {
   jest.spyOn(console, 'warn').mockImplementation(() => {});
   phone.broken = true;
   await open();
-  await chooseTomorrow();
+  await goToTomorrow();
   await chooseHour('09', '05');
   await write('Call Omar');
 

@@ -67,7 +67,7 @@ describe('topics', () => {
     await wait(600);
 
     expect(screen).toHavePathname('/tasks');
-    expect(screen.getByRole('heading', { name: 'Tasks' })).toBeOnTheScreen();
+    expect(screen.getByRole('heading', { name: 'Today' })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
     expect(screen).toHavePathname('/');

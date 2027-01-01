@@ -7,7 +7,7 @@ import { useLook } from '@/design/look';
 import { MainButton } from '@/design/MainButton';
 import { FONTS, Text } from '@/design/Text';
 
-import { dayLabel, type Day } from './day';
+import { shortLabel, type Day } from './day';
 import { DayPicker } from './DayPicker';
 import { HourButton } from './HourButton';
 import { cleanTitle, TITLE_MAX, type Task, type TaskDraft } from './task';
@@ -15,6 +15,8 @@ import { hourHasPassed } from './time';
 import { TimePicker } from './TimePicker';
 
 type Props = {
+  /** The day on the screen. A new task goes there. */
+  day: Day;
   today: Day;
   /** True once it is saved. What was written stays in the form until then. */
   onSave: (draft: TaskDraft) => Promise<boolean>;
@@ -22,15 +24,19 @@ type Props = {
   editing?: { task: Task; onRemove: () => void; onCancel: () => void };
 };
 
-/** Writes a task: its words and, if wanted, its day and the hour it rings. */
-export function TaskForm({ today, onSave, editing }: Props) {
+/** Writes a task: its words and, if wanted, the hour it rings. A change can also move its day. */
+export function TaskForm({ day, today, onSave, editing }: Props) {
   const { palette } = useLook();
   const [text, setText] = useState(editing?.task.title ?? '');
-  const [dueDate, setDueDate] = useState(editing?.task.dueDate ?? null);
+  const [movedTo, setMovedTo] = useState(editing?.task.dueDate ?? null);
   const [dueTime, setDueTime] = useState(editing?.task.dueTime ?? null);
   const [picking, setPicking] = useState<'day' | 'hour' | null>(null);
   const [saves, setSaves] = useState(0);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
+
+  // Nothing new can be done on a day that is over, so it is for today.
+  const newDay = day < today ? today : day;
+  const dueDate = editing ? movedTo : newDay;
 
   // Android's back button hides the keyboard but leaves the field focused, and React Native does
   // not open the keyboard for a field that is focused already. So the field lets go too.
@@ -38,8 +44,6 @@ export function TaskForm({ today, onSave, editing }: Props) {
     const hidden = Keyboard.addListener('keyboardDidHide', () => input.current?.blur());
     return () => hidden.remove();
   }, []);
-
-  const otherDay = dueDate !== today ? dueDate : null;
 
   async function save() {
     const title = cleanTitle(text);
@@ -51,37 +55,51 @@ export function TaskForm({ today, onSave, editing }: Props) {
       // The task is written: leave the room to the list, where it now is.
       Keyboard.dismiss();
       setText('');
-      chooseDay(null);
+      setDueTime(null);
       setSaves((count) => count + 1);
     }
   }
 
-  function chooseDay(day: Day | null) {
-    setDueDate(day);
-    // An hour alone means nothing.
-    if (!day) setDueTime(null);
-  }
-
-  // A second tap on the chosen day takes the day away.
-  const toggle = (day: Day) => chooseDay(day === dueDate ? null : day);
-
   return (
     <View style={styles.form}>
       {editing && (
-        <View style={styles.line}>
-          <Text variant="strong" role="heading" style={styles.fill}>
-            Change this task
-          </Text>
-          <Button label="Remove" onPress={editing.onRemove} />
-          <IconButton icon="close" label="Cancel" onPress={editing.onCancel} />
-        </View>
+        <>
+          <View style={styles.line}>
+            <Text variant="strong" role="heading" style={styles.fill}>
+              Change this task
+            </Text>
+            <Button label="Remove" onPress={editing.onRemove} />
+            <IconButton icon="close" label="Cancel" onPress={editing.onCancel} />
+          </View>
+          {/* Two equal halves, so a longer date moves nothing. */}
+          <View style={styles.line}>
+            <View style={styles.fill}>
+              <Button
+                label={movedTo ? shortLabel(movedTo, today) : 'Pick a day'}
+                selected={movedTo !== null}
+                onPress={() => setPicking('day')}
+              />
+            </View>
+            <View style={styles.fill}>
+              <Button
+                label="Any day"
+                selected={movedTo === null}
+                onPress={() => {
+                  setMovedTo(null);
+                  // An hour alone means nothing.
+                  setDueTime(null);
+                }}
+              />
+            </View>
+          </View>
+        </>
       )}
       <View style={styles.line}>
         <View style={[styles.fill, styles.field, { backgroundColor: palette.surface }]}>
           <TextInput
             ref={input}
             accessibilityLabel="Task"
-            placeholder="Add a task…"
+            placeholder={newDay === today ? 'Add a task' : `Add to ${shortLabel(newDay, today)}`}
             placeholderTextColor={palette.soft}
             value={text}
             onChangeText={setText}
@@ -107,24 +125,12 @@ export function TaskForm({ today, onSave, editing }: Props) {
           successes={saves}
         />
       </View>
-      <View style={styles.days}>
-        <View style={styles.fill}>
-          <Button label="Today" selected={dueDate === today} onPress={() => toggle(today)} />
-        </View>
-        <View style={styles.fill}>
-          <Button
-            label={otherDay ? dayLabel(otherDay, today) : 'Pick a day'}
-            selected={otherDay !== null}
-            onPress={() => setPicking('day')}
-          />
-        </View>
-      </View>
       {picking === 'hour' && (
         <TimePicker
           // An hour without a day is an hour of today.
           isPossible={(time) => !hourHasPassed(dueDate ?? today, time, new Date())}
           onChoose={(time) => {
-            setDueDate(dueDate ?? today);
+            setMovedTo(dueDate ?? today);
             setDueTime(time);
             setPicking(null);
           }}
@@ -133,10 +139,11 @@ export function TaskForm({ today, onSave, editing }: Props) {
       )}
       {picking === 'day' && (
         <DayPicker
-          chosen={dueDate}
+          chosen={movedTo}
           today={today}
-          onChoose={(day) => {
-            toggle(day);
+          from={today}
+          onChoose={(chosen) => {
+            setMovedTo(chosen);
             setPicking(null);
           }}
           onClose={() => setPicking(null)}
@@ -147,8 +154,8 @@ export function TaskForm({ today, onSave, editing }: Props) {
 }
 
 const styles = StyleSheet.create({
-  form: { gap: 8, paddingHorizontal: 20 },
-  line: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  form: { gap: 10, paddingTop: 8, paddingHorizontal: 20 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   fill: { flex: 1 },
   field: { flexDirection: 'row', alignItems: 'center', borderRadius: 14 },
   input: {
@@ -158,8 +165,6 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
     paddingVertical: 8,
     fontFamily: 'HankenGrotesk_400Regular' satisfies keyof typeof FONTS,
-    fontSize: 16,
+    fontSize: 17,
   },
-  // Two equal halves, so a longer date moves nothing.
-  days: { flexDirection: 'row', gap: 12 },
 });

@@ -1,4 +1,4 @@
-import { cleanTitle, rowsOf, type Task } from '@/features/tasks/task';
+import { cleanTitle, leftToday, pageOf, type Row, type Task } from '@/features/tasks/task';
 
 const TODAY = '2026-12-31';
 
@@ -15,8 +15,12 @@ function task(title: string, over: Partial<Task> = {}): Task {
   };
 }
 
-const shown = (tasks: Task[]) =>
-  rowsOf(tasks, TODAY).map((row) => (row.kind === 'task' ? row.task.title : `# ${row.group}`));
+function say(row: Row): string {
+  if (row.kind === 'task') return row.task.title;
+  return row.kind === 'heading' ? `# ${row.section}` : `(${row.why})`;
+}
+
+const shown = (tasks: Task[], day = TODAY) => pageOf(tasks, day, TODAY).map(say);
 
 describe('a title', () => {
   it('is one line, without useless spaces', () => {
@@ -32,54 +36,79 @@ describe('a title', () => {
   });
 });
 
-describe('the list', () => {
-  it('has no heading when there is nothing', () => {
-    expect(shown([])).toEqual([]);
-  });
+describe('the page of a day', () => {
+  const week = [
+    task('someday'),
+    task('tomorrow', { dueDate: '2027-01-01' }),
+    task('now', { dueDate: TODAY }),
+    task('yesterday', { dueDate: '2026-12-30' }),
+    task('last week', { dueDate: '2026-12-24' }),
+  ];
 
-  it('puts each task in its group, the nearest day first', () => {
-    const tasks = [
-      task('someday'),
-      task('next month', { dueDate: '2027-01-20' }),
-      task('tomorrow', { dueDate: '2027-01-01' }),
-      task('now', { dueDate: TODAY }),
-      task('yesterday', { dueDate: '2026-12-30' }),
-      task('last week', { dueDate: '2026-12-24' }),
-    ];
-
-    expect(shown(tasks)).toEqual([
-      '# late',
+  it('of today starts with the late tasks, and ends with the ones without a day', () => {
+    expect(shown(week)).toEqual([
+      '# todo',
       'last week',
       'yesterday',
-      '# today',
       'now',
-      '# later',
-      'tomorrow',
-      'next month',
       '# someday',
       'someday',
     ]);
   });
 
-  it('follows the clock in a day, then the tasks without an hour', () => {
+  it('of another day has only its own tasks', () => {
+    expect(shown(week, '2027-01-01')).toEqual(['# todo', 'tomorrow']);
+    expect(shown(week, '2026-12-30')).toEqual(['# todo', 'yesterday']);
+  });
+
+  it('follows the clock, then the tasks without an hour', () => {
     const at = (title: string, dueTime: string | null) => task(title, { dueDate: TODAY, dueTime });
     const tasks = [at('any time', null), at('evening', '18:00'), at('morning', '09:05')];
 
-    expect(shown(tasks)).toEqual(['# today', 'morning', 'evening', 'any time']);
+    expect(shown(tasks)).toEqual(['# todo', 'morning', 'evening', 'any time']);
   });
 
-  it('keeps the order of writing for the same day', () => {
-    const second = task('second', { createdAt: '2026-12-02T08:00:00.000Z' });
-    expect(shown([second, task('first')])).toEqual(['# someday', 'first', 'second']);
+  it('keeps the order of writing when nothing else decides', () => {
+    const second = task('second', { createdAt: '2026-12-02T08:00:00.000Z', dueDate: TODAY });
+    expect(shown([second, task('first', { dueDate: TODAY })])).toEqual([
+      '# todo',
+      'first',
+      'second',
+    ]);
   });
 
-  it('keeps the done tasks at the end as a history, the last one first', () => {
+  it('keeps a finished task on its day and on the day it was finished, the last one first', () => {
+    const noon = (day: number) => new Date(2026, 11, day, 12).toISOString();
     const tasks = [
-      task('old', { completedAt: '2026-12-30T10:00:00.000Z', dueDate: '2026-12-01' }),
-      task('new', { completedAt: '2026-12-31T10:00:00.000Z' }),
-      task('to do'),
+      task('late', { completedAt: noon(30), dueDate: '2026-12-29' }),
+      task('early', { completedAt: noon(29), dueDate: '2026-12-30' }),
     ];
 
-    expect(shown(tasks)).toEqual(['# someday', 'to do', '# done', 'new', 'old']);
+    expect(shown(tasks, '2026-12-30')).toEqual(['(finished)', '# completed', 'late', 'early']);
+    expect(shown(tasks, '2026-12-29')).toEqual(['(finished)', '# completed', 'late', 'early']);
+  });
+
+  it('says why nothing is left', () => {
+    expect(shown([])).toEqual(['(new)']);
+    expect(shown(week, '2027-01-02')).toEqual(['(empty)']);
+    expect(shown([task('someday')])).toEqual(['(empty)', '# someday', 'someday']);
+  });
+});
+
+describe('what is left today', () => {
+  it('counts the late tasks, and names the first one of today', () => {
+    const tasks = [
+      task('late', { dueDate: '2026-12-30' }),
+      task('evening', { dueDate: TODAY, dueTime: '18:00' }),
+      task('morning', { dueDate: TODAY, dueTime: '09:05' }),
+      task('someday'),
+    ];
+    expect(leftToday(tasks, TODAY)).toEqual({ count: 3, next: 'morning' });
+  });
+
+  it('names a late task when it is all there is', () => {
+    const late = task('late', { dueDate: '2026-12-30' });
+    expect(leftToday([late], TODAY)).toEqual({ count: 1, next: 'late' });
+    expect(leftToday([task('someday')], TODAY)).toEqual({ count: 0, next: null });
   });
 });

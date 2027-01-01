@@ -5,7 +5,7 @@ import { IconButton } from '@/design/IconButton';
 import { useLook } from '@/design/look';
 import { Text } from '@/design/Text';
 
-import { addMonths, longLabel, monthLabel, monthOf, weeksOf, type Day } from './day';
+import { addMonths, dateNumber, longLabel, monthLabel, monthOf, weeksOf, type Day } from './day';
 import { PickerNumber } from './PickerNumber';
 
 const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
@@ -13,14 +13,16 @@ const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 type Props = {
   chosen: Day | null;
   today: Day;
+  /** The first day that can be picked. Without it, all of them can. */
+  from?: Day;
   onChoose: (day: Day) => void;
   onClose: () => void;
 };
 
-/** A month to pick a day from. Days that are over cannot be picked. */
-export function DayPicker({ chosen, today, onChoose, onClose }: Props) {
+/** A month to pick a day from. */
+export function DayPicker({ chosen, today, from, onChoose, onClose }: Props) {
   const { palette } = useLook();
-  const [month, setMonth] = useState(monthOf(chosen && chosen > today ? chosen : today));
+  const [month, setMonth] = useState(monthOf(chosen && !(from && chosen < from) ? chosen : today));
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
@@ -30,11 +32,9 @@ export function DayPicker({ chosen, today, onChoose, onClose }: Props) {
           onPress={onClose}
           style={[styles.outside, { backgroundColor: palette.canvas }]}
         />
-        <View
-          style={[styles.calendar, { backgroundColor: palette.surface, borderColor: palette.line }]}
-        >
+        <View style={[styles.calendar, { backgroundColor: palette.surface }]}>
           <View style={styles.header}>
-            {month > monthOf(today) ? (
+            {!from || month > monthOf(from) ? (
               <IconButton
                 icon="back"
                 label="Month before"
@@ -67,9 +67,9 @@ export function DayPicker({ chosen, today, onChoose, onClose }: Props) {
                 day ? (
                   <PickerNumber
                     key={day}
-                    label={String(Number(day.slice(-2)))}
+                    label={dateNumber(day)}
                     spoken={longLabel(day)}
-                    disabled={day < today}
+                    disabled={from !== undefined && day < from}
                     chosen={day === chosen}
                     marked={day === today}
                     onPress={() => onChoose(day)}
@@ -90,7 +90,7 @@ export function DayPicker({ chosen, today, onChoose, onClose }: Props) {
 const styles = StyleSheet.create({
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 12 },
   outside: { ...StyleSheet.absoluteFill, opacity: 0.8 },
-  calendar: { width: '100%', maxWidth: 360, padding: 12, borderWidth: 1, borderRadius: 22 },
+  calendar: { width: '100%', maxWidth: 360, padding: 12, borderRadius: 24 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
