@@ -58,6 +58,12 @@ Text grows with the phone's setting. The name in the header and the days of the 
 - Nothing moves because a word is longer: two choices side by side are two equal halves, and hours and dates have a place of their own.
 - What was just saved is said in a bar with Undo. The bar stays until the next change: nobody has to be fast.
 
+## Plans and tasks
+
+A bar at the bottom goes between the two. It leaves its place while the keyboard is open or while something is being changed, because the form needs the room. On a short screen the keyboard also takes the place of the title.
+
+The form at the bottom always says where a new task goes: "Add to Sat 2", "Add to Backend".
+
 ## Movement
 
 - Movement says something: where a door leads, that the robot heard a tap. It is never only decoration, except for Eyrem and what hangs around it, which are the character of the app.
@@ -75,7 +81,7 @@ A pose is what it is doing. Each screen gives one, from [poses.tsx](../src/robot
 | --- | --- |
 | `moon`, `books` | It rests: on the home, and when nothing is left to do. The moon is for dark looks, the books for Daylight |
 | `clipboard` | Tasks |
-| `notebook` | Notes |
+| `notebook` | Notes, and the plans |
 | `waiting` | Gmail and Messages |
 
 A mood is how it feels, whatever the pose.

@@ -14,24 +14,32 @@ The tables are created in [migrations.ts](../src/db/migrations.ts). This page sa
 | `title` | 1 to 200 characters |
 | `due_date` | A day on the calendar, `2027-01-04`, or nothing. It has no hour and no time zone, so it does not move when the phone travels |
 | `due_time` | The hour to ring, `09:05`, or nothing. Only with a day. It is read on the clock of the phone, so 9:05 stays 9:05 in another country |
+| `plan_id` | The plan it belongs to, or nothing |
+| `part` | The name of its part in the plan, 1 to 60 characters, or nothing. Only with a plan |
 | `created_at`, `completed_at`, `deleted_at` | Moments, in UTC. A task is done when `completed_at` is set, and removed when `deleted_at` is set. There is no separate state, so nothing can disagree |
+
+**`plans`**: one line for each plan, with its `id`, its `title` of 1 to 60 characters, `created_at` and `deleted_at`.
+
+- How far a plan is gets counted from its tasks each time. It is not saved, so it cannot be wrong. A plan is finished when all its tasks are, and open again when one is added.
+- A part is only a name that tasks share. It has no table, so it appears with its first task and is gone with its last one.
+- Removing a plan does not touch its tasks. They still hold its `id`, and the app reads them as tasks without a plan. So Undo finds them all in their place.
 
 **`activity`**: one line for each change, in order.
 
 | Column | Meaning |
 | --- | --- |
-| `at`, `action`, `item_id` | When, what (`task.added`, `task.changed`, `task.done`, `task.reopened`, `task.removed`), and on which item |
+| `at`, `action`, `item_id` | When, what (`task.added`, `task.changed`, `task.done`, `task.reopened`, `task.removed`, `plan.added`, `plan.renamed`, `plan.removed`), and on which item |
 | `before_json` | The item as it was. Empty when it was just added. This is what Undo puts back |
 | `undone_at` | Set when the change was undone |
 
-The database itself refuses an empty title, a title that is too long, a day or an hour that does not exist, and an hour without a day, even if the app forgets to check.
+The database itself refuses an empty title, a title that is too long, a day or an hour that does not exist, an hour without a day, a part without a plan, and a plan that does not exist, even if the app forgets to check.
 
 ## Rules
 
 - **Saved together.** A change and its line in `activity` are one transaction. If the phone stops in the middle, neither is saved.
 - **One at a time.** All the code goes through `inTransaction` in [database.ts](../src/db/database.ts), which makes each work wait for the one before.
 - **Undo** works on the last change of an item. If the same item changed again since, it is refused.
-- **Erasing.** A removed task is kept 30 days, then erased for good with its lines in `activity`, because they hold its words too. This is done each time the tasks are opened.
+- **Erasing.** A removed task is kept 30 days, then erased for good with its lines in `activity`, because they hold its words too. A removed plan too: its tasks stay, and the name of their part is erased with it. This is done each time the app starts.
 - **Migrations** only go forward. One that was published is never edited: a change is a new step at the end. An app older than its database refuses to open it, so it cannot damage it.
 
 ## Reminders

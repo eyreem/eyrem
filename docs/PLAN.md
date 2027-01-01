@@ -15,7 +15,7 @@ The second goal is learning AI and mobile development, so each step must stay sm
 ### In version 1
 
 - Home with the living robot and four topics, in three looks: Daylight, Midnight and Mulberry.
-- Tasks, reminders, notes, activity log with undo. All of these work with no internet.
+- Tasks, plans, reminders, notes, activity log with undo. All of these work with no internet.
 - Chat with Eyrem, in the language the person writes in, including Darija in Latin letters.
 - Gmail, read only: short summaries, suggested tasks, reply drafts kept in the app.
 
@@ -64,6 +64,13 @@ The inner screens are still green in Figma. They will use the colours of the app
 - BR2. States: `open` to `done`, `done` back to `open`. Both can be removed. Nothing else is allowed. A done task stays in the list as a history, with the day it was finished, until the person removes it.
 - BR3. An open task from an earlier day is shown as late. It is never moved or closed silently.
 - BR4. Every change can be undone until the same item changes again.
+
+**Plans**
+
+- BR20. A plan is a name and its tasks. A task is in one plan at most, and there in one part at most.
+- BR21. A task of a plan is the same task everywhere. With a day it is also in Tasks. Without one it waits in its plan only.
+- BR22. A finished plan stays in the list as a history, until the person removes it.
+- BR23. Removing a plan never removes its tasks.
 
 **Reminders**
 
@@ -235,7 +242,7 @@ Four rules keep it clean:
 
 If the app dies between 4 and 5, the next start compares tasks and scheduled notifications and repairs the difference. The database always wins.
 
-**Offline.** Works: home, tasks, reminders, notes, activity, reading old chats. Needs internet: new chat messages, Gmail. A message that could not be sent stays on screen with "Try again". Nothing is resent alone.
+**Offline.** Works: home, tasks, plans, reminders, notes, activity, reading old chats. Needs internet: new chat messages, Gmail. A message that could not be sent stays on screen with "Try again". Nothing is resent alone.
 
 ---
 
@@ -315,7 +322,7 @@ mobile-app/
 ├── src/
 │   ├── app/             screens and navigation only
 │   ├── features/
-│   │   ├── tasks/       rules, database access, hooks, components, reminders
+│   │   ├── tasks/       rules, database access, hooks, components, reminders, plans
 │   │   ├── notes/
 │   │   ├── activity/
 │   │   ├── chat/
@@ -347,6 +354,7 @@ One feature at a time. Each one ends with something usable on the phone, a repor
 | 1 | **Home and Eyrem.** Design system, robot, four topics, zoom, three looks | 0 | Matches the design from 320 to 430 px. Smooth on the real phone. Calm with reduced motion. Readable with large text and a screen reader |
 | 2 | **Tasks.** Add, finish, move, edit, remove, undo | 0 | Works in airplane mode and after a restart. BR1 to BR4 tested. A double tap creates one task |
 | 3 | **Reminders.** | 2 | Fires with the app closed and after a phone restart. Moving or finishing cancels it. Refused permissions are explained. BR5 to BR8 tested |
+| 3b | **Plans.** Something big, cut into tasks and parts, with its progress | 2 | Works without internet and after a restart. BR20 to BR23 tested. Undo brings a removed plan back with its tasks |
 | 4 | **Notes.** Write, search, pin | 0 | Text survives the app being killed while writing |
 | 5 | **Activity.** The log screen | 2 | Every change appears once, with its author. An undone change is handled |
 | 6 | **Safe chat.** Server, token, limits, text only | 0, AI choice | Starts with a short Darija test. Wrong token refused. Limit works. Stop, lost network and retry work. No secret in the app file, no message in the logs |
@@ -356,7 +364,7 @@ One feature at a time. Each one ends with something usable on the phone, a repor
 | 10 | **Morning summary.** | 3 | One notification a day at a chosen hour, correct without internet |
 | 11 | **Release.** Encryption check, export, delete, performance, final security review | all | MASVS review written. Tested on a slow phone with a release build |
 
-The home of feature 1 leaves out two parts of the first design, because a button that leads nowhere would be fake: the "Ask Eyrem anything" bar comes with feature 6, the bottom bar when its screens exist (activity in 5, chat in 6).
+The home of feature 1 leaves out two parts of the first design, because a button that leads nowhere would be fake: the "Ask Eyrem anything" bar comes with feature 6, the bottom bar when its screens exist (activity in 5, chat in 6). Tasks and Plans have a small bar of their own.
 
 Features 1, 2, 4 and 6 depend only on the foundation, so they can be done in any order or dropped alone. Recommended order: as listed, because the robot comes first in the vision and AI is easier to understand once the app has real data to act on.
 
