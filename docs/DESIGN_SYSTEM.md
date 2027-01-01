@@ -64,6 +64,14 @@ A bar at the bottom goes between the two. It leaves its place while the keyboard
 
 The form at the bottom always says where a new task goes: "Add to Sat 2", "Add to Backend".
 
+## Notes
+
+What must be seen hangs, as on the home: a hung note is a sheet of paper on a thread, under a rail. All the papers have the same size, with room for three lines of a title, so a long one moves nothing. With many of them, they slide along the rail. The others are a plain list. The search has its place above the rail, so it stays where it is when the rail leaves during a search.
+
+`Hanging` is the thread, its swing and its pull, for the home and for the notes.
+
+The page of a note has no title and no Save button, only the words. At the bottom Eyrem writes along, and says whether they are safe: "Saving…", "Saved". When the phone refuses, two buttons take its place: "Try again" and "Leave without saving".
+
 ## Movement
 
 - Movement says something: where a door leads, that the robot heard a tap. It is never only decoration, except for Eyrem and what hangs around it, which are the character of the app.
@@ -81,7 +89,7 @@ A pose is what it is doing. Each screen gives one, from [poses.tsx](../src/robot
 | --- | --- |
 | `moon`, `books` | It rests: on the home, and when nothing is left to do. The moon is for dark looks, the books for Daylight |
 | `clipboard` | Tasks |
-| `notebook` | Notes, and the plans |
+| `notebook` | Notes, and the plans. Small, under a note that is being written |
 | `waiting` | Gmail and Messages |
 
 A mood is how it feels, whatever the pose.

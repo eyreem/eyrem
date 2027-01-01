@@ -24,22 +24,32 @@ The tables are created in [migrations.ts](../src/db/migrations.ts). This page sa
 - A part is only a name that tasks share. It has no table, so it appears with its first task and is gone with its last one.
 - Removing a plan does not touch its tasks. They still hold its `id`, and the app reads them as tasks without a plan. So Undo finds them all in their place.
 
+**`notes`**: one line for each note.
+
+| Column | Meaning |
+| --- | --- |
+| `id` | As for a task |
+| `text` | All the words, 1 to 20,000 characters. The title is the first line. It is not saved apart, so the two cannot disagree |
+| `pinned` | 1 when it hangs at the top, 0 otherwise |
+| `created_at`, `updated_at`, `deleted_at` | Moments, in UTC. `updated_at` is the last time the words changed. Hanging a note does not count, so it keeps its place in the list |
+
 **`activity`**: one line for each change, in order.
 
 | Column | Meaning |
 | --- | --- |
-| `at`, `action`, `item_id` | When, what (`task.added`, `task.changed`, `task.done`, `task.reopened`, `task.removed`, `plan.added`, `plan.renamed`, `plan.removed`), and on which item |
+| `at`, `action`, `item_id` | When, what (`task.added`, `task.changed`, `task.done`, `task.reopened`, `task.removed`, `plan.added`, `plan.renamed`, `plan.removed`, `note.added`, `note.changed`, `note.pinned`, `note.unpinned`, `note.removed`), and on which item |
 | `before_json` | The item as it was. Empty when it was just added. This is what Undo puts back |
 | `undone_at` | Set when the change was undone |
 
-The database itself refuses an empty title, a title that is too long, a day or an hour that does not exist, an hour without a day, a part without a plan, and a plan that does not exist, even if the app forgets to check.
+The database itself refuses an empty title or note, one that is too long, a day or an hour that does not exist, an hour without a day, a part without a plan, and a plan that does not exist, even if the app forgets to check.
 
 ## Rules
 
 - **Saved together.** A change and its line in `activity` are one transaction. If the phone stops in the middle, neither is saved.
 - **One at a time.** All the code goes through `inTransaction` in [database.ts](../src/db/database.ts), which makes each work wait for the one before.
 - **Undo** works on the last change of an item. If the same item changed again since, it is refused.
-- **Erasing.** A removed task is kept 30 days, then erased for good with its lines in `activity`, because they hold its words too. A removed plan too: its tasks stay, and the name of their part is erased with it. This is done each time the app starts.
+- **Writing a note** saves it many times, but it is one line in `activity` from the moment the note is opened. So Undo goes back to before the writing, and not one pause back. Hanging the note ends that change, and the next words start another one.
+- **Erasing.** A removed task is kept 30 days, then erased for good with its lines in `activity`, because they hold its words too. A removed note too. A removed plan too: its tasks stay, and the name of their part is erased with it. This is done each time the app starts.
 - **Migrations** only go forward. One that was published is never edited: a change is a new step at the end. An app older than its database refuses to open it, so it cannot damage it.
 
 ## Reminders
@@ -53,4 +63,4 @@ The phone keeps the 50 nearest ones. The others are added on a later opening.
 
 ## Not there yet
 
-The author of a change with the chat, and the tables for notes, chat and Gmail with their features. The [plan](PLAN.md) describes them.
+The author of a change with the chat, and the tables for chat and Gmail with their features. The [plan](PLAN.md) describes them.

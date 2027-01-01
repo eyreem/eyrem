@@ -79,6 +79,14 @@ The inner screens are still green in Figma. They will use the colours of the app
 - BR7. "9:00" means 9:00 where the phone is. If the time zone changes, the reminder stays at 9:00 local time.
 - BR8. Finishing, moving or removing a task cancels its notification.
 
+**Notes**
+
+- BR24. A note is a text of 1 to 20,000 characters. Its first line is its title.
+- BR25. A note saves itself: half a second after the last letter, and at once when the person leaves the page or the app. When it cannot be saved, the page says so and keeps the words.
+- BR26. An empty note is not kept. One whose words were all deleted is removed, and Undo brings them back.
+- BR27. A note can hang at the top. The others are in order, the last one written first.
+- BR28. The search finds the notes that hold all its words, in any order, without capitals or accents.
+
 **What Eyrem may do alone**
 
 - BR9. A clear request typed by the person is done at once, with Undo.
@@ -253,16 +261,8 @@ What exists is described in [DATA_MODEL.md](DATA_MODEL.md). This section keeps w
 On the phone. Dates are stored as local day and time because of BR7. Moments in the past (`created_at`) are stored in UTC.
 
 ```sql
--- `tasks` and `activity` exist: see DATA_MODEL.md. Later features add columns to them:
+-- `tasks`, `plans`, `notes` and `activity` exist: see DATA_MODEL.md. Later features add columns to them:
 --   feature 7: tasks.source, activity.actor, and activity.tool_use_id, which blocks the same AI action twice
-
-CREATE TABLE notes (
-  id TEXT PRIMARY KEY,
-  title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 120),
-  body TEXT NOT NULL DEFAULT '',
-  pinned INTEGER NOT NULL DEFAULT 0 CHECK (pinned IN (0, 1)),
-  created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT
-) STRICT;
 
 CREATE TABLE conversations (id TEXT PRIMARY KEY, started_at TEXT NOT NULL) STRICT;
 CREATE TABLE messages (                       -- only added to, never edited (R7)
@@ -323,8 +323,9 @@ mobile-app/
 │   ├── app/             screens and navigation only
 │   ├── features/
 │   │   ├── tasks/       rules, database access, hooks, components, reminders, plans
-│   │   ├── notes/
-│   │   ├── activity/
+│   │   ├── home/        the topics, the page around every other screen, what hangs
+│   │   ├── notes/       rules, saving while writing, list, hung notes
+│   │   ├── activity/    the log of changes, Undo, saving for every feature
 │   │   ├── chat/
 │   │   └── gmail/
 │   ├── robot/           drawing, poses, moods, movement
@@ -355,7 +356,7 @@ One feature at a time. Each one ends with something usable on the phone, a repor
 | 2 | **Tasks.** Add, finish, move, edit, remove, undo | 0 | Works in airplane mode and after a restart. BR1 to BR4 tested. A double tap creates one task |
 | 3 | **Reminders.** | 2 | Fires with the app closed and after a phone restart. Moving or finishing cancels it. Refused permissions are explained. BR5 to BR8 tested |
 | 3b | **Plans.** Something big, cut into tasks and parts, with its progress | 2 | Works without internet and after a restart. BR20 to BR23 tested. Undo brings a removed plan back with its tasks |
-| 4 | **Notes.** Write, search, pin | 0 | Text survives the app being killed while writing |
+| 4 | **Notes.** Write, search, hang | 0 | Words survive the app being killed while writing, except those of the last half second. BR24 to BR28 tested |
 | 5 | **Activity.** The log screen | 2 | Every change appears once, with its author. An undone change is handled |
 | 6 | **Safe chat.** Server, token, limits, text only | 0, AI choice | Starts with a short Darija test. Wrong token refused. Limit works. Stop, lost network and retry work. No secret in the app file, no message in the logs |
 | 7 | **Chat that acts.** Tasks and notes through conversation | 2, 4, 6 | BR9 to BR13 tested. The Darija test set is measured on three models and one is chosen |
