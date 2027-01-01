@@ -30,12 +30,16 @@ export function Foot({ at, changing, children }: Props) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const typing = useKeyboardOpen();
-  const { notice, undo, forgetNotice } = useTasks();
+  const { notice, undo, redo, forgetNotice } = useTasks();
 
   return (
     <>
       {/* No Undo during a change: it could take away what is being changed. */}
-      <NoticeBar notice={changing && typeof notice !== 'string' ? null : notice} onUndo={undo} />
+      <NoticeBar
+        notice={changing && typeof notice !== 'string' ? null : notice}
+        onUndo={undo}
+        onRedo={redo}
+      />
       {children}
       {changing || typing ? (
         <View style={{ height: insets.bottom + 12 }} />

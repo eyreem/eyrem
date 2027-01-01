@@ -13,7 +13,7 @@ const NOTES = {
 
 /** The notes of the phone, and everything that can be done with them. */
 function useSavedNotes() {
-  const { saved, notice, forgetNotice, retry, commit, run, undo } = useSaved(NOTES);
+  const { saved, notice, forgetNotice, retry, commit, run, undo, redo } = useSaved(NOTES);
 
   return {
     notes: saved,
@@ -21,6 +21,7 @@ function useSavedNotes() {
     forgetNotice,
     retry,
     undo,
+    redo,
 
     /** Saves words. Without an id it is a new note. None of these saves may be skipped. */
     write: (id: string | null, text: string, change: Change | null) =>

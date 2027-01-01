@@ -21,7 +21,7 @@ export default function NotesScreen() {
   const router = useRouter();
   const today = useToday();
   const typing = useKeyboardOpen();
-  const { notes, notice, retry, undo } = useNotes();
+  const { notes, notice, retry, undo, redo } = useNotes();
   const [query, setQuery] = useState('');
   const search = useRef<FieldRef>(null);
 
@@ -66,7 +66,7 @@ export default function NotesScreen() {
         today={today}
         onOpen={(note) => open(note.id)}
       />
-      <NoticeBar notice={notice} onUndo={undo} />
+      <NoticeBar notice={notice} onUndo={undo} onRedo={redo} />
       {!typing && <NewNote onPress={() => open('new')} />}
     </TopicPage>
   );

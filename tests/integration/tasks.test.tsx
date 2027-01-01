@@ -157,6 +157,10 @@ it('finishes a task, keeps it as a history, and takes it back', async () => {
   await fireEvent.press(button('Undo'));
   await waitFor(() => expect(checkbox('Call Omar')).not.toBeChecked());
   expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+
+  await fireEvent.press(button('Redo'));
+  await waitFor(() => expect(checkbox('Call Omar')).toBeChecked());
+  expect(button('Undo')).toBeOnTheScreen();
 });
 
 it('tells the home what is left, and forgets Undo there', async () => {

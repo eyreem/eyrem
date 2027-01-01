@@ -108,6 +108,18 @@ describe('writing a note', () => {
     expect(await onPhone()).toEqual(['Gift ideas\nA plant']);
   });
 
+  it('does not lose the new words when Undo was a mistake', async () => {
+    await openNotes();
+    await addNote('Gift ideas');
+    await fireEvent.press(row('Gift ideas'));
+    await fireEvent.changeText(words(), 'Gift ideas for Sara');
+    await leave();
+    await fireEvent.press(button('Undo'));
+    await waitFor(() => expect(row('Gift ideas')).toBeOnTheScreen());
+    await fireEvent.press(button('Redo'));
+    await waitFor(() => expect(row('Gift ideas for Sara')).toBeOnTheScreen());
+  });
+
   it('stays on the page with the words when they could not be saved', async () => {
     await openNotes();
     await fillPhone();

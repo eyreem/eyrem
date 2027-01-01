@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { createContext, use, type ReactNode } from 'react';
 
 import { eraseOld } from '../activity/activity';
-import { useSaved, type Work } from '../activity/useSaved';
+import { useSaved, type ChangeWork } from '../activity/useSaved';
 import { refreshReminders } from './notifications';
 import { addPlan, eraseOldPlans, listPlans, removePlan, renamePlan } from './plans/planStore';
 import type { Task, TaskDraft } from './task';
@@ -24,10 +24,11 @@ const TASKS_AND_PLANS = {
 
 /** The tasks and the plans of the phone, and everything that can be done with them. */
 function useSavedTasks() {
-  const { saved, notice, setNotice, forgetNotice, retry, run, undo } = useSaved(TASKS_AND_PLANS);
+  const { saved, notice, setNotice, forgetNotice, retry, run, undo, redo } =
+    useSaved(TASKS_AND_PLANS);
 
   /** Saves what the person wrote, unless the hour they chose is already over. */
-  async function write(draft: TaskDraft, work: Work): Promise<boolean> {
+  async function write(draft: TaskDraft, work: ChangeWork): Promise<boolean> {
     if (hourHasPassed(draft.dueDate, draft.dueTime, new Date())) {
       setNotice('hour passed');
       return false;
@@ -41,10 +42,11 @@ function useSavedTasks() {
     forgetNotice,
     retry,
     undo,
+    redo,
 
     add: (draft: TaskDraft) => write(draft, (db, now) => addTask(db, draft, now)),
     edit: (task: Task, draft: TaskDraft) => {
-      const work: Work = (db, now) => editTask(db, task.id, draft, now);
+      const work: ChangeWork = (db, now) => editTask(db, task.id, draft, now);
       // New words for a task that is already late are fine. A new hour in the past is not.
       const sameHour = draft.dueDate === task.dueDate && draft.dueTime === task.dueTime;
       return sameHour ? run(work) : write(draft, work);

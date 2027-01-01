@@ -41,7 +41,7 @@ export default function NoteScreen() {
 function NotePage({ opened, notes }: { opened: Note | null; notes: Note[] }) {
   const { palette } = useLook();
   const router = useRouter();
-  const { write, removeEmptied, pin, remove, notice, undo, forgetNotice } = useNotes();
+  const { write, removeEmptied, pin, remove, notice, undo, redo, forgetNotice } = useNotes();
   const [id, setId] = useState(opened?.id ?? null);
   const [state, setState] = useState<WriterState | 'new'>('new');
   const [writer] = useState(() =>
@@ -118,7 +118,7 @@ function NotePage({ opened, notes }: { opened: Note | null; notes: Note[] }) {
         style={[styles.words, { color: palette.text }]}
       />
       {/* Undo waits on the list: here it could take away what is being written. */}
-      <NoticeBar notice={typeof notice === 'string' ? notice : null} onUndo={undo} />
+      <NoticeBar notice={typeof notice === 'string' ? notice : null} onUndo={undo} onRedo={redo} />
       <WriterFoot state={state} onRetry={writer.save} onDrop={drop} />
     </Page>
   );

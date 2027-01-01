@@ -10,7 +10,7 @@ import {
   removeTask,
   reopenTask,
 } from '@/features/tasks/taskStore';
-import { undoChange } from '@/features/activity/undo';
+import { redoChange, undoChange } from '@/features/activity/undo';
 
 import { openTestDatabase } from '../testDatabase';
 
@@ -63,7 +63,7 @@ describe('the database', () => {
     expect(await listTasks(old)).toMatchObject([
       { title: 'Call Sara', dueTime: null, planId: null, part: null },
     ]);
-    expect(await undoChange(old, 1, NOW)).toBe(true);
+    expect(await undoChange(old, 1, NOW)).not.toBeNull();
     expect(await listTasks(old)).toMatchObject([
       { title: 'Call Omar', dueDate: '2027-01-04', dueTime: null, planId: null, part: null },
     ]);
@@ -156,7 +156,7 @@ describe('undo', () => {
   it('takes back a new task', async () => {
     const { change } = await add('Call Omar');
 
-    expect(await undoChange(db, change.id, NOW)).toBe(true);
+    expect(await undoChange(db, change.id, NOW)).not.toBeNull();
     expect(await listTasks(db)).toEqual([]);
   });
 
@@ -171,14 +171,43 @@ describe('undo', () => {
     const change = await act(id);
     expect(await listTasks(db)).not.toEqual(before);
 
-    expect(await undoChange(db, change?.id ?? -1, NOW)).toBe(true);
+    expect(await undoChange(db, change?.id ?? -1, NOW)).not.toBeNull();
     expect(await listTasks(db)).toEqual(before);
+  });
+
+  it.each([
+    ['a new task', null],
+    ['an edit', (id: string) => editTask(db, id, draft('Call Sara', '2027-01-05'), NOW)],
+    ['a removed task', (id: string) => removeTask(db, id, NOW)],
+  ])('can itself be taken back: %s', async (_, act) => {
+    const { id, change: added } = await add('Call Omar', '2027-01-04', '09:05');
+    const change = act ? await act(id) : added;
+    const after = await listTasks(db);
+    const undone = await undoChange(db, change?.id ?? -1, NOW);
+    if (!undone) throw new Error('Nothing was undone');
+
+    expect(await redoChange(db, undone)).toEqual(change);
+    expect(await listTasks(db)).toEqual(after);
+    // As if nothing had happened: Undo works again, and Redo only after it.
+    expect(await redoChange(db, undone)).toBeNull();
+    expect(await undoChange(db, change?.id ?? -1, NOW)).not.toBeNull();
+  });
+
+  it('cannot be taken back over a newer change', async () => {
+    const { id } = await add('Call Omar');
+    const edit = await editTask(db, id, draft('Call Sara'), NOW);
+    const undone = await undoChange(db, edit?.id ?? -1, NOW);
+    await editTask(db, id, draft('Call Lina'), NOW);
+
+    if (!undone) throw new Error('Nothing was undone');
+    expect(await redoChange(db, undone)).toBeNull();
+    expect(await listTasks(db)).toMatchObject([{ title: 'Call Lina' }]);
   });
 
   it('works once', async () => {
     const { change } = await add('Call Omar');
     await undoChange(db, change.id, NOW);
-    expect(await undoChange(db, change.id, NOW)).toBe(false);
+    expect(await undoChange(db, change.id, NOW)).toBeNull();
   });
 
   it('is refused when the same task changed again, not when another one did', async () => {
@@ -186,9 +215,9 @@ describe('undo', () => {
     await add('Buy bread');
     const edit = await editTask(db, id, draft('Call Sara'), NOW);
 
-    expect(await undoChange(db, change.id, NOW)).toBe(false);
-    expect(await undoChange(db, edit?.id ?? -1, NOW)).toBe(true);
-    expect(await undoChange(db, change.id, NOW)).toBe(true);
+    expect(await undoChange(db, change.id, NOW)).toBeNull();
+    expect(await undoChange(db, edit?.id ?? -1, NOW)).not.toBeNull();
+    expect(await undoChange(db, change.id, NOW)).not.toBeNull();
   });
 });
 

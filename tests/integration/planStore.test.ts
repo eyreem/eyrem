@@ -66,7 +66,7 @@ describe('a plan', () => {
 
     const change = await renamePlan(db, itemId, 'Interview prep', NOW);
     expect(await listPlans(db)).toMatchObject([{ title: 'Interview prep' }]);
-    expect(await undoChange(db, change?.id ?? -1, NOW)).toBe(true);
+    expect(await undoChange(db, change?.id ?? -1, NOW)).not.toBeNull();
     expect(await listPlans(db)).toMatchObject([{ title: 'Interview' }]);
   });
 
@@ -145,7 +145,7 @@ describe('a removed plan', () => {
     expect(await listPlans(db)).toMatchObject([{ title: 'Other' }]);
 
     // An older change of the task can still be taken back, without its plan.
-    expect(await undoChange(db, done?.id ?? -1, NOW)).toBe(true);
+    expect(await undoChange(db, done?.id ?? -1, NOW)).not.toBeNull();
     expect(await listTasks(db)).toMatchObject([{ title: 'Node', completedAt: null }]);
   });
 });

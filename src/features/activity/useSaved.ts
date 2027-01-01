@@ -4,15 +4,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { inTransaction } from '@/db/database';
 
 import type { Change } from './activity';
-import { undoChange } from './undo';
+import { redoChange, undoChange, type Undone } from './undo';
 
 /** What went wrong, for the person. */
 type Problem = 'not saved' | 'hour passed' | 'not set to ring';
 
-/** What just happened: a change, which can be undone, or what went wrong. */
-export type Notice = Change | Problem | null;
+/** What just happened: a change or an Undo, which can both be taken back, or what went wrong. */
+export type Notice = Change | Undone | Problem | null;
 
-export type Work = (db: SQLiteDatabase, now: Date) => Promise<Change | null>;
+type Work<Result> = (db: SQLiteDatabase, now: Date) => Promise<Result>;
+export type ChangeWork = Work<Change | null>;
 
 /** Always the same object, made outside the screens. */
 type Options<Saved> = {
@@ -40,7 +41,7 @@ async function open<Saved>(
 
 /**
  * Something the phone holds, and the way to change it. It is always read again after a change,
- * never guessed, and the last change can be undone.
+ * never guessed. The last change can be undone, and the Undo too.
  */
 export function useSaved<Saved>({ erase, read, afterChange }: Options<Saved>) {
   const [saved, setSaved] = useState<Saved | 'loading' | 'failed'>('loading');
@@ -51,19 +52,20 @@ export function useSaved<Saved>({ erase, read, afterChange }: Options<Saved>) {
     void open(erase, read).then(setSaved);
   }, [erase, read]);
 
-  /** Does the work once the ones before it are done. Gives the change, or null if none. */
-  async function commit(work: Work): Promise<Change | null | 'failed'> {
+  /** Does the work once the ones before it are done. Gives its result, which is the new notice. */
+  async function commit<Result extends Change | Undone | null>(
+    work: Work<Result>,
+  ): Promise<Result | 'failed'> {
     try {
-      const [change, all] = await inTransaction(async (db) => [
-        await work(db, new Date()),
-        await read(db),
-      ]);
+      const [result, all] = await inTransaction(
+        async (db) => [await work(db, new Date()), await read(db)] as const,
+      );
       setSaved(all);
-      setNotice(change);
+      setNotice(result);
       void afterChange?.().then((problem) => {
         if (problem) setNotice(problem);
       });
-      return change;
+      return result;
     } catch (error) {
       console.warn('A change was not saved', error);
       setNotice('not saved');
@@ -72,7 +74,7 @@ export function useSaved<Saved>({ erase, read, afterChange }: Options<Saved>) {
   }
 
   /** For a tap: true once it is saved. A second tap during the work is ignored. */
-  async function run(work: Work): Promise<boolean> {
+  async function run(work: Work<Change | Undone | null>): Promise<boolean> {
     if (busy.current) return false;
     busy.current = true;
     const result = await commit(work);
@@ -92,10 +94,7 @@ export function useSaved<Saved>({ erase, read, afterChange }: Options<Saved>) {
     },
     commit,
     run,
-    undo: (change: Change) =>
-      run(async (db, now) => {
-        await undoChange(db, change.id, now);
-        return null;
-      }),
+    undo: (change: Change) => run((db, now) => undoChange(db, change.id, now)),
+    redo: (undone: Undone) => run((db) => redoChange(db, undone)),
   };
 }

@@ -4,6 +4,7 @@ import { Button } from '@/design/Button';
 import { Text } from '@/design/Text';
 
 import type { Action, Change } from './activity';
+import type { Undone } from './undo';
 import type { Notice } from './useSaved';
 
 const WORDS: Record<Action, string> = {
@@ -28,18 +29,35 @@ const PROBLEMS = {
   'not set to ring': 'Saved, but I could not set the reminders. Open the app again to retry.',
 };
 
-type Props = { notice: Notice; onUndo: (change: Change) => void };
+type Props = {
+  notice: Notice;
+  onUndo: (change: Change) => void;
+  onRedo: (undone: Undone) => void;
+};
 
 /** Says what was just saved, with a way back. It stays until the next change, so nobody misses it. */
-export function NoticeBar({ notice, onUndo }: Props) {
+export function NoticeBar({ notice, onUndo, onRedo }: Props) {
+  let words: string | null = null;
+  let way: { label: string; take: () => void } | null = null;
+
+  if (typeof notice === 'string') {
+    words = PROBLEMS[notice];
+  } else if (notice && 'row' in notice) {
+    words = 'Undone';
+    way = { label: 'Redo', take: () => onRedo(notice) };
+  } else if (notice) {
+    words = WORDS[notice.action];
+    way = { label: 'Undo', take: () => onUndo(notice) };
+  }
+
   return (
     <View accessibilityLiveRegion="polite">
-      {notice && (
+      {words && (
         <View style={styles.bar}>
           <Text variant="strong" style={styles.words}>
-            {typeof notice === 'string' ? PROBLEMS[notice] : WORDS[notice.action]}
+            {words}
           </Text>
-          {typeof notice !== 'string' && <Button label="Undo" onPress={() => onUndo(notice)} />}
+          {way && <Button label={way.label} onPress={way.take} />}
         </View>
       )}
     </View>

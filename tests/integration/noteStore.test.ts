@@ -65,7 +65,7 @@ describe('writing', () => {
     expect(await listNotes(db)).toMatchObject([
       { text: 'Ideas for the balcony', updatedAt: LATER.toISOString() },
     ]);
-    expect(await undo(second)).toBe(true);
+    expect(await undo(second)).not.toBeNull();
     expect(await listNotes(db)).toMatchObject([{ text: 'Ideas', updatedAt: NOW.toISOString() }]);
   });
 
@@ -101,7 +101,7 @@ describe('a note whose words were all deleted', () => {
     const removed = await removeEmptied(db, itemId, change, LATER);
     expect(await texts()).toEqual([]);
 
-    expect(await undo(removed)).toBe(true);
+    expect(await undo(removed)).not.toBeNull();
     expect(await texts()).toEqual(['Ideas for the balcony']);
   });
 
