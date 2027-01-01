@@ -48,6 +48,8 @@ export function TaskForm({ today, onSave, editing }: Props) {
       return;
     }
     if (await onSave({ title, dueDate, dueTime })) {
+      // The task is written: leave the room to the list, where it now is.
+      Keyboard.dismiss();
       setText('');
       chooseDay(null);
       setSaves((count) => count + 1);
@@ -85,9 +87,10 @@ export function TaskForm({ today, onSave, editing }: Props) {
           maxLength={TITLE_MAX}
           autoFocus={Boolean(editing)}
           returnKeyType="done"
-          // The keyboard stays open, to write several tasks in a row.
-          submitBehavior="submit"
-          onSubmitEditing={save}
+          onSubmitEditing={() => {
+            // "Done" always closes the keyboard. With nothing written, `save` would open it again.
+            if (cleanTitle(text)) void save();
+          }}
           selectionColor={palette.accent}
           style={[
             styles.fill,

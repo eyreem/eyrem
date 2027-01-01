@@ -77,6 +77,40 @@ it('lets go of the field when the phone hides the keyboard', async () => {
   expect(blur).toHaveBeenCalledTimes(1);
 });
 
+describe('the keyboard', () => {
+  it('closes once the task is added, with the button or with its own Done key', async () => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    await open();
+    await write('Call Omar');
+    expect(dismiss).toHaveBeenCalledTimes(1);
+
+    await fireEvent.changeText(input(), 'Call Sara');
+    await fireEvent(input(), 'submitEditing');
+    await waitFor(() => expect(checkbox('Call Sara')).toBeOnTheScreen());
+    expect(dismiss).toHaveBeenCalledTimes(2);
+  });
+
+  it('closes with its Done key when nothing is written, and opens with the button', async () => {
+    const focus = jest.spyOn(TextInput.prototype as { focus: () => void }, 'focus');
+    await open();
+    // Any other value keeps the keyboard open after Done.
+    expect(input()).not.toHaveProp('submitBehavior');
+    await fireEvent(input(), 'submitEditing');
+    expect(focus).not.toHaveBeenCalled();
+
+    await fireEvent.press(button('Add the task'));
+    expect(focus).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes when a task is ticked', async () => {
+    await open();
+    await write('Call Omar');
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    await fireEvent.press(checkbox('Call Omar'));
+    expect(dismiss).toHaveBeenCalledTimes(1);
+  });
+});
+
 it('finishes a task, keeps it as a history, and takes it back', async () => {
   await open();
   await write('Call Omar', 'Today');

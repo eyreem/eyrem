@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { BackHandler, Keyboard, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/design/Button';
@@ -34,6 +34,7 @@ export default function TasksScreen() {
   }, [editing]);
 
   async function toggle(task: Task) {
+    Keyboard.dismiss();
     if (task.completedAt) await reopen(task.id);
     else if (await finish(task.id)) playWith('cheer');
   }
