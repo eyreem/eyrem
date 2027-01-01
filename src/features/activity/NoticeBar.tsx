@@ -3,25 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '@/design/Button';
 import { Text } from '@/design/Text';
 
-import type { Action, Change } from './activity';
+import { WORDS, type Change } from './activity';
 import type { Undone } from './undo';
 import type { Notice } from './useSaved';
-
-const WORDS: Record<Action, string> = {
-  'task.added': 'Task added',
-  'task.changed': 'Task changed',
-  'task.done': 'Task done',
-  'task.reopened': 'Task open again',
-  'task.removed': 'Task removed',
-  'plan.added': 'Plan added',
-  'plan.renamed': 'Plan renamed',
-  'plan.removed': 'Plan removed. Its tasks stay.',
-  'note.added': 'Note added',
-  'note.changed': 'Note changed',
-  'note.pinned': 'Note hung up',
-  'note.unpinned': 'Note taken down',
-  'note.removed': 'Note removed',
-};
 
 const PROBLEMS = {
   'not saved': 'This was not saved. Your phone may be full. Try again.',

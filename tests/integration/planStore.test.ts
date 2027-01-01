@@ -131,8 +131,9 @@ describe('a removed plan', () => {
     const { itemId: planId } = await plan('Secret plan');
     await plan('Other');
     const { itemId } = await write('Node', { planId, part: 'Secret part' });
-    const done = await finishTask(db, itemId, NOW);
     await removePlan(db, planId, NOW);
+    // A newer change of the task, which still remembers the plan.
+    const done = await finishTask(db, itemId, daysLater(20));
 
     await eraseOldPlans(db, daysLater(30));
     expect(await everything()).toContain('Secret plan');
@@ -144,7 +145,7 @@ describe('a removed plan', () => {
     ]);
     expect(await listPlans(db)).toMatchObject([{ title: 'Other' }]);
 
-    // An older change of the task can still be taken back, without its plan.
+    // The change of the task can still be taken back, without its plan.
     expect(await undoChange(db, done?.id ?? -1, NOW)).not.toBeNull();
     expect(await listTasks(db)).toMatchObject([{ title: 'Node', completedAt: null }]);
   });

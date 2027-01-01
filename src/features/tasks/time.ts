@@ -18,6 +18,11 @@ export function momentOf(day: Day, time: Time): Date {
   return new Date(`${day}T${time}:00`);
 }
 
+/** The hour it was on the phone's clock at a moment. */
+export function timeOf(moment: Date): Time {
+  return `${pad(moment.getHours())}:${pad(moment.getMinutes())}`;
+}
+
 /** An hour that is over cannot ring. */
 export function hourHasPassed(day: Day | null, time: Time | null, now: Date): boolean {
   return day !== null && time !== null && momentOf(day, time) <= now;

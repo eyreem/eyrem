@@ -1,9 +1,14 @@
-import { hourHasPassed, momentOf } from '@/features/tasks/time';
+import { hourHasPassed, momentOf, timeOf } from '@/features/tasks/time';
 
 const NOW = new Date(2026, 11, 31, 10, 0);
 
 it('reads an hour on the clock of the phone', () => {
   expect(momentOf('2026-12-31', '09:05')).toEqual(new Date(2026, 11, 31, 9, 5));
+});
+
+it('writes a moment with the clock of the phone', () => {
+  expect(timeOf(new Date(2026, 11, 31, 9, 5, 59))).toBe('09:05');
+  expect(timeOf(new Date(2026, 11, 31, 0, 0))).toBe('00:00');
 });
 
 it.each([

@@ -1,22 +1,25 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-/** What can happen, as the log writes it: to what, then what. */
-export type Action =
-  | 'task.added'
-  | 'task.changed'
-  | 'task.done'
-  | 'task.reopened'
-  | 'task.removed'
-  | 'plan.added'
-  | 'plan.renamed'
-  | 'plan.removed'
-  | 'note.added'
-  | 'note.changed'
-  | 'note.pinned'
-  | 'note.unpinned'
-  | 'note.removed';
+/** What can happen, as the log writes it (to what, then what), and as the person reads it. */
+export const WORDS = {
+  'task.added': 'Task added',
+  'task.changed': 'Task changed',
+  'task.done': 'Task done',
+  'task.reopened': 'Task open again',
+  'task.removed': 'Task removed',
+  'plan.added': 'Plan added',
+  'plan.renamed': 'Plan renamed',
+  'plan.removed': 'Plan removed. Its tasks stay.',
+  'note.added': 'Note added',
+  'note.changed': 'Note changed',
+  'note.pinned': 'Note hung up',
+  'note.unpinned': 'Note taken down',
+  'note.removed': 'Note removed',
+} as const;
 
-/** A line of the activity log. Its id is what Undo needs. */
+export type Action = keyof typeof WORDS;
+
+/** A change, as the log knows it. Its id is what Undo needs. */
 export type Change = { id: number; action: Action; itemId: string };
 
 // Conditions on a `line` of the log, in SQL.
@@ -27,21 +30,27 @@ export const IS_LAST = `NOT EXISTS (
 /** Each item is undone from its last change to its first one. */
 export const CAN_UNDO = `line.undone_at IS NULL AND ${IS_LAST}`;
 
-/** What was removed can be found again during this time. Then it is erased for good. */
+/**
+ * How long a change can be found again. Then it is erased for good: the log holds old words, and the
+ * person believes they are gone.
+ */
 const KEPT_DAYS = 30;
 
-/** What was removed before this moment must be erased. */
+/** What was changed or removed before this moment must be erased. */
 export function erasedBefore(now: Date): string {
   const limit = new Date(now);
   limit.setUTCDate(limit.getUTCDate() - KEPT_DAYS);
   return limit.toISOString();
 }
 
-/** Erases what was removed long ago, and its lines in the log, which also hold its words. */
+/** Erases what was removed long ago, and the old lines of the log. */
 export async function eraseOld(db: SQLiteDatabase, table: 'tasks' | 'plans' | 'notes', now: Date) {
   const moment = erasedBefore(now);
+  // The clock of a phone can jump, so a line never outlives its item, whatever its own date says.
   await db.runAsync(
-    `DELETE FROM activity WHERE item_id IN (SELECT id FROM ${table} WHERE deleted_at < ?)`,
+    `DELETE FROM activity
+     WHERE at < ? OR item_id IN (SELECT id FROM ${table} WHERE deleted_at < ?)`,
+    moment,
     moment,
   );
   await db.runAsync(`DELETE FROM ${table} WHERE deleted_at < ?`, moment);

@@ -221,7 +221,7 @@ describe('undo', () => {
   });
 });
 
-it('erases removed tasks and their words after 30 days, never the others', async () => {
+it('erases removed tasks and old changes after 30 days, never the other tasks', async () => {
   const { id } = await add('Private words');
   await add('Call Omar');
   await removeTask(db, id, NOW);
@@ -231,6 +231,6 @@ it('erases removed tasks and their words after 30 days, never the others', async
 
   await eraseOld(db, 'tasks', daysLater(31));
   expect(await count('tasks')).toBe(1);
-  expect(await count('activity')).toBe(1);
+  expect(await count('activity')).toBe(0);
   expect((await listTasks(db))[0]?.title).toBe('Call Omar');
 });
